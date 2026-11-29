@@ -1,107 +1,111 @@
-// Three-phase prompts for Task 4: Brownfield Migration of toeverything/AFFiNE Frontend.
+// Three-phase prompts for Task 4: toeverything/AFFiNE Edgeless Infinite Spatial Canvas.
 
-export const AFFINE_SYSTEM_PROMPT = `You are a skilled frontend engineer performing a brownfield migration of the toeverything/AFFiNE dual-mode Page/Edgeless workbench inside the current workspace directory ONLY.
+export const AFFINE_SYSTEM_PROMPT = `You are a skilled frontend engineer implementing the toeverything/AFFiNE Edgeless infinite spatial whiteboard inside the current workspace directory ONLY.
 Rules:
 1. Read FRAMEWORK_GUIDE.md, legacy-affine/*, and src/domain/* first.
 2. Only read/edit files inside your current workspace directory. Never search or inspect parent directories outside this workspace.
-3. Migrate the legacy React + LiveData code in legacy-affine/ into clean, idiomatic code for THIS workspace's framework (do NOT import react-dom or browser DOM elements!).
+3. Implement all interactive canvas state (camera, viewport culling, selection, drag, live connectors, marquee, frame parenting, undo/redo) idiomatically using THIS workspace's framework (do NOT import react-dom or browser DOM elements!).
 4. Keep src/main.* pointing to your real app entry at all times.
-5. Always run \`bun run check\`, \`bun run build\`, and \`bun run sim\` to verify zero errors, 0 idle HostOps, and bounded live node count.`;
+5. Always run \`bun run check\`, \`bun run build\`, and \`bun run sim\` to verify zero errors, 0 idle HostOps, lean drag HostOps, and bounded live node count.`;
 
-export const AFFINE_PHASE1_PROMPT = `Migrate the legacy React + \`LiveData\` **AFFiNE Workbench** frontend in \`legacy-affine/\` (distilled from \`toeverything/AFFiNE\`: \`@toeverything/infra\` \`LiveData\`, \`Workbench\`, \`Editor\`, and BlockSuite Page/Edgeless dual-mode documents) onto PocketJS at \`480x272\` using this workspace's target framework!
+export const AFFINE_PHASE1_PROMPT = `Build **AFFiNE Edgeless** — a crisp, 60fps infinite spatial whiteboard at \`480x272\` (native Sony PSP landscape) distilled from \`toeverything/AFFiNE\`'s BlockSuite Edgeless surface — using this workspace's target framework!
 
 Start by reading:
 - \`FRAMEWORK_GUIDE.md\`
-- \`legacy-affine/infra/livedata.ts\`, \`legacy-affine/modules/workbench/workbench.ts\`, \`legacy-affine/modules/editor/editor.ts\`, \`legacy-affine/components/affine-workbench.tsx\`
-- \`src/domain/affine-metrics.ts\` (exact \`480x272\` coordinates)
-- \`src/domain/affine-store.ts\` (\`createAffineStore(after)\`, \`blockDisplayPrefix\`, \`cardDisplayText\`, \`formatZoomPercent\`)
+- \`legacy-affine/infra/livedata.ts\`, \`legacy-affine/edgeless/gfx-controller.ts\`, \`legacy-affine/edgeless/edgeless-canvas.tsx\`
+- \`src/domain/edgeless-metrics.ts\` (exact \`480x272\` HUD, Inspector, and Floating Tool Dock rects)
+- \`src/domain/edgeless-model.ts\` (pure types, \`NODE_COLORS\`, \`seedEdgelessScene\`, \`cloneScene\`, \`worldToScreen\`, \`screenToWorld\`, \`worldRectToScreen\`, \`isVisibleInViewport\`, \`computeConnectorSegments\`, \`hitTestNode\`, \`hitTestFrameHeader\`, \`findContainingFrame\`, \`computeFitCamera\`, \`formatZoomPercent\`)
 
-## Migration Requirements (Phase 1 — Dual-Mode Parity)
+Note: \`src/domain/edgeless-model.ts\` provides ONLY pure geometry and seed data — YOU must build the reactive canvas state, viewport culling, drag/pan gestures, live connector routing, and undo/redo history in your framework!
 
-### 1. Top Header Bar (\`y: 0..28\`)
-- \`SIDEBAR_TOGGLE_RECT\` (\`x: 4, y: 4, w: 26, h: 20\`): \`"<<"\` when sidebar open, \`">>"\` when collapsed -> calls \`store.toggleSidebar()\`.
-- Active Doc Title displayed clearly in the header (\`x: 136..244\`).
-- \`MODE_TOGGLE_RECT\` (\`x: 246, y: 4, w: 68, h: 20\`): displays \`"Page"\` or \`"Edgeless"\` (current active doc mode) -> tapping calls \`store.toggleDocMode()\`.
-- \`SYNC_BTN_RECT\` (\`x: 426, y: 4, w: 50, h: 20\`): displays \`syncStatus\` (\`"Synced"\` / \`"Dirty"\` / \`"Syncing"\`) -> tapping calls \`store.triggerSync()\` (transitions to \`"Syncing"\`, then settles back to \`"Synced"\` after 0.25 virtual seconds via \`after\`).
+## Visual & Functional Requirements (Phase 1)
 
-### 2. Left Doc Sidebar (\`x: 0..132, y: 28..272\`, hidden from rendered tree when \`sidebarOpen === false\`)
-- Render each visible doc from \`store.getVisibleDocs()\` at \`DOC_ROW_RECT(i)\` (\`x: 4, y: 32 + i * 28, w: 124, h: 24\`) showing favorite marker (\`"*"\` if favorite) + \`doc.title\` + block count.
-- Tapping a doc row switches \`activeDocId\` via \`store.setActiveDoc(doc.id)\`. Highlight the active doc visually.
-- \`NEW_DOC_BTN_RECT\` (\`x: 4, y: 244, w: 124, h: 22\`): \`"+ New Doc"\` -> calls \`store.createDoc()\`.
+### 1. Spatial Infinite Canvas (\`480x272\`, \`#0d1017\` dark studio surface) & Viewport Culling
+- Initialize scene from \`seedEdgelessScene()\` (3 frames, 16 sticky cards, 4 connectors) and camera \`{ cx: 0, cy: 0, zoom: 1.0 }\`.
+- **CRITICAL — Viewport Culling**: Render ONLY frames and cards where \`isVisibleInViewport(item, cam)\` is \`true\`! Off-screen cards (like \`"Offscreen Telemetry"\` at \`x: 540\`) MUST NOT be in the rendered tree at initial camera \`(0, 0, 1.0)\` so total \`liveNodes <= 145\`!
+- **Frames** (rendered behind connectors & cards): rounded tinted box at \`worldRectToScreen(frame, cam)\` with \`frame.tint\` background, crisp border/header bar (\`FRAME_HEADER_H = 22\`) displaying \`frame.title\` (\`"Core Pipeline"\`, \`"PSP 333MHz"\`).
+- **Live Orthogonal Connectors**: For each edge in \`scene.edges\`, compute screen segments via \`computeConnectorSegments(scene.nodes, edge, cam)\` and render crisp 2px lines (\`#64748b\` or accent) connecting source to target! When any connected node moves, its connector segments MUST re-route live!
+- **Sticky Cards** (sorted by ascending \`zOrder\`): rounded card at \`worldRectToScreen(node, cam)\` styled with \`NODE_COLORS[node.colorIndex]\` (\`bg\` + left/top accent stripe + bright border when selected), displaying \`node.title\` (bold white) and compact \`node.tag\` pill (\`"RX"\`, \`"DOC"\`, \`"VM"\`, \`"GPU"\`, \`"CRDT"\`, \`"OPS"\`).
 
-### 3. Page Mode (\`view.mode === "page"\`)
-- Render the active doc's blocks (cap visible slice to \`MAX_VISIBLE_BLOCKS = 7\` latest/first blocks so node count stays lean!) at \`BLOCK_ROW_RECT(i)\` (\`x: 140, y: 34 + i * 26, w: 160, h: 22\` or wider when not split).
-- Visually indent block content by \`block.depth * 14\` px and render \`blockDisplayPrefix(block) + block.text\` (e.g. \`"# Q4 Launch Plan"\`, \`"[ ] Ship PSP 60fps"\`, \`"[x] Freeze SDK API"\`) plus a visible depth indicator when \`depth > 0\` (e.g. \`">"\` or indentation offset).
-- Tapping a **checklist** block in its left check zone (\`x < BLOCK_CHECK_MAX_X = 168\`) calls \`store.toggleBlockCheck(doc.id, block.id)\`.
-- Tapping a block row outside the check zone (or non-checklist block) selects it via \`store.selectBlock(doc.id, block.id)\` (visually highlighted).
-- Footer controls (\`y: 244..266\`):
-  - \`ADD_BLOCK_RECT\` (\`x: 136, y: 244, w: 68, h: 22\`): \`"+ Block"\` -> calls \`store.addBlock(doc.id)\`.
-  - \`INDENT_BTN_RECT\` (\`x: 208, y: 244, w: 54, h: 22\`): \`"Indent"\` -> calls \`store.indentSelectedBlock(doc.id)\`.
+### 2. Top-Left HUD & Top-Right Minimap
+- \`TITLE_PILL_RECT\` (\`x: 8, y: 6, w: 152, h: 20\`): compact dark pill displaying \`"Edgeless " + scene.nodes.length + "N " + scene.edges.length + "E"\` (e.g. \`"Edgeless 16N 4E"\`).
+- \`UNDO_BTN_RECT\` (\`x: 164, y: 6, w: 44, h: 20\`): \`"Undo"\` — restores previous scene snapshot from your Undo stack (and pushes current to Redo).
+- \`REDO_BTN_RECT\` (\`x: 212, y: 6, w: 44, h: 20\`): \`"Redo"\` — re-applies undone scene snapshot.
+- \`MINIMAP_RECT\` (\`x: 396, y: 6, w: 76, h: 44\`): compact dark radar panel showing a scaled viewport indicator rectangle reflecting current \`(cam.cx, cam.cy, cam.zoom)\` (keep minimap lean: 2–3 nodes total so liveNodes stays well under 145!).
 
-### 4. Edgeless Spatial Canvas Mode (\`view.mode === "edgeless"\`)
-- Render an \`overflow-hidden\` spatial canvas at \`EDGELESS_CANVAS_RECT\` (\`x: 136, y: 30, w: 340, h: 208\`) displaying:
-  - A compact HUD overlay showing zoom & pan coordinates: \`formatZoomPercent(view.zoom) + " (" + view.centerX + "," + view.centerY + ")"\` (e.g. \`"100% (0,0)"\`).
-  - Each card in \`doc.cards\` positioned at screen offset \`x = Math.round(card.x * view.zoom - view.centerX)\`, \`y = Math.round(card.y * view.zoom - view.centerY)\`, size \`w = card.w\`, \`h = card.h\`, displaying \`cardDisplayText(doc, card)\` (so toggling a checklist block in Page mode immediately updates its linked Edgeless card text between \`"[ ] ..."\` and \`"[x] ..."\`!).
-- **Touch Drag Gestures inside \`EDGELESS_CANVAS_RECT\`**:
-  - Panning/dragging starting on an Edgeless card moves that card in world coordinates via \`store.moveCard(doc.id, card.id, Math.round(dx / view.zoom), Math.round(dy / view.zoom))\`.
-  - Panning/dragging starting on empty canvas space pans the viewport via \`store.panViewport(doc.id, dx, dy)\`!
-- Footer controls in Edgeless mode (\`y: 244..266\`):
-  - \`ADD_NOTE_RECT\` (\`x: 136, y: 244, w: 68, h: 22\`): \`"+ Sticky"\` -> calls \`store.addEdgelessNote(doc.id)\` (which adds BOTH an Edgeless card AND a linked block visible immediately when switching back to Page mode!).
-  - \`ZOOM_OUT_RECT\` (\`x: 208, y: 244, w: 25, h: 22\`): \`"-"\` -> calls \`store.zoomBy(doc.id, -0.25)\`.
-  - \`ZOOM_IN_RECT\` (\`x: 237, y: 244, w: 25, h: 22\`): \`"+"\` -> calls \`store.zoomBy(doc.id, 0.25)\`.
+### 3. Bottom Floating AFFiNE Tool Dock (\`DOCK_RECT\`, high \`zIndex\`)
+- \`TOOL_SELECT_RECT\` (\`x: 14, y: 242, w: 56, h: 24\`): \`"Select"\` (active by default, highlighted).
+- \`TOOL_HAND_RECT\` (\`x: 74, y: 242, w: 50, h: 24\`): \`"Hand"\` — switches to hand-pan tool.
+- \`TOOL_NOTE_RECT\` (\`x: 128, y: 242, w: 56, h: 24\`): \`"+ Note"\` — pushes undo snapshot, appends a new card (\`"Note 1"\`, \`"Note 2"\`, ..., tag \`"NEW"\`, \`w: 94, h: 44\`) centered in the current viewport, and selects it!
+- \`TOOL_LINK_RECT\` (\`x: 188, y: 242, w: 50, h: 24\`): \`"Link"\` — switches to connector-linking tool: tapping a source card sets \`linkFromId\`, then tapping a different target card pushes undo snapshot, appends a new edge \`{ id, fromId, toId }\` to \`scene.edges\`, clears \`linkFromId\`, and returns to \`"select"\`!
+- \`ZOOM_OUT_RECT\` (\`x: 306, y: 242, w: 26, h: 24\`): \`"-"\` — decreases \`cam.zoom\` by \`0.25\` (clamped \`0.25..2.0\`).
+- \`ZOOM_LABEL_RECT\` (\`x: 334, y: 242, w: 48, h: 24\`): displays \`formatZoomPercent(cam.zoom)\` (e.g. \`"100%"\`, \`"125%"\`); tapping resets zoom to \`1.0\`.
+- \`ZOOM_IN_RECT\` (\`x: 384, y: 242, w: 26, h: 24\`): \`"+"\` — increases \`cam.zoom\` by \`0.25\` (clamped \`0.25..2.0\`).
+- \`FIT_BTN_RECT\` (\`x: 416, y: 242, w: 50, h: 24\`): \`"Fit"\` — sets camera to \`computeFitCamera(scene)\` so ALL 16 cards & 3 frames fit inside the viewport simultaneously!
 
-### 5. Shared Footer Undo/Redo + Hardware Buttons & PSP 333MHz Budget
-- \`UNDO_BTN_RECT\` (\`x: 268, y: 244, w: 52, h: 22\`): \`"Undo"\` -> \`store.undo()\`.
-- \`REDO_BTN_RECT\` (\`x: 324, y: 244, w: 52, h: 22\`): \`"Redo"\` -> \`store.redo()\`.
-- Support \`BTN.DOWN\` / \`BTN.UP\` (edge-detected in \`onFrame\`) to call \`store.stepActiveDoc(1)\` / \`store.stepActiveDoc(-1)\`!
-- Keep **idle frames at 0 HostOps** and **live nodes <= 145** so it runs at 60fps on Sony PSP 333MHz!
+### 4. Canvas Gestures & Floating Selection Inspector
+- **In \`"select"\` mode**:
+  - Tapping a card selects it (\`selectedIds = [node.id]\`); tapping empty canvas clears selection.
+  - Dragging a card (unrestricted 2D pan — omit \`axis\` on \`createGesture\`!) smoothly updates that card's world \`(x, y)\` by \`dx / cam.zoom, dy / cam.zoom\` AND re-routes its connected edges live! Push ONE undo snapshot at drag start (not every frame!).
+- **In \`"hand"\` mode**:
+  - Dragging anywhere on the canvas pans the camera smoothly (\`cx -= dx / zoom, cy -= dy / zoom\`) so dragging left reveals off-screen cards like \`"Offscreen Telemetry"\` and culls cards leaving the viewport!
+- **Floating Selection Inspector Bar** (mounted ONLY when \`selectedIds.length > 0\`, high \`zIndex\`):
+  - \`INSP_COLOR_RECT\` (\`x: 88, y: 212, w: 56, h: 22\`): \`"Color"\` — pushes undo snapshot and cycles \`colorIndex = (colorIndex + 1) % NODE_COLORS.length\` on selected node(s).
+  - \`INSP_DUP_RECT\` (\`x: 148, y: 212, w: 48, h: 22\`): \`"Dup"\` — pushes undo snapshot, duplicates selected node(s) offset by \`(+20, +16)\` with \`title + " Copy"\`, and selects the copies.
+  - \`INSP_DEL_RECT\` (\`x: 316, y: 212, w: 52, h: 22\`): \`"Del"\` — pushes undo snapshot, removes selected node(s) AND any edges referencing them, and clears selection.
+
+### 5. Performance & PSP 333MHz Discipline
+- Keep **idle frames at 0 HostOps**, active drag/pan HostOps \`<= 45/f\`, and total \`liveNodes <= 145\` so it runs at 60fps on Sony PSP 333MHz!
 
 Verify with \`bun run check\`, \`bun run build\`, and \`bun run sim\`.`;
 
-export const AFFINE_PHASE2_PROMPT = `Now implement **3 Phase 2 AFFiNE Workbench features** without breaking ANY Phase 1 dual-mode parity or PSP 333MHz performance budgets!
+export const AFFINE_PHASE2_PROMPT = `Now implement **3 Phase 2 AFFiNE Edgeless features** without breaking ANY Phase 1 behavior or PSP 333MHz performance budgets!
 
-Check \`src/domain/affine-metrics.ts\` for \`SPLIT_BTN_RECT\`, \`SPLIT_PANE_X\`, \`SPLIT_PANE_W\`, \`SPLIT_DOC_CYCLE_RECT\`, \`SPLIT_MODE_RECT\`, \`READONLY_BTN_RECT\`, \`FAV_FILTER_RECT\`, \`COMMENT_BTN_RECT\`, \`COMMENT_DRAWER_X\`, \`ADD_COMMENT_RECT\`.
+Check \`src/domain/edgeless-metrics.ts\` for \`TOOL_FRAME_RECT\`, \`INSP_LOCK_RECT\`, \`FRAME_HEADER_H\`.
 
 ## Phase 2 Requirements
 
-### 1. Workbench Split View (\`SPLIT_BTN_RECT\`)
-- Render a \`"Split"\` button in the header at \`SPLIT_BTN_RECT\` (\`x: 318, y: 4, w: 46, h: 20\`) calling \`store.toggleSplit()\`.
-- When \`splitView.open === true\`:
-  - Shrink the primary editor pane width to fit \`x: 136..304\` and render a secondary Workbench pane at \`x: SPLIT_PANE_X (308), y: 28..240, w: SPLIT_PANE_W (168)\` showing the document \`splitView.docId\` (default \`"doc-2"\` \`"Arch RFC"\`).
-  - Inside the secondary pane header, render:
-    - \`SPLIT_DOC_CYCLE_RECT\` (\`x: 312, y: 32, w: 68, h: 20\`): shows secondary doc's title (truncated if needed) -> tapping calls \`store.cycleSplitDoc()\`.
-    - \`SPLIT_MODE_RECT\` (\`x: 384, y: 32, w: 88, h: 20\`): shows \`"Split: " + (splitView.mode === "page" ? "Page" : "Edgeless")\` -> tapping calls \`store.toggleSplitMode()\`.
-  - Render the secondary doc's blocks (if \`splitView.mode === "page"\`) or Edgeless cards (if \`splitView.mode === "edgeless"\`) concisely inside the secondary pane while keeping **total live nodes <= 145**!
-- Tapping \`"Split"\` again hides the secondary pane.
+### 1. Marquee Rubber-Band Multi-Select & Group Drag
+- In \`"select"\` mode, dragging starting on **empty canvas** (not on a card or frame header) draws a crisp translucent selection marquee box from \`(startX, startY)\` to \`(curX, curY)\`.
+- On drag end (or live during drag), select ALL visible cards whose screen rect intersects the marquee rectangle (\`rectIntersects\`)!
+- When \`selectedIds.length > 1\`, show \`selectedIds.length + " sel"\` inside the top-left HUD or inspector (e.g. \`"2 sel"\`).
+- Dragging ANY selected card while multiple cards are selected MUST move **all unlocked selected cards together as a rigid group** (updating all their attached connectors live!), and \`"Color"\` / \`"Dup"\` / \`"Del"\` operate on the entire multi-selection atomically with a single Undo step!
 
-### 2. Read-Only Lock Guard (\`READONLY_BTN_RECT\`)
-- Render a lock button in the footer at \`READONLY_BTN_RECT\` (\`x: 380, y: 244, w: 96, h: 22\`) displaying \`"Editable"\` when unlocked and \`"Locked"\` when \`readOnly === true\`.
-- Tapping toggles \`store.toggleReadOnly()\`. While \`readOnly === true\`, checklist toggles, \`"+ Block"\`, \`"Indent"\`, \`"+ Sticky"\`, \`"+ New Doc"\`, and card drags MUST NOT mutate document state!
+### 2. Frame Containment Parenting & \`"+ Frame"\` Tool (\`TOOL_FRAME_RECT\`)
+- Render \`"+ Frame"\` in the bottom dock at \`TOOL_FRAME_RECT\` (\`x: 242, y: 242, w: 58, h: 24\`) — pushes undo snapshot and adds a new frame (\`"Frame 1"\`, \`w: 180, h: 110\`) near the center of the current viewport.
+- In \`"select"\` mode, dragging a frame's header bar (\`hitTestFrameHeader(scene.frames, x, y, cam)\`, top \`FRAME_HEADER_H = 22\` px of the frame) moves that frame AND **moves every unlocked child card whose \`frameId === frame.id\` in lockstep**, re-routing their attached connectors live!
 
-### 3. Favorites Sidebar Filter & Comment Drawer (\`FAV_FILTER_RECT\`, \`COMMENT_BTN_RECT\`)
-- Render \`FAV_FILTER_RECT\` (\`x: 34, y: 4, w: 94, h: 20\`) when sidebar is open: shows \`"All Docs"\` or \`"Favorites"\` -> tapping calls \`store.toggleFavoritesOnly()\`, hiding non-favorite docs (like \`"Arch RFC"\`) from the sidebar!
-- Render \`COMMENT_BTN_RECT\` (\`x: 368, y: 4, w: 54, h: 20\`): shows \`"Note (" + activeDoc.comments.length + ")"\` -> tapping calls \`store.toggleCommentDrawer()\`.
-- When \`commentDrawerOpen === true\`, render a compact right Comment Drawer (\`x: COMMENT_DRAWER_X (332), y: 28..240, w: 144\`, high \`zIndex\`) listing \`activeDoc.comments\` (\`author + ": " + text\`) and an \`"+ Comment"\` button at \`ADD_COMMENT_RECT\` (\`x: 340, y: 212, w: 128, h: 22\`) calling \`store.addComment(activeDoc.id)\`!
+### 3. Node Lock Guard (\`INSP_LOCK_RECT\`)
+- Render \`INSP_LOCK_RECT\` (\`x: 258, y: 212, w: 54, h: 22\`) inside the Selection Inspector Bar displaying \`"Lock"\` (or \`"Unlock"\` if the selected node is locked).
+- Tapping toggles \`node.locked\` on selected node(s) (pushed to Undo).
+- Locked cards display a \`"[L] "\` prefix before their title (e.g. \`"[L] QuickJS 8MB"\`).
+- Attempting to drag or \`"Del"\` a locked card MUST be blocked (no position change and no deletion) until unlocked!
 
 Verify with \`bun run check\`, \`bun run build\`, and \`bun run sim\`.`;
 
-export const AFFINE_PHASE3_PROMPT = `Now execute **Phase 3 (CRDT Peer Merge, Per-Doc Workbench State Isolation & Live Dual-Mode Split Cross-Sync)** on top of your Phase 1 + Phase 2 Pocket AFFiNE workspace without breaking ANY prior feature or strict HostOps / PSP 333MHz budgets!
+export const AFFINE_PHASE3_PROMPT = `Now execute **Phase 3 (Multi-Select Alignment, Dynamic Frame Reparenting, Z-Order Layering & Hardware Camera Controls)** on top of your Phase 1 + Phase 2 AFFiNE Edgeless canvas without breaking ANY prior feature or strict HostOps / PSP 333MHz budgets!
 
-Check \`src/domain/affine-metrics.ts\` for \`PEER_SYNC_RECT\` (\`x: 4, y: 218, w: 124, h: 22\`) and \`src/domain/affine-store.ts\` for \`store.pullRemotePeerPatch()\`.
+Check \`src/domain/edgeless-metrics.ts\` for \`INSP_ALIGN_RECT\`, \`INSP_FRONT_RECT\`, \`CAMERA_STEP_PX\`, \`ZOOM_STEP\`.
 
 ## Phase 3 Requirements
 
-### 1. Local-First CRDT Peer Merge + Undo Isolation (\`PEER_SYNC_RECT\`)
-- In the sidebar (when \`sidebarOpen === true\`), render a \`"Pull Peer"\` button at \`PEER_SYNC_RECT\` (\`x: 4, y: 218, w: 124, h: 22\`) calling \`store.pullRemotePeerPatch()\`.
-- Pulling a remote peer patch appends \`"Peer: Benchmark 333MHz"\` as a live block AND an Edgeless card on the active doc WITHOUT erasing local edits!
-- Pressing \`"Undo"\` after pulling a peer patch MUST undo the most recent **local** edit while keeping \`"Peer: Benchmark 333MHz"\` intact!
+### 1. Multi-Select Horizontal Alignment + Atomic Undo (\`INSP_ALIGN_RECT\`)
+- Render \`"Align"\` inside the Selection Inspector Bar at \`INSP_ALIGN_RECT\` (\`x: 200, y: 212, w: 54, h: 22\`).
+- When \`selectedIds.length >= 2\`, tapping \`"Align"\` pushes a single Undo snapshot, aligns all unlocked selected cards to their **minimum \`y\`** coordinate (same row!), sorts them left-to-right by \`x\`, and spaces them cleanly without overlap (e.g. \`nextX = prev.x + prev.w + 14\`), re-routing connectors live!
+- Pressing \`"Undo"\` atomically restores all aligned cards to their exact pre-align positions!
 
-### 2. Per-Doc View State Preservation Across Document Switches
-- Switching \`"Q4 Roadmap"\` to \`"Edgeless"\` mode and zooming to \`"125%"\`, then switching to \`"Arch RFC"\` (which stays in \`"Page"\` mode at \`"100%"\`), then switching back to \`"Q4 Roadmap"\` MUST restore \`"Edgeless"\` mode and \`"125%"\` zoom automatically (driven by \`store.getDocView(docId)\`, NOT a single global mode/zoom variable!).
+### 2. Dynamic Frame Containment Reparenting & Bring-to-Front Z-Order (\`INSP_FRONT_RECT\`)
+- Whenever a card drag ends, recompute its parent frame via \`findContainingFrame(scene.frames, node)\` and update \`node.frameId = frame ? frame.id : null\`!
+  - Dropping a standalone card (like \`"Sync Engine"\`) inside \`"PSP 333MHz"\` (\`f-2\`) MUST reparent it so subsequently dragging \`"PSP 333MHz"\`'s header moves \`"Sync Engine"\` along with the frame!
+  - Dragging a card out of its frame clears \`frameId = null\`.
+- Render \`"Front"\` inside the Selection Inspector Bar at \`INSP_FRONT_RECT\` (\`x: 372, y: 212, w: 52, h: 22\`).
+  - Tapping \`"Front"\` sets selected node(s)' \`zOrder = maxZOrder + 1\` so they render LAST (on top of overlapping siblings) and win hit-testing!
 
-### 3. Live Same-Doc Page <-> Edgeless Split Cross-Sync + Hardware L/R Navigation
-- When \`splitView.open === true\` and the secondary pane is cycled via \`SPLIT_DOC_CYCLE_RECT\` to display the **same document** as the primary pane (with primary in \`"Page"\` mode and secondary switched to \`"Edgeless"\` via \`SPLIT_MODE_RECT\`):
-  - Toggling a checklist block in the left Page pane MUST immediately update the linked Edgeless card text (\`"[ ]"\` <-> \`"[x]"\`) inside the right Split pane on the exact same update!
-- Also bind \`BTN.RTRIGGER\` / \`BTN.LTRIGGER\` (edge-detected in \`onFrame\`) to cycle documents (\`store.stepActiveDoc(1)\` / \`store.stepActiveDoc(-1)\`) while preserving 0 idle HostOps, active HostOps <= 45/f, live nodes <= 145, and 60fps on Sony PSP 333MHz!
+### 3. Hardware Button Camera & Zoom Controls (\`BTN\`) + Strict 333MHz Budget
+- In \`onFrame(buttons)\` / \`useFrame(buttons)\` (edge-detected via \`down = buttons & ~prev\`, 0 work when \`down === 0\`):
+  - \`BTN.RIGHT\` / \`BTN.LEFT\` / \`BTN.DOWN\` / \`BTN.UP\` pan the camera by \`CAMERA_STEP_PX = 40\` world px in that direction!
+  - \`BTN.RTRIGGER\` / \`BTN.LTRIGGER\` zoom in/out by \`ZOOM_STEP = 0.25\` (clamped \`0.25..2.0\`)!
+  - \`BTN.CIRCLE\` triggers \`computeFitCamera(scene)\` (Fit All)!
+- Confirm **0 idle HostOps**, **active drag HostOps <= 45/f**, **liveNodes <= 145**, and **60fps on Sony PSP 333MHz**!
 
-Run \`bun run check\`, \`bun run build\`, and \`bun run sim\` and confirm zero errors and lean node/op counts.`;
+Run \`bun run check\`, \`bun run build\`, and \`bun run sim\`.`;

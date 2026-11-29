@@ -1,12 +1,8 @@
-// Shared geometry constants for Task 4: toeverything/AFFiNE Brownfield Migration (480x272).
-// Mirrored verbatim into every trial workspace at `src/domain/affine-metrics.ts`.
+// Shared geometry constants for Task 4: toeverything/AFFiNE Edgeless Infinite Canvas (480x272).
+// Mirrored verbatim into every trial workspace at `src/domain/edgeless-metrics.ts`.
 
 export const SCREEN_W = 480;
 export const SCREEN_H = 272;
-
-export const SIDEBAR_W = 132;
-export const HEADER_H = 28;
-export const FOOTER_Y = 242;
 
 export interface Rect {
   x: number;
@@ -15,65 +11,40 @@ export interface Rect {
   h: number;
 }
 
-// Top header controls (y: 4..24)
-export const SIDEBAR_TOGGLE_RECT: Rect = { x: 4, y: 4, w: 26, h: 20 };
-export const FAV_FILTER_RECT: Rect = { x: 34, y: 4, w: 94, h: 20 };
-export const MODE_TOGGLE_RECT: Rect = { x: 246, y: 4, w: 68, h: 20 };
-export const SPLIT_BTN_RECT: Rect = { x: 318, y: 4, w: 46, h: 20 };
-export const COMMENT_BTN_RECT: Rect = { x: 368, y: 4, w: 54, h: 20 };
-export const SYNC_BTN_RECT: Rect = { x: 426, y: 4, w: 50, h: 20 };
+// Top-left compact HUD (y: 6..26)
+export const TITLE_PILL_RECT: Rect = { x: 8, y: 6, w: 152, h: 20 };
+export const UNDO_BTN_RECT: Rect = { x: 164, y: 6, w: 44, h: 20 };
+export const REDO_BTN_RECT: Rect = { x: 212, y: 6, w: 44, h: 20 };
 
-// Sidebar controls
-export const DOC_LIST_Y = 32;
-export const DOC_ROW_H = 28;
-export const DOC_ROW_RECT = (index: number): Rect => ({
-  x: 4,
-  y: DOC_LIST_Y + index * DOC_ROW_H,
-  w: 124,
-  h: 24,
-});
-export const PEER_SYNC_RECT: Rect = { x: 4, y: 218, w: 124, h: 22 };
-export const NEW_DOC_BTN_RECT: Rect = { x: 4, y: 244, w: 124, h: 22 };
+// Top-right Minimap HUD (non-overlapping with initial cards)
+export const MINIMAP_RECT: Rect = { x: 396, y: 6, w: 76, h: 44 };
 
-// Page mode block rows (fits both single-pane and split-pane left column cleanly)
-export const BLOCK_LIST_Y = 34;
-export const BLOCK_ROW_H = 26;
-export const MAX_VISIBLE_BLOCKS = 7;
-export const BLOCK_ROW_RECT = (index: number): Rect => ({
-  x: 140,
-  y: BLOCK_LIST_Y + index * BLOCK_ROW_H,
-  w: 160,
-  h: 22,
-});
-export const BLOCK_CHECK_MAX_X = 168;
+// Floating Selection Inspector Bar (visible ONLY when selectedIds.length > 0)
+export const INSP_BAR_RECT: Rect = { x: 84, y: 210, w: 344, h: 26 };
+export const INSP_COLOR_RECT: Rect = { x: 88, y: 212, w: 56, h: 22 };
+export const INSP_DUP_RECT: Rect = { x: 148, y: 212, w: 48, h: 22 };
+export const INSP_ALIGN_RECT: Rect = { x: 200, y: 212, w: 54, h: 22 };
+export const INSP_LOCK_RECT: Rect = { x: 258, y: 212, w: 54, h: 22 };
+export const INSP_DEL_RECT: Rect = { x: 316, y: 212, w: 52, h: 22 };
+export const INSP_FRONT_RECT: Rect = { x: 372, y: 212, w: 52, h: 22 };
 
-// Edgeless mode spatial canvas
-export const EDGELESS_CANVAS_RECT: Rect = { x: 136, y: 30, w: 340, h: 208 };
-export const EDGELESS_CARD_W = 112;
-export const EDGELESS_CARD_H = 44;
+// Bottom Floating AFFiNE Edgeless Tool Dock (always visible, highest zIndex)
+export const DOCK_RECT: Rect = { x: 10, y: 240, w: 460, h: 28 };
+export const TOOL_SELECT_RECT: Rect = { x: 14, y: 242, w: 56, h: 24 };
+export const TOOL_HAND_RECT: Rect = { x: 74, y: 242, w: 50, h: 24 };
+export const TOOL_NOTE_RECT: Rect = { x: 128, y: 242, w: 56, h: 24 };
+export const TOOL_LINK_RECT: Rect = { x: 188, y: 242, w: 50, h: 24 };
+export const TOOL_FRAME_RECT: Rect = { x: 242, y: 242, w: 58, h: 24 };
+export const ZOOM_OUT_RECT: Rect = { x: 306, y: 242, w: 26, h: 24 };
+export const ZOOM_LABEL_RECT: Rect = { x: 334, y: 242, w: 48, h: 24 };
+export const ZOOM_IN_RECT: Rect = { x: 384, y: 242, w: 26, h: 24 };
+export const FIT_BTN_RECT: Rect = { x: 416, y: 242, w: 50, h: 24 };
 
-// Split-view secondary pane controls (Phase 2 & 3)
-export const SPLIT_PANE_X = 308;
-export const SPLIT_PANE_W = 168;
-export const SPLIT_DOC_CYCLE_RECT: Rect = { x: 312, y: 32, w: 68, h: 20 };
-export const SPLIT_MODE_RECT: Rect = { x: 384, y: 32, w: 88, h: 20 };
-
-// Right comment drawer (Phase 2)
-export const COMMENT_DRAWER_X = 332;
-export const COMMENT_DRAWER_W = 144;
-export const ADD_COMMENT_RECT: Rect = { x: 340, y: 212, w: 128, h: 22 };
-
-// Bottom footer controls (y: 244..266)
-export const ADD_BLOCK_RECT: Rect = { x: 136, y: 244, w: 68, h: 22 };
-export const INDENT_BTN_RECT: Rect = { x: 208, y: 244, w: 54, h: 22 };
-
-export const ADD_NOTE_RECT: Rect = { x: 136, y: 244, w: 68, h: 22 };
-export const ZOOM_OUT_RECT: Rect = { x: 208, y: 244, w: 25, h: 22 };
-export const ZOOM_IN_RECT: Rect = { x: 237, y: 244, w: 25, h: 22 };
-
-export const UNDO_BTN_RECT: Rect = { x: 268, y: 244, w: 52, h: 22 };
-export const REDO_BTN_RECT: Rect = { x: 324, y: 244, w: 52, h: 22 };
-export const READONLY_BTN_RECT: Rect = { x: 380, y: 244, w: 96, h: 22 };
+export const FRAME_HEADER_H = 22;
+export const CAMERA_STEP_PX = 40;
+export const ZOOM_STEP = 0.25;
+export const MIN_ZOOM = 0.25;
+export const MAX_ZOOM = 2.0;
 
 export function hitRect(x: number, y: number, r: Rect): boolean {
   return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;

@@ -34,6 +34,8 @@ export interface EvalSimWorld {
   ticksPerFrame: number;
   hz: number;
   getTree: () => unknown;
+  /** Parent-relative [x, y, w, h] layout box (including translateX/Y) directly from WASM core. */
+  getLayoutOf: (nodeId: number) => readonly [number, number, number, number] | null;
   /** Number of HostOps calls recorded since last resetOpCounts(). */
   getOpCounts: () => Record<string, number>;
   resetOpCounts: () => void;
@@ -166,6 +168,12 @@ export async function bootBundle(opts: BootBundleOptions): Promise<EvalSimWorld>
         if (msg.t === "tree") return msg.root;
       }
       return null;
+    },
+    getLayoutOf: (nodeId: number) => {
+      const buf = wasm.ops.layoutOf(nodeId);
+      if (!buf || buf.byteLength < 16) return null;
+      const f = new Float32Array(buf);
+      return [f[0]!, f[1]!, f[2]!, f[3]!] as const;
     },
     getOpCounts: () => ({ ...opCounts }),
     resetOpCounts: () => {

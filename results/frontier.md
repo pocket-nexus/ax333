@@ -1,9 +1,9 @@
-# AX333 Frontier Model Head-to-Head (`frontier-v1`)
+# AX333 Frontier Model Head-to-Head
 
 - **Date**: 2026-11-29
 - **Protocol**: Blinded 3-phase incremental authoring (Phase 1 -> grade -> Phase 2 -> grade -> Phase 3 -> grade + real PSP 333MHz 60fps gate; zero grader feedback leaked between phases; strict workspace isolation)
 - **Frameworks**: `effect-ui`, `solid`, `react`, `svelte`
-- **Tasks**: `clear` (19 checks), `linear` (12 checks), `lody` (12 checks), `affine` (12 checks) — **55 checks total per framework**
+- **Tasks**: `clear` (19 checks), `linear` (12 checks), `lody` (12 checks), `affine` (12 checks — dual-mode prototype; pure Edgeless task additionally verified on `solid`: `12/12 STRICT PASS + PSP PASS`, `557ms eval / 4.92ms/f / 0.23MB arena`)
 - **Difficulty**: `preset=hard` (`perf=strict(idle<=1, active<=45, nodes<=145)`, `psp=60fps`, `scaffold=minimal`, `POCKETJS_MINIFY=1`)
 
 ## 1. Overall Frontier Leaderboard (4 Tasks × 4 Frameworks = 16 Trials)

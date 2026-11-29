@@ -1,69 +1,79 @@
-// Shared framework-agnostic domain files copied into every AFFiNE workspace:
-//   - src/domain/affine-metrics.ts
-//   - src/domain/affine-store.ts
+// Shared framework-agnostic domain files copied into every AFFiNE Edgeless workspace:
+//   - src/domain/edgeless-metrics.ts
+//   - src/domain/edgeless-model.ts
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 export const AFFINE_METRICS_TS = readFileSync(resolve(import.meta.dir, "metrics-ref.ts"), "utf8").replace(
-  "// Mirrored verbatim into every trial workspace at `src/domain/affine-metrics.ts`.\n",
+  "// Mirrored verbatim into every trial workspace at `src/domain/edgeless-metrics.ts`.\n",
   "",
 );
 
-export const AFFINE_STORE_TS = `// Deterministic local-first LiveData + BlockSuite + Edgeless store distilled
-// from toeverything/AFFiNE (@toeverything/infra LiveData + BlockSuite Doc + Workbench).
-// Pure TypeScript, zero browser DOM or external RxJS dependencies — safe for PSP 333MHz.
+export const AFFINE_MODEL_TS = `// Pure geometry, seed scene, and LiveData primitive for toeverything/AFFiNE Edgeless.
+// Framework implementations own all interactive state (camera, selection, drag, marquee,
+// frame parenting, live connectors, undo/redo) — zero pre-built store logic here!
 
-export type DocMode = "page" | "edgeless";
-export type BlockKind = "heading" | "checklist" | "paragraph" | "callout";
-export type SyncStatus = "Synced" | "Dirty" | "Syncing";
+import { FRAME_HEADER_H, SCREEN_H, SCREEN_W, type Rect } from "./edgeless-metrics.ts";
 
-export interface AffineBlock {
-  id: string;
-  kind: BlockKind;
-  text: string;
-  checked: boolean;
-  depth: number;
-  origin: "local" | "peer";
+export type EdgelessTool = "select" | "hand" | "link";
+
+export interface EdgelessCamera {
+  cx: number;
+  cy: number;
+  zoom: number;
 }
 
-export interface EdgelessCard {
+export interface NodeColorPreset {
   id: string;
-  blockId: string;
+  bg: string;
+  border: string;
+  accent: string;
+}
+
+export const NODE_COLORS: readonly NodeColorPreset[] = [
+  { id: "amber", bg: "#292014", border: "#d97706", accent: "#f59e0b" },
+  { id: "indigo", bg: "#1a1d36", border: "#6366f1", accent: "#818cf8" },
+  { id: "emerald", bg: "#122922", border: "#10b981", accent: "#34d399" },
+  { id: "rose", bg: "#2e1620", border: "#f43f5e", accent: "#fb7185" },
+  { id: "cyan", bg: "#11262e", border: "#06b6d4", accent: "#22d3ee" },
+];
+
+export interface EdgelessFrame {
+  id: string;
+  title: string;
   x: number;
   y: number;
   w: number;
   h: number;
-  color: string;
+  tint: string;
+  border: string;
 }
 
-export interface AffineComment {
-  id: string;
-  author: string;
-  text: string;
-}
-
-export interface AffineDoc {
+export interface EdgelessNode {
   id: string;
   title: string;
-  favorite: boolean;
-  blocks: AffineBlock[];
-  cards: EdgelessCard[];
-  comments: AffineComment[];
+  tag: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  colorIndex: number;
+  frameId: string | null;
+  locked: boolean;
+  zOrder: number;
 }
 
-export interface DocViewState {
-  mode: DocMode;
-  selectedBlockId: string | null;
-  centerX: number;
-  centerY: number;
-  zoom: number;
+export interface EdgelessEdge {
+  id: string;
+  fromId: string;
+  toId: string;
 }
 
-export interface SplitViewState {
-  open: boolean;
-  docId: string;
-  mode: DocMode;
+export interface EdgelessScene {
+  frames: EdgelessFrame[];
+  nodes: EdgelessNode[];
+  edges: EdgelessEdge[];
 }
 
 export class LiveData<T> {
@@ -92,585 +102,230 @@ export class LiveData<T> {
   }
 }
 
-export type AfterFn = (seconds: number, cb: () => void) => () => void;
+export function seedEdgelessScene(): EdgelessScene {
+  const frames: EdgelessFrame[] = [
+    {
+      id: "f-1",
+      title: "Core Pipeline",
+      x: 18,
+      y: 38,
+      w: 214,
+      h: 94,
+      tint: "#131b2b",
+      border: "#3b82f6",
+    },
+    {
+      id: "f-2",
+      title: "PSP 333MHz",
+      x: 252,
+      y: 56,
+      w: 204,
+      h: 140,
+      tint: "#132422",
+      border: "#10b981",
+    },
+    {
+      id: "f-3",
+      title: "Archive Cluster",
+      x: 520,
+      y: 40,
+      w: 250,
+      h: 180,
+      tint: "#21172d",
+      border: "#a855f7",
+    },
+  ];
 
-interface LocalUndoEntry {
-  docId: string;
-  localBlocks: AffineBlock[];
-  cards: EdgelessCard[];
+  const nodes: EdgelessNode[] = [
+    // Inside Frame 1 ("Core Pipeline")
+    { id: "n-1", title: "LiveData", tag: "RX", x: 28, y: 66, w: 90, h: 46, colorIndex: 0, frameId: "f-1", locked: false, zOrder: 1 },
+    { id: "n-2", title: "BlockSuite", tag: "DOC", x: 132, y: 66, w: 90, h: 46, colorIndex: 1, frameId: "f-1", locked: false, zOrder: 2 },
+    // Inside Frame 2 ("PSP 333MHz")
+    { id: "n-3", title: "QuickJS 8MB", tag: "VM", x: 264, y: 84, w: 96, h: 44, colorIndex: 2, frameId: "f-2", locked: false, zOrder: 3 },
+    { id: "n-4", title: "60fps Gate", tag: "GPU", x: 348, y: 140, w: 96, h: 44, colorIndex: 3, frameId: "f-2", locked: false, zOrder: 4 },
+    // Standalone in-viewport cards (ideal for marquee selection & dynamic reparenting!)
+    { id: "n-5", title: "Sync Engine", tag: "CRDT", x: 28, y: 150, w: 94, h: 44, colorIndex: 4, frameId: null, locked: false, zOrder: 5 },
+    { id: "n-6", title: "Delta Merge", tag: "OPS", x: 136, y: 150, w: 94, h: 44, colorIndex: 1, frameId: null, locked: false, zOrder: 6 },
+    // Off-screen world cards (culled at initial camera cx=0, cy=0, zoom=1.0)
+    { id: "n-7", title: "Offscreen Telemetry", tag: "LOG", x: 540, y: 74, w: 110, h: 44, colorIndex: 0, frameId: "f-3", locked: false, zOrder: 7 },
+    { id: "n-8", title: "Font Atlas", tag: "PAK", x: 662, y: 74, w: 94, h: 44, colorIndex: 2, frameId: "f-3", locked: false, zOrder: 8 },
+    { id: "n-9", title: "Style Table", tag: "CSS", x: 540, y: 136, w: 94, h: 44, colorIndex: 3, frameId: "f-3", locked: false, zOrder: 9 },
+    { id: "n-10", title: "Arena Heap", tag: "MEM", x: 662, y: 136, w: 94, h: 44, colorIndex: 4, frameId: "f-3", locked: false, zOrder: 10 },
+    { id: "n-11", title: "Touch HitTest", tag: "INP", x: 540, y: 244, w: 98, h: 44, colorIndex: 1, frameId: null, locked: false, zOrder: 11 },
+    { id: "n-12", title: "Spring Kinetic", tag: "PHY", x: 662, y: 244, w: 98, h: 44, colorIndex: 0, frameId: null, locked: false, zOrder: 12 },
+    { id: "n-13", title: "Snapshot Diff", tag: "GIT", x: 800, y: 74, w: 98, h: 44, colorIndex: 2, frameId: null, locked: false, zOrder: 13 },
+    { id: "n-14", title: "HostOps Meter", tag: "PRF", x: 800, y: 136, w: 98, h: 44, colorIndex: 3, frameId: null, locked: false, zOrder: 14 },
+    { id: "n-15", title: "WASM Core", tag: "SIM", x: 800, y: 244, w: 98, h: 44, colorIndex: 4, frameId: null, locked: false, zOrder: 15 },
+    { id: "n-16", title: "EBOOT Runner", tag: "PSP", x: 540, y: 310, w: 98, h: 44, colorIndex: 1, frameId: null, locked: false, zOrder: 16 },
+  ];
+
+  const edges: EdgelessEdge[] = [
+    { id: "e-1", fromId: "n-1", toId: "n-2" },
+    { id: "e-2", fromId: "n-2", toId: "n-3" },
+    { id: "e-3", fromId: "n-3", toId: "n-4" },
+    { id: "e-4", fromId: "n-5", toId: "n-6" },
+  ];
+
+  return { frames, nodes, edges };
 }
 
-function cloneBlock(b: AffineBlock): AffineBlock {
-  return { ...b };
-}
-
-function cloneCard(c: EdgelessCard): EdgelessCard {
-  return { ...c };
-}
-
-function cloneDoc(d: AffineDoc): AffineDoc {
+export function cloneScene(scene: EdgelessScene): EdgelessScene {
   return {
-    id: d.id,
-    title: d.title,
-    favorite: d.favorite,
-    blocks: d.blocks.map(cloneBlock),
-    cards: d.cards.map(cloneCard),
-    comments: d.comments.map((cm) => ({ ...cm })),
+    frames: scene.frames.map((f) => ({ ...f })),
+    nodes: scene.nodes.map((n) => ({ ...n })),
+    edges: scene.edges.map((e) => ({ ...e })),
   };
 }
 
-export function seedAffineDocs(): AffineDoc[] {
-  return [
-    {
-      id: "doc-1",
-      title: "Q4 Roadmap",
-      favorite: true,
-      blocks: [
-        { id: "b-1", kind: "heading", text: "Q4 Launch Plan", checked: false, depth: 0, origin: "local" },
-        { id: "b-2", kind: "checklist", text: "Ship PSP 60fps", checked: false, depth: 0, origin: "local" },
-        { id: "b-3", kind: "checklist", text: "Freeze SDK API", checked: true, depth: 0, origin: "local" },
-        { id: "b-4", kind: "paragraph", text: "Target 333MHz", checked: false, depth: 0, origin: "local" },
-        { id: "b-5", kind: "paragraph", text: "Audit arena heap", checked: false, depth: 1, origin: "local" },
-      ],
-      cards: [
-        { id: "c-1", blockId: "b-2", x: 16, y: 18, w: 112, h: 44, color: "#1e3a5f" },
-        { id: "c-2", blockId: "b-5", x: 152, y: 64, w: 112, h: 44, color: "#3b2f5c" },
-      ],
-      comments: [
-        { id: "cm-1", author: "Evan", text: "Verify 8MB PSP cap" },
-      ],
-    },
-    {
-      id: "doc-2",
-      title: "Arch RFC",
-      favorite: false,
-      blocks: [
-        { id: "b-20", kind: "heading", text: "CRDT Sync Layer", checked: false, depth: 0, origin: "local" },
-        { id: "b-21", kind: "checklist", text: "Delta merge test", checked: false, depth: 0, origin: "local" },
-        { id: "b-22", kind: "paragraph", text: "Offline queue", checked: false, depth: 1, origin: "local" },
-      ],
-      cards: [
-        { id: "c-20", blockId: "b-20", x: 24, y: 24, w: 112, h: 44, color: "#1f4d3a" },
-      ],
-      comments: [],
-    },
-    {
-      id: "doc-3",
-      title: "Design Tokens",
-      favorite: true,
-      blocks: [
-        { id: "b-30", kind: "heading", text: "Palette Ramp", checked: false, depth: 0, origin: "local" },
-        { id: "b-31", kind: "checklist", text: "High contrast text", checked: true, depth: 0, origin: "local" },
-        { id: "b-32", kind: "paragraph", text: "480x272 layout", checked: false, depth: 0, origin: "local" },
-      ],
-      cards: [
-        { id: "c-30", blockId: "b-30", x: 30, y: 30, w: 112, h: 44, color: "#4d351f" },
-      ],
-      comments: [],
-    },
-  ];
+export function worldToScreen(wx: number, wy: number, cam: EdgelessCamera): { x: number; y: number } {
+  return {
+    x: Math.round((wx - cam.cx) * cam.zoom),
+    y: Math.round((wy - cam.cy) * cam.zoom),
+  };
 }
 
-export function cardDisplayText(doc: AffineDoc, card: EdgelessCard): string {
-  const b = doc.blocks.find((x) => x.id === card.blockId);
-  if (!b) return card.id;
-  if (b.kind === "checklist") return (b.checked ? "[x] " : "[ ] ") + b.text;
-  return b.text;
+export function screenToWorld(sx: number, sy: number, cam: EdgelessCamera): { x: number; y: number } {
+  return {
+    x: Math.round(sx / cam.zoom + cam.cx),
+    y: Math.round(sy / cam.zoom + cam.cy),
+  };
 }
 
-export function blockDisplayPrefix(block: AffineBlock): string {
-  if (block.kind === "checklist") return block.checked ? "[x] " : "[ ] ";
-  if (block.kind === "heading") return "# ";
-  if (block.kind === "callout") return "! ";
-  return "- ";
+export function worldRectToScreen(
+  r: { x: number; y: number; w: number; h: number },
+  cam: EdgelessCamera,
+): Rect {
+  const tl = worldToScreen(r.x, r.y, cam);
+  return {
+    x: tl.x,
+    y: tl.y,
+    w: Math.max(8, Math.round(r.w * cam.zoom)),
+    h: Math.max(8, Math.round(r.h * cam.zoom)),
+  };
+}
+
+export function rectIntersects(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+export function isVisibleInViewport(
+  r: { x: number; y: number; w: number; h: number },
+  cam: EdgelessCamera,
+  vw = SCREEN_W,
+  vh = SCREEN_H,
+): boolean {
+  const sr = worldRectToScreen(r, cam);
+  return rectIntersects(sr, { x: -12, y: -12, w: vw + 24, h: vh + 24 });
+}
+
+/** Orthogonal 3-segment elbow connector in screen coordinates (2px thick horizontal/vertical bars). */
+export function computeConnectorSegments(
+  nodes: readonly EdgelessNode[],
+  edge: EdgelessEdge,
+  cam: EdgelessCamera,
+): Rect[] {
+  const from = nodes.find((n) => n.id === edge.fromId);
+  const to = nodes.find((n) => n.id === edge.toId);
+  if (!from || !to) return [];
+  const a = worldToScreen(from.x + from.w, from.y + from.h / 2, cam);
+  const b = worldToScreen(to.x, to.y + to.h / 2, cam);
+  // Skip completely off-screen connectors
+  const minX = Math.min(a.x, b.x);
+  const maxX = Math.max(a.x, b.x);
+  const minY = Math.min(a.y, b.y);
+  const maxY = Math.max(a.y, b.y);
+  if (maxX < -10 || minX > SCREEN_W + 10 || maxY < -10 || minY > SCREEN_H + 10) return [];
+
+  const midX = Math.round((a.x + b.x) / 2);
+  const segs: Rect[] = [];
+  // Segment 1: horizontal from a.x to midX at y = a.y
+  const x1 = Math.min(a.x, midX);
+  const w1 = Math.max(2, Math.abs(midX - a.x));
+  segs.push({ x: x1, y: a.y - 1, w: w1, h: 2 });
+  // Segment 2: vertical at x = midX from a.y to b.y
+  const y2 = Math.min(a.y, b.y);
+  const h2 = Math.max(2, Math.abs(b.y - a.y));
+  segs.push({ x: midX - 1, y: y2, w: 2, h: h2 });
+  // Segment 3: horizontal from midX to b.x at y = b.y
+  const x3 = Math.min(midX, b.x);
+  const w3 = Math.max(2, Math.abs(b.x - midX));
+  segs.push({ x: x3, y: b.y - 1, w: w3, h: 2 });
+  return segs;
+}
+
+export function hitTestNode(
+  nodes: readonly EdgelessNode[],
+  sx: number,
+  sy: number,
+  cam: EdgelessCamera,
+): EdgelessNode | null {
+  const sorted = [...nodes].sort((a, b) => b.zOrder - a.zOrder);
+  for (const n of sorted) {
+    const r = worldRectToScreen(n, cam);
+    if (sx >= r.x && sx < r.x + r.w && sy >= r.y && sy < r.y + r.h) return n;
+  }
+  return null;
+}
+
+export function hitTestFrameHeader(
+  frames: readonly EdgelessFrame[],
+  sx: number,
+  sy: number,
+  cam: EdgelessCamera,
+): EdgelessFrame | null {
+  for (let i = frames.length - 1; i >= 0; i--) {
+    const f = frames[i]!;
+    const r = worldRectToScreen(f, cam);
+    const hdrH = Math.max(16, Math.round(FRAME_HEADER_H * cam.zoom));
+    if (sx >= r.x && sx < r.x + r.w && sy >= r.y && sy < r.y + hdrH) return f;
+  }
+  return null;
+}
+
+export function findContainingFrame(
+  frames: readonly EdgelessFrame[],
+  node: { x: number; y: number; w: number; h: number },
+): EdgelessFrame | null {
+  const cx = node.x + node.w / 2;
+  const cy = node.y + node.h / 2;
+  for (let i = frames.length - 1; i >= 0; i--) {
+    const f = frames[i]!;
+    if (cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h) return f;
+  }
+  return null;
+}
+
+export function computeFitCamera(scene: EdgelessScene): EdgelessCamera {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const f of scene.frames) {
+    minX = Math.min(minX, f.x);
+    minY = Math.min(minY, f.y);
+    maxX = Math.max(maxX, f.x + f.w);
+    maxY = Math.max(maxY, f.y + f.h);
+  }
+  for (const n of scene.nodes) {
+    minX = Math.min(minX, n.x);
+    minY = Math.min(minY, n.y);
+    maxX = Math.max(maxX, n.x + n.w);
+    maxY = Math.max(maxY, n.y + n.h);
+  }
+  if (!Number.isFinite(minX)) return { cx: 0, cy: 0, zoom: 1.0 };
+  const padX = 20;
+  const padTop = 34;
+  const padBottom = 42;
+  const availW = SCREEN_W - padX * 2;
+  const availH = SCREEN_H - padTop - padBottom;
+  const rawZoom = Math.min(availW / Math.max(1, maxX - minX), availH / Math.max(1, maxY - minY));
+  const zoom = Math.max(0.25, Math.min(1.0, Math.floor(rawZoom * 20) / 20));
+  const cx = Math.round(minX - padX / zoom);
+  const cy = Math.round(minY - padTop / zoom);
+  return { cx, cy, zoom };
 }
 
 export function formatZoomPercent(zoom: number): string {
   return Math.round(zoom * 100) + "%";
-}
-
-export interface AffineStore {
-  readonly docs$: LiveData<AffineDoc[]>;
-  readonly activeDocId$: LiveData<string>;
-  readonly sidebarOpen$: LiveData<boolean>;
-  readonly favoritesOnly$: LiveData<boolean>;
-  readonly readOnly$: LiveData<boolean>;
-  readonly syncStatus$: LiveData<SyncStatus>;
-  readonly splitView$: LiveData<SplitViewState>;
-  readonly commentDrawerOpen$: LiveData<boolean>;
-  readonly docViews$: LiveData<Record<string, DocViewState>>;
-  readonly rev$: LiveData<number>;
-
-  subscribe(fn: () => void): () => void;
-  getVisibleDocs(): AffineDoc[];
-  getActiveDoc(): AffineDoc;
-  getDoc(docId: string): AffineDoc | undefined;
-  getDocView(docId: string): DocViewState;
-
-  setActiveDoc(docId: string): void;
-  stepActiveDoc(delta: -1 | 1): void;
-  toggleSidebar(): void;
-  toggleFavoritesOnly(): void;
-  toggleReadOnly(): void;
-  toggleCommentDrawer(): void;
-  toggleDocMode(docId?: string): void;
-  selectBlock(docId: string, blockId: string | null): void;
-
-  createDoc(): AffineDoc | null;
-  toggleBlockCheck(docId: string, blockId: string): boolean;
-  addBlock(docId: string, text?: string): AffineBlock | null;
-  indentSelectedBlock(docId: string): boolean;
-
-  addEdgelessNote(docId: string, text?: string): EdgelessCard | null;
-  moveCard(docId: string, cardId: string, dx: number, dy: number): boolean;
-  panViewport(docId: string, dx: number, dy: number): void;
-  zoomBy(docId: string, delta: number): void;
-
-  toggleSplit(): void;
-  cycleSplitDoc(): void;
-  toggleSplitMode(): void;
-
-  addComment(docId: string, text?: string): AffineComment | null;
-
-  undo(docId?: string): boolean;
-  redo(docId?: string): boolean;
-  triggerSync(): void;
-  pullRemotePeerPatch(docId?: string): AffineBlock | null;
-}
-
-const DEFAULT_VIEW = (): DocViewState => ({
-  mode: "page",
-  selectedBlockId: null,
-  centerX: 0,
-  centerY: 0,
-  zoom: 1,
-});
-
-export function createAffineStore(after: AfterFn): AffineStore {
-  const initialDocs = seedAffineDocs();
-  const docs$ = new LiveData<AffineDoc[]>(initialDocs);
-  const activeDocId$ = new LiveData<string>("doc-1");
-  const sidebarOpen$ = new LiveData<boolean>(true);
-  const favoritesOnly$ = new LiveData<boolean>(false);
-  const readOnly$ = new LiveData<boolean>(false);
-  const syncStatus$ = new LiveData<SyncStatus>("Synced");
-  const splitView$ = new LiveData<SplitViewState>({ open: false, docId: "doc-2", mode: "page" });
-  const commentDrawerOpen$ = new LiveData<boolean>(false);
-  const docViews$ = new LiveData<Record<string, DocViewState>>({
-    "doc-1": { ...DEFAULT_VIEW(), selectedBlockId: "b-2" },
-    "doc-2": { ...DEFAULT_VIEW(), selectedBlockId: "b-20" },
-    "doc-3": { ...DEFAULT_VIEW(), selectedBlockId: "b-30" },
-  });
-  const rev$ = new LiveData<number>(0);
-
-  const anyListeners = new Set<() => void>();
-  const bump = () => {
-    rev$.next(rev$.value + 1);
-    for (const fn of anyListeners) fn();
-  };
-
-  let nextId = 100;
-  let newDocSeq = 1;
-  let newBlockSeq = 1;
-  let newNoteSeq = 1;
-  let newCommentSeq = 1;
-  let peerPatchSeq = 0;
-  let cancelSyncTimer: (() => void) | null = null;
-
-  const undoStacks = new Map<string, LocalUndoEntry[]>();
-  const redoStacks = new Map<string, LocalUndoEntry[]>();
-
-  const getDoc = (docId: string): AffineDoc | undefined =>
-    docs$.value.find((d) => d.id === docId);
-
-  const getActiveDoc = (): AffineDoc =>
-    getDoc(activeDocId$.value) ?? docs$.value[0]!;
-
-  const getVisibleDocs = (): AffineDoc[] =>
-    favoritesOnly$.value ? docs$.value.filter((d) => d.favorite) : docs$.value;
-
-  const getDocView = (docId: string): DocViewState =>
-    docViews$.value[docId] ?? DEFAULT_VIEW();
-
-  const updateView = (docId: string, patch: Partial<DocViewState>) => {
-    const cur = getDocView(docId);
-    docViews$.next({
-      ...docViews$.value,
-      [docId]: { ...cur, ...patch },
-    });
-    bump();
-  };
-
-  const pushUndo = (doc: AffineDoc) => {
-    const stack = undoStacks.get(doc.id) ?? [];
-    stack.push({
-      docId: doc.id,
-      localBlocks: doc.blocks.filter((b) => b.origin === "local").map(cloneBlock),
-      cards: doc.cards.map(cloneCard),
-    });
-    if (stack.length > 20) stack.shift();
-    undoStacks.set(doc.id, stack);
-    redoStacks.set(doc.id, []);
-  };
-
-  const replaceDoc = (updated: AffineDoc, markDirty = true) => {
-    docs$.next(docs$.value.map((d) => (d.id === updated.id ? updated : d)));
-    if (markDirty && syncStatus$.value !== "Syncing") {
-      syncStatus$.next("Dirty");
-    }
-    bump();
-  };
-
-  return {
-    docs$,
-    activeDocId$,
-    sidebarOpen$,
-    favoritesOnly$,
-    readOnly$,
-    syncStatus$,
-    splitView$,
-    commentDrawerOpen$,
-    docViews$,
-    rev$,
-
-    subscribe(fn) {
-      anyListeners.add(fn);
-      return () => {
-        anyListeners.delete(fn);
-      };
-    },
-
-    getVisibleDocs,
-    getActiveDoc,
-    getDoc,
-    getDocView,
-
-    setActiveDoc(docId) {
-      if (!getDoc(docId)) return;
-      activeDocId$.next(docId);
-      bump();
-    },
-
-    stepActiveDoc(delta) {
-      const visible = getVisibleDocs();
-      if (visible.length === 0) return;
-      const idx = visible.findIndex((d) => d.id === activeDocId$.value);
-      const nextIdx =
-        idx < 0 ? 0 : (idx + delta + visible.length) % visible.length;
-      activeDocId$.next(visible[nextIdx]!.id);
-      bump();
-    },
-
-    toggleSidebar() {
-      sidebarOpen$.next(!sidebarOpen$.value);
-      bump();
-    },
-
-    toggleFavoritesOnly() {
-      const next = !favoritesOnly$.value;
-      favoritesOnly$.next(next);
-      const visible = next ? docs$.value.filter((d) => d.favorite) : docs$.value;
-      if (visible.length > 0 && !visible.some((d) => d.id === activeDocId$.value)) {
-        activeDocId$.next(visible[0]!.id);
-      }
-      bump();
-    },
-
-    toggleReadOnly() {
-      readOnly$.next(!readOnly$.value);
-      bump();
-    },
-
-    toggleCommentDrawer() {
-      commentDrawerOpen$.next(!commentDrawerOpen$.value);
-      bump();
-    },
-
-    toggleDocMode(docId) {
-      const id = docId ?? activeDocId$.value;
-      const cur = getDocView(id);
-      updateView(id, { mode: cur.mode === "page" ? "edgeless" : "page" });
-    },
-
-    selectBlock(docId, blockId) {
-      updateView(docId, { selectedBlockId: blockId });
-    },
-
-    createDoc() {
-      if (readOnly$.value) return null;
-      const num = newDocSeq++;
-      const id = "doc-new-" + num;
-      const blockId = "b-new-" + nextId++;
-      const doc: AffineDoc = {
-        id,
-        title: "Untitled " + num,
-        favorite: false,
-        blocks: [
-          { id: blockId, kind: "heading", text: "Untitled " + num, checked: false, depth: 0, origin: "local" },
-        ],
-        cards: [
-          { id: "c-new-" + nextId++, blockId, x: 24, y: 24, w: 112, h: 44, color: "#2b3a55" },
-        ],
-        comments: [],
-      };
-      docs$.next([...docs$.value, doc]);
-      docViews$.next({ ...docViews$.value, [id]: { ...DEFAULT_VIEW(), selectedBlockId: blockId } });
-      activeDocId$.next(id);
-      if (syncStatus$.value !== "Syncing") syncStatus$.next("Dirty");
-      bump();
-      return doc;
-    },
-
-    toggleBlockCheck(docId, blockId) {
-      if (readOnly$.value) return false;
-      const doc = getDoc(docId);
-      if (!doc) return false;
-      const target = doc.blocks.find((b) => b.id === blockId);
-      if (!target || target.kind !== "checklist") return false;
-      pushUndo(doc);
-      const nextDoc = cloneDoc(doc);
-      const nb = nextDoc.blocks.find((b) => b.id === blockId)!;
-      nb.checked = !nb.checked;
-      replaceDoc(nextDoc);
-      return true;
-    },
-
-    addBlock(docId, text) {
-      if (readOnly$.value) return null;
-      const doc = getDoc(docId);
-      if (!doc) return null;
-      pushUndo(doc);
-      const nextDoc = cloneDoc(doc);
-      const seq = newBlockSeq++;
-      const block: AffineBlock = {
-        id: "b-add-" + nextId++,
-        kind: "checklist",
-        text: text ?? "Draft task " + seq,
-        checked: false,
-        depth: 0,
-        origin: "local",
-      };
-      nextDoc.blocks.push(block);
-      replaceDoc(nextDoc);
-      updateView(docId, { selectedBlockId: block.id });
-      return block;
-    },
-
-    indentSelectedBlock(docId) {
-      if (readOnly$.value) return false;
-      const doc = getDoc(docId);
-      if (!doc) return false;
-      const view = getDocView(docId);
-      const targetId = view.selectedBlockId ?? doc.blocks[doc.blocks.length - 1]?.id ?? null;
-      if (!targetId) return false;
-      const idx = doc.blocks.findIndex((b) => b.id === targetId);
-      if (idx < 0) return false;
-      pushUndo(doc);
-      const nextDoc = cloneDoc(doc);
-      const blk = nextDoc.blocks[idx]!;
-      blk.depth = blk.depth >= 2 ? 0 : blk.depth + 1;
-      replaceDoc(nextDoc);
-      return true;
-    },
-
-    addEdgelessNote(docId, text) {
-      if (readOnly$.value) return null;
-      const doc = getDoc(docId);
-      if (!doc) return null;
-      pushUndo(doc);
-      const nextDoc = cloneDoc(doc);
-      const seq = newNoteSeq++;
-      const block: AffineBlock = {
-        id: "b-sticky-" + nextId++,
-        kind: "callout",
-        text: text ?? "Sticky Note " + seq,
-        checked: false,
-        depth: 0,
-        origin: "local",
-      };
-      const card: EdgelessCard = {
-        id: "c-sticky-" + nextId++,
-        blockId: block.id,
-        x: 36 + (seq % 3) * 70,
-        y: 88 + (seq % 2) * 34,
-        w: 112,
-        h: 44,
-        color: "#4a3c1d",
-      };
-      nextDoc.blocks.push(block);
-      nextDoc.cards.push(card);
-      replaceDoc(nextDoc);
-      return card;
-    },
-
-    moveCard(docId, cardId, dx, dy) {
-      if (readOnly$.value) return false;
-      const doc = getDoc(docId);
-      if (!doc) return false;
-      const card = doc.cards.find((c) => c.id === cardId);
-      if (!card) return false;
-      pushUndo(doc);
-      const nextDoc = cloneDoc(doc);
-      const nc = nextDoc.cards.find((c) => c.id === cardId)!;
-      nc.x = Math.round(nc.x + dx);
-      nc.y = Math.round(nc.y + dy);
-      replaceDoc(nextDoc);
-      return true;
-    },
-
-    panViewport(docId, dx, dy) {
-      const cur = getDocView(docId);
-      updateView(docId, {
-        centerX: Math.round(cur.centerX - dx),
-        centerY: Math.round(cur.centerY - dy),
-      });
-    },
-
-    zoomBy(docId, delta) {
-      const cur = getDocView(docId);
-      const nextZoom = Math.max(0.5, Math.min(2.0, Math.round((cur.zoom + delta) * 100) / 100));
-      updateView(docId, { zoom: nextZoom });
-    },
-
-    toggleSplit() {
-      const cur = splitView$.value;
-      const nextOpen = !cur.open;
-      let docId = cur.docId;
-      if (!getDoc(docId)) {
-        docId = docs$.value[1]?.id ?? docs$.value[0]!.id;
-      }
-      splitView$.next({ ...cur, open: nextOpen, docId });
-      bump();
-    },
-
-    cycleSplitDoc() {
-      const cur = splitView$.value;
-      const all = docs$.value;
-      if (all.length === 0) return;
-      const idx = all.findIndex((d) => d.id === cur.docId);
-      const nextDoc = all[(idx + 1) % all.length]!;
-      splitView$.next({ ...cur, docId: nextDoc.id });
-      bump();
-    },
-
-    toggleSplitMode() {
-      const cur = splitView$.value;
-      splitView$.next({ ...cur, mode: cur.mode === "page" ? "edgeless" : "page" });
-      bump();
-    },
-
-    addComment(docId, text) {
-      const doc = getDoc(docId);
-      if (!doc) return null;
-      const nextDoc = cloneDoc(doc);
-      const seq = newCommentSeq++;
-      const cm: AffineComment = {
-        id: "cm-add-" + nextId++,
-        author: "You",
-        text: text ?? "Review note " + seq,
-      };
-      nextDoc.comments.push(cm);
-      replaceDoc(nextDoc);
-      return cm;
-    },
-
-    undo(docId) {
-      const id = docId ?? activeDocId$.value;
-      const doc = getDoc(id);
-      if (!doc) return false;
-      const stack = undoStacks.get(id);
-      if (!stack || stack.length === 0) return false;
-      const prev = stack.pop()!;
-      const rStack = redoStacks.get(id) ?? [];
-      rStack.push({
-        docId: id,
-        localBlocks: doc.blocks.filter((b) => b.origin === "local").map(cloneBlock),
-        cards: doc.cards.map(cloneCard),
-      });
-      redoStacks.set(id, rStack);
-
-      // CRDT-safe local undo: restore local blocks while preserving remote peer blocks!
-      const peerBlocks = doc.blocks.filter((b) => b.origin === "peer").map(cloneBlock);
-      const nextDoc = cloneDoc(doc);
-      nextDoc.blocks = [...prev.localBlocks.map(cloneBlock), ...peerBlocks];
-      const peerCards = doc.cards.filter((c) => peerBlocks.some((pb) => pb.id === c.blockId)).map(cloneCard);
-      nextDoc.cards = [
-        ...prev.cards.filter((c) => !peerCards.some((pc) => pc.id === c.id)).map(cloneCard),
-        ...peerCards,
-      ];
-      replaceDoc(nextDoc);
-      return true;
-    },
-
-    redo(docId) {
-      const id = docId ?? activeDocId$.value;
-      const doc = getDoc(id);
-      if (!doc) return false;
-      const rStack = redoStacks.get(id);
-      if (!rStack || rStack.length === 0) return false;
-      const nextEntry = rStack.pop()!;
-      const uStack = undoStacks.get(id) ?? [];
-      uStack.push({
-        docId: id,
-        localBlocks: doc.blocks.filter((b) => b.origin === "local").map(cloneBlock),
-        cards: doc.cards.map(cloneCard),
-      });
-      undoStacks.set(id, uStack);
-
-      const peerBlocks = doc.blocks.filter((b) => b.origin === "peer").map(cloneBlock);
-      const nextDoc = cloneDoc(doc);
-      nextDoc.blocks = [...nextEntry.localBlocks.map(cloneBlock), ...peerBlocks];
-      const peerCards = doc.cards.filter((c) => peerBlocks.some((pb) => pb.id === c.blockId)).map(cloneCard);
-      nextDoc.cards = [
-        ...nextEntry.cards.filter((c) => !peerCards.some((pc) => pc.id === c.id)).map(cloneCard),
-        ...peerCards,
-      ];
-      replaceDoc(nextDoc);
-      return true;
-    },
-
-    triggerSync() {
-      if (cancelSyncTimer) {
-        cancelSyncTimer();
-        cancelSyncTimer = null;
-      }
-      syncStatus$.next("Syncing");
-      bump();
-      cancelSyncTimer = after(0.25, () => {
-        cancelSyncTimer = null;
-        syncStatus$.next("Synced");
-        bump();
-      });
-    },
-
-    pullRemotePeerPatch(docId) {
-      const id = docId ?? activeDocId$.value;
-      const doc = getDoc(id);
-      if (!doc) return null;
-      peerPatchSeq += 1;
-      const nextDoc = cloneDoc(doc);
-      const peerBlock: AffineBlock = {
-        id: "b-peer-" + peerPatchSeq,
-        kind: "callout",
-        text: peerPatchSeq === 1 ? "Peer: Benchmark 333MHz" : "Peer: Patch " + peerPatchSeq,
-        checked: false,
-        depth: 0,
-        origin: "peer",
-      };
-      nextDoc.blocks.push(peerBlock);
-      nextDoc.cards.push({
-        id: "c-peer-" + peerPatchSeq,
-        blockId: peerBlock.id,
-        x: 68 + (peerPatchSeq % 2) * 80,
-        y: 124,
-        w: 112,
-        h: 44,
-        color: "#1e4b52",
-      });
-      // Do NOT push onto local undo stack: peer CRDT ops remain intact across local Undo!
-      replaceDoc(nextDoc, false);
-      return peerBlock;
-    },
-  };
 }
 `;

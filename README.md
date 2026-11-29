@@ -7,40 +7,29 @@ AX333 holds the LLM, coding-agent harness, task prompts, and native UI engine co
 ## Why AX333
 
 1. **Controlled variable = UI framework, not LLM**: Compare frameworks under both mid-tier (`deepseek-flash`) and frontier coding models on identical blinded 3-phase tasks.
-2. **Four 3-phase applications (55 deterministic checks)**:
+2. **Four orthogonal 3-phase applications (55 deterministic checks)**:
    - `clear`: continuous gesture choreography + spring physics + touch keypad
    - `linear`: 60-issue windowed optimistic sync workbench + selective rollback + race cancellation
    - `lody`: brownfield React+Jotai migration (distilled from [LodyAI/Lody](https://github.com/LodyAI/Lody))
-   - `affine`: brownfield `LiveData` + Workbench + Page/Edgeless dual-mode spatial canvas migration (distilled from [toeverything/AFFiNE](https://github.com/toeverything/AFFiNE))
+   - `affine`: AFFiNE Edgeless infinite spatial whiteboard (distilled from [toeverything/AFFiNE](https://github.com/toeverything/AFFiNE): frames, viewport culling, live orthogonal connectors, marquee multi-select, group drag, dynamic frame parenting, alignment, z-order, hardware camera)
 3. **Zero cheating on runtime performance**: Every passing submission must clear strict idle/active HostOps budgets, bounded live node counts (`<= 145`), and a real 333MHz 60fps PSP execution gate.
 
-## `ax333-v1` Leaderboard (`deepseek-flash`, 4 Tasks × 8 Frameworks = 32 Trials)
+## `deepseek-flash` Leaderboard (4 Tasks × 8 Frameworks = 32 Trials)
 
 Settings: `preset=hard` (`phases=3`, `maxTurns=32/phase`, `perf=strict(idle<=1, active<=45, nodes<=145)`, `psp=60fps`, `scaffold=minimal`, `POCKETJS_MINIFY=1`). Failing the PSP gate zeroes the trial score.
 
-| Rank | Framework | AX333 Avg | `affine` (12) | `linear` (12) | `lody` (12) | `clear` (19) | Strict Pass | PSP 60fps | Total Tokens |
-|---:|---|---:|---:|---:|---:|---:|:---:|:---:|---:|
-| 1 | **React 19** (`react`) | **84.1** | 85.8 (**12/12**) | 85.1 (10/12) | **88.8** (11/12) | **76.8** (18/19) | 1/4 | **4/4** | 31.44M |
-| 2 | **SolidJS** (`solid`) | **80.1** | **86.0 (12/12)** | 89.9 (11/12) | 78.4 (11/12) | 66.1 (16/19) | 1/4 | **4/4** | 34.92M |
-| 3 | **Effect UI** (`effect-ui`) | **65.3** | 84.5 (**12/12**) | **94.5 (12/12)** | 7.1 (0/12) | 74.9 (18/19) | **2/4** | **4/4** | 33.25M |
-| 4 | **Vanilla** (`vanilla`) | **57.3** | 85.1 (**12/12**) | 63.5 (8/12) | 77.9 (11/12) | 2.7 (crash) | 1/4 | **4/4** | 32.34M |
-| 5 | **Vue Vapor** (`vue-vapor`) | **47.7** | 83.8 (**12/12**) | 24.7 (6/12, Perf) | 38.8 (11/12, Perf) | 43.6 (18/19, Perf) | 1/4 | **4/4** | 38.69M |
-| 6 | **Svelte 5** (`svelte`) | **22.5** | 0.0 (8/12, PSP) | 10.9 (2/12) | 79.1 (11/12) | 0.0 (5/19, PSP) | 0/4 | 2/4 | 30.62M |
-| 7 | **Octane** (`octane`) | **18.1** | 9.0 (1/12) | 11.2 (2/12) | 9.3 (1/12) | 42.8 (**19/19**, Perf) | 0/4 | **4/4** | 40.87M |
-| 8 | **Angular 22** (`angular`) | **0.0** | 0.0 (**12/12**, PSP) | 0.0 (11/12, PSP) | 0.0 (11/12, PSP) | 0.0 (15/19, PSP) | 0/4 | **0/4** | 27.12M |
+| Rank | Framework | AX333 Avg | `clear` (19) | `linear` (12) | `lody` (12) | `affine` (12) | Strict Pass | PSP 60fps |
+|---:|---|---:|---:|---:|---:|---:|:---:|:---:|
+| 1 | **React 19** (`react`) | **69.3** | **76.8** (18/19) | 85.1 (10/12) | **88.8** (11/12) | 26.4 (4/12) | 0/4 | **4/4** |
+| 2 | **SolidJS** (`solid`) | **67.4** | 66.1 (16/19) | 89.9 (11/12) | 78.4 (11/12) | 35.1 (6/12) | 0/4 | **4/4** |
+| 3 | **Effect UI** (`effect-ui`) | **65.7** | 74.9 (18/19) | **94.5 (12/12)** | 7.1 (0/12) | **86.1 (12/12)** | **2/4** | **4/4** |
+| 4 | **Vanilla** (`vanilla`) | **55.0** | 2.7 (crash) | 63.5 (8/12) | 77.9 (11/12) | 75.9 (11/12) | 0/4 | **4/4** |
+| 5 | **Svelte 5** (`svelte`) | **40.3** | 0.0 (5/19, PSP) | 10.9 (2/12) | 79.1 (11/12) | 71.3 (10/12) | 0/4 | 3/4 |
+| 6 | **Octane** (`octane`) | **36.9** | 42.8 (**19/19**, Perf) | 11.2 (2/12) | 9.3 (1/12) | 84.3 (**12/12**) | 1/4 | **4/4** |
+| 7 | **Vue Vapor** (`vue-vapor`) | **35.0** | 43.6 (18/19, Perf) | 24.7 (6/12, Perf) | 38.8 (11/12, Perf) | 32.9 (10/12, Perf) | 0/4 | **4/4** |
+| 8 | **Angular 22** (`angular`) | **0.0** | 0.0 (15/19, PSP) | 0.0 (11/12, PSP) | 0.0 (11/12, PSP) | 0.0 (**12/12**, PSP) | 0/4 | **0/4** |
 
-## Frontier Model Head-to-Head (`frontier-v1`, 4 Tasks × 4 Frameworks = 16 Trials)
-
-Under a frontier coding model (blinded 3-phase execution, exact same `hard` specs and PSP 333MHz 60fps gate), the framework ranking **flips**:
-
-| Rank | Framework | Gated Avg | Checks Passed | `affine` (12) | `linear` (12) | `lody` (12) | `clear` (19) | Strict Pass | PSP 60fps |
-|---:|---|---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1 | **Effect UI** (`effect-ui`) | **97.1** | **54/55** (98.2%) | **12/12** | **12/12** | **12/12** | 18/19 | **3/4** | **4/4** |
-| 2 | **SolidJS** (`solid`) | **95.3** | 53/55 (96.4%) | **12/12** | 11/12 | **12/12** | 18/19 | 2/4 | **4/4** |
-| 3 | **React 19** (`react`) | **76.0** | 38/55 (69.1%) | **12/12** | 11/12 | **12/12** | 3/19 | 2/4 | **4/4** |
-| 4 | **Svelte 5** (`svelte`) | **69.0** | 49/55 (89.1%) | **12/12** | 11/12 | 10/12 | 16/19 (PSP FAIL) | 1/4 | 3/4 |
-
-Full reports and real PSP 333MHz telemetry: [results/ax333-v1.md](./results/ax333-v1.md) and [results/frontier-v1.md](./results/frontier-v1.md).
+Full reports and real PSP 333MHz telemetry: [results/deepseek-flash.md](./results/deepseek-flash.md) and [results/frontier.md](./results/frontier.md).
 
 ## Tasks
 
@@ -49,7 +38,7 @@ Full reports and real PSP 333MHz telemetry: [results/ax333-v1.md](./results/ax33
 | `clear` | `320×480` | 3 (19 checks) | Gesture choreography (swipe, long-press reorder, pull create/back/clear, two-finger pinch), inline touch keypad, 3.0s virtual Undo, variable-height subtasks, bulk multi-select, `BTN` navigation |
 | `linear` | `480×272` | 3 (12 checks) | 60-issue windowed triage workbench, 0ms optimistic updates, concurrent selective rollback (`LIN-2` 503 vs `LIN-1`/`LIN-3`), out-of-order async cancellation, offline queue & reconnect remote delta, Command Palette, Conflict modal, anchored deep scroll, multi-step Undo/Redo, modal hit-blocking |
 | `lody` | `480×272` | 3 (12 checks) | Brownfield migration of a `LodyAI/Lody` React+Jotai slice (machine cards, nested session tree, live streaming transcript, collapsible tool card, approval cards, queued sends, diff panel, OS filter, Archive+Undo, batch Approve All, concurrent multi-session streams, auto-draining queue, child sub-tab spawning) |
-| `affine` | `480×272` | 3 (12 checks) | Brownfield migration of a `toeverything/AFFiNE` `LiveData` + Workbench + BlockSuite slice (Page blocks + Edgeless spatial canvas bidirectional sync, pan/zoom/card-drag, local-first async sync, Split View, Read-Only guard, Favorites + Comment drawer, CRDT peer merge with local Undo isolation, per-doc view preservation, live same-doc Page↔Edgeless split cross-sync, `BTN.LTRIGGER`/`RTRIGGER`) |
+| `affine` | `480×272` | 3 (12 checks) | Pure Edgeless infinite spatial canvas distilled from `toeverything/AFFiNE` (3 frames + 16 cards with viewport culling, live orthogonal connectors, 2D drag, Hand pan, Fit, Zoom, Link tool, marquee rubber-band multi-select & group drag, frame containment parenting, Lock guard, multi-select Align + Undo, dynamic reparenting, Front z-order, hardware camera/zoom) |
 
 ## Difficulty Knobs (`lib/difficulty.ts`)
 
@@ -93,8 +82,8 @@ bun run verify:psp -- --rows=25
 # Single task across selected frameworks
 POCKETJS_MINIFY=1 bun run bench -- --task=affine --frameworks=solid,react,svelte,effect-ui --difficulty=hard --concurrency=4
 
-# Full 4-task x 8-framework AX333 sweep using the 2D concurrent worker pool
-POCKETJS_MINIFY=1 bun run bench -- --task=all --difficulty=hard --concurrency=16 --timeout-min=12 --run-id=ax333-run1 --resume
+# Full 4-task x 8-framework sweep using the 2D concurrent worker pool
+POCKETJS_MINIFY=1 bun run bench -- --task=all --difficulty=hard --concurrency=16 --timeout-min=12 --run-id=ax333-run --resume
 ```
 
 All generated workspaces, transcripts, and reports are written under ignored `.ax333-runs/<run-id>/`.
