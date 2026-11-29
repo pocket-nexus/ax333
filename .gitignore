@@ -1,0 +1,9 @@
+node_modules/
+.ax333-runs/
+.eval-dist/
+dist/
+.env
+.env.*
+*.log
+*.pkb
+.DS_Store
