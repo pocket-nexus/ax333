@@ -16,8 +16,12 @@ Start by reading:
 - \`legacy-react/components/sidebar-machine-card.tsx\`, \`session-list.tsx\`, \`chat/chat-workspace.tsx\`
 - \`src/domain/lody-metrics.ts\` (exact \`480x272\` coordinates)
 - \`src/domain/lody-transport.ts\` (\`createLodyTransport(after)\`, \`buildVisibleSessionRows\`, \`statusBadge\`)
+- \`src/domain/theme.ts\` — **Mac OS X Aqua** visual tokens (\`AQUA\`: pure static PocketJS Tailwind class strings for brushed-metal toolbars, Finder blue-gray sidebar, iChat bubbles, warm approval sheets, and glossy blue/silver capsules — zero PocketUI runtime components!).
 
 ## Migration Requirements (Phase 1 — Full Behavioral Parity)
+
+### 0. Mac OS X Aqua Visual System
+- Style the workspace in authentic **Mac OS X Aqua** using \`AQUA\` tokens from \`src/domain/theme.ts\`: cool Finder source-list sidebar (\`#e6edf5\`) with glossy blue selected session rows, brushed-metal header & composer footer bars, crisp white transcript area with iChat blue/silver message bubbles, warm amber approval card, glossy blue gel primary capsules (\`Send Turn\`, \`Approve\`, \`Approve All\`, active \`Diff\`), and clear silver glass secondary capsules (\`By Space\`, \`All Hosts\`, \`+ Tab\`, \`Archive\`, \`Deny\`, \`Queue Turn\`). Use \`flex-row items-center\` for left-aligned single-line rows.
 
 ### 1. Sidebar (\`x: 0..148, y: 0..272\`)
 - **Organize Mode Toggle** at \`ORGANIZE_BTN_RECT\` (\`x: 4, y: 4, w: 68, h: 20\`): toggles \`"workspace"\` (\`"By Space"\`) vs \`"status"\` (\`"By Status"\`).

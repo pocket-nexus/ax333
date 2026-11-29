@@ -11,7 +11,7 @@ import {
   tsconfigFor,
   workspacePackageJson,
 } from "../../lib/scaffold-common.ts";
-import { LINEAR_METRICS_TS, LINEAR_SYNC_TS } from "./domain-files.ts";
+import { LINEAR_METRICS_TS, LINEAR_SYNC_TS, LINEAR_THEME_TS } from "./domain-files.ts";
 
 export function scaffoldLinearWorkspace(
   fw: FrameworkId,
@@ -34,6 +34,7 @@ export function scaffoldLinearWorkspace(
 
   writeFileSync(join(workspaceDir, "src/domain/linear-metrics.ts"), LINEAR_METRICS_TS, "utf8");
   writeFileSync(join(workspaceDir, "src/domain/linear-sync.ts"), LINEAR_SYNC_TS, "utf8");
+  writeFileSync(join(workspaceDir, "src/domain/theme.ts"), LINEAR_THEME_TS, "utf8");
 
   const starters = starterFilesFor(fw, "Pocket Linear Starter");
   for (const [rel, content] of Object.entries(starters)) {

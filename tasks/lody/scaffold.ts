@@ -11,7 +11,7 @@ import {
   tsconfigFor,
   workspacePackageJson,
 } from "../../lib/scaffold-common.ts";
-import { LODY_METRICS_TS, LODY_TRANSPORT_TS } from "./domain-files.ts";
+import { LODY_METRICS_TS, LODY_THEME_TS, LODY_TRANSPORT_TS } from "./domain-files.ts";
 import { LEGACY_REACT_FILES } from "./legacy-react-files.ts";
 
 export function scaffoldLodyWorkspace(
@@ -40,9 +40,10 @@ export function scaffoldLodyWorkspace(
     writeFileSync(full, content, "utf8");
   }
 
-  // Shared deterministic transport & geometry constants
+  // Shared deterministic transport, geometry, and Mac OS X Aqua style tokens
   writeFileSync(join(workspaceDir, "src/domain/lody-metrics.ts"), LODY_METRICS_TS, "utf8");
   writeFileSync(join(workspaceDir, "src/domain/lody-transport.ts"), LODY_TRANSPORT_TS, "utf8");
+  writeFileSync(join(workspaceDir, "src/domain/theme.ts"), LODY_THEME_TS, "utf8");
 
   const starters = starterFilesFor(fw, "Pocket Lody Starter");
   for (const [rel, content] of Object.entries(starters)) {

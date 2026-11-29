@@ -389,3 +389,45 @@ export function createLodyTransport(schedule: ScheduleFn): LodyTransport {
   };
 }
 `;
+
+export const LODY_THEME_TS = `// Mac OS X Aqua visual tokens for Pocket Lody (pure static PocketJS Tailwind classes,
+// zero PocketUI runtime overhead). Do not use single-side border-b/border-t/border-l.
+
+export const AQUA = {
+  root: "w-full h-full bg-[#ececec] overflow-hidden",
+  sidebar: "absolute bg-[#e6edf5]",
+  sidebarDivider: "absolute bg-[#a8b4c4]",
+  machineStrip: "absolute bg-[#dce6f2] border border-[#b8c4d4]",
+  chromeBar: "absolute bg-gradient-to-b from-[#f0f0f0] via-[#dadada] to-[#bcbcbc]",
+  footerBar: "absolute bg-gradient-to-b from-[#eaeaea] via-[#d8d8d8] to-[#c2c2c2] border border-[#a8a8a8]",
+  workspace: "absolute bg-[#ffffff]",
+  diffPanel: "absolute bg-[#f4f6f9] border border-[#b8b8b8]",
+  diffHeader: "absolute flex-row items-center px-2 bg-gradient-to-b from-[#ececec] to-[#d2d2d2]",
+  diffRow: "absolute flex-row items-center px-1.5 rounded-[4px] bg-[#ffffff] border border-[#cfd9e6] overflow-hidden",
+  pillGlass: "absolute items-center justify-center rounded-[10px] border border-[#8c8c8c] bg-gradient-to-b from-[#fbfbfb] via-[#dcdcdc] to-[#ececec]",
+  pillGlassShadow: "absolute items-center justify-center rounded-[10px] border border-[#8c8c8c] bg-gradient-to-b from-[#fbfbfb] via-[#dcdcdc] to-[#ececec] shadow",
+  pillBlue: "absolute items-center justify-center rounded-[10px] border border-[#2b58a4] bg-gradient-to-b from-[#9ccdf8] via-[#3b8ce6] to-[#58a8f0]",
+  pillBlueShadow: "absolute items-center justify-center rounded-[10px] border border-[#2b58a4] bg-gradient-to-b from-[#9ccdf8] via-[#3b8ce6] to-[#58a8f0] shadow",
+  pillWarnShadow: "absolute items-center justify-center rounded-[10px] border border-[#b4690e] bg-gradient-to-b from-[#fde68a] via-[#f59e0b] to-[#d97706] shadow",
+  sessionRow: "absolute rounded-[5px] bg-[#f5f8fc] border border-[#cfd9e6] overflow-hidden",
+  sessionRowActive: "absolute rounded-[5px] bg-gradient-to-b from-[#5b92e5] via-[#3974cf] to-[#2860b8] border border-[#2453a0] overflow-hidden",
+  bubbleUser: "absolute flex-row items-center px-2 rounded-[8px] border border-[#7eb0e8] bg-gradient-to-b from-[#dceeff] via-[#c7e1ff] to-[#b5d6ff] overflow-hidden",
+  bubbleAssistant: "absolute flex-row items-center px-2 rounded-[8px] border border-[#c8c8c8] bg-gradient-to-b from-[#ffffff] via-[#f5f5f5] to-[#eaeaea] overflow-hidden",
+  toolBar: "absolute flex-row items-center px-2 rounded-[6px] border border-[#b0bccb] bg-gradient-to-b from-[#f4f7fb] to-[#e1e8f2] overflow-hidden",
+  toolOutput: "absolute flex-row items-center px-2 rounded-[5px] bg-[#f8fafc] border border-[#c4d0df] overflow-hidden",
+  approvalCard: "absolute rounded-[8px] border border-[#d4a24c] bg-gradient-to-b from-[#fffbe8] to-[#fdf1c4] shadow",
+  queuedCard: "absolute rounded-[8px] border border-[#82b0e8] bg-gradient-to-b from-[#edf5ff] to-[#dcebff]",
+  textTitle: "text-xs font-bold text-[#141414]",
+  textBody: "text-[10px] text-[#141414]",
+  textBold: "text-[10px] font-bold text-[#141414]",
+  textMuted: "text-[10px] font-bold text-[#334155]",
+  textDisclosure: "text-[10px] font-bold text-[#5a6b82]",
+  textOnBlue: "text-[10px] font-bold text-white",
+  textUserBubble: "text-[10px] font-bold text-[#0f294a]",
+  textAccent: "text-[10px] font-bold text-[#1e5cb3]",
+  textGood: "text-[10px] font-bold text-[#1f7a1f]",
+  textWarn: "text-[10px] font-bold text-[#9a6300]",
+  textApproval: "text-[10px] font-bold text-[#7c4a00]",
+  textBad: "text-[10px] font-bold text-[#c8281c]",
+} as const;
+`;

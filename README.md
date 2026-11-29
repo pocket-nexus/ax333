@@ -33,12 +33,12 @@ Full reports and real PSP 333MHz telemetry: [results/deepseek-flash.md](./result
 
 ## Tasks
 
-| Task | Viewport | Phases | Focus |
-|---|---|---|---|
-| `clear` | `320×480` | 3 (19 checks) | Gesture choreography (swipe, long-press reorder, pull create/back/clear, two-finger pinch), inline touch keypad, 3.0s virtual Undo, variable-height subtasks, bulk multi-select, `BTN` navigation |
-| `linear` | `480×272` | 3 (12 checks) | 60-issue windowed triage workbench, 0ms optimistic updates, concurrent selective rollback (`LIN-2` 503 vs `LIN-1`/`LIN-3`), out-of-order async cancellation, offline queue & reconnect remote delta, Command Palette, Conflict modal, anchored deep scroll, multi-step Undo/Redo, modal hit-blocking |
-| `lody` | `480×272` | 3 (12 checks) | Brownfield migration of a `LodyAI/Lody` React+Jotai slice (machine cards, nested session tree, live streaming transcript, collapsible tool card, approval cards, queued sends, diff panel, OS filter, Archive+Undo, batch Approve All, concurrent multi-session streams, auto-draining queue, child sub-tab spawning) |
-| `affine` | `480×272` | 3 (12 checks) | Pure Edgeless infinite spatial canvas distilled from `toeverything/AFFiNE` (3 frames + 16 cards with viewport culling, live orthogonal connectors, 2D drag, Hand pan, Fit, Zoom, Link tool, marquee rubber-band multi-select & group drag, frame containment parenting, Lock guard, multi-select Align + Undo, dynamic reparenting, Front z-order, hardware camera/zoom) |
+| Task | Viewport | Visual Theme (Zero-Runtime Tokens) | Phases | Focus |
+|---|---|---|---|---|
+| `clear` | `320×480` | Clear Warm Gradient | 3 (19 checks) | Gesture choreography (swipe, long-press reorder, pull create/back/clear, two-finger pinch), inline touch keypad, 3.0s virtual Undo, variable-height subtasks, bulk multi-select, `BTN` navigation |
+| `linear` | `480×272` | Windows 98 Classic (`WIN98`) | 3 (12 checks) | 60-issue windowed triage workbench, 0ms optimistic updates, concurrent selective rollback (`LIN-2` 503 vs `LIN-1`/`LIN-3`), out-of-order async cancellation, offline queue & reconnect remote delta, Command Palette, Conflict modal, anchored deep scroll, multi-step Undo/Redo, modal hit-blocking |
+| `lody` | `480×272` | Mac OS X Aqua (`AQUA`) | 3 (12 checks) | Brownfield migration of a `LodyAI/Lody` React+Jotai slice (machine cards, nested session tree, live streaming transcript, collapsible tool card, approval cards, queued sends, diff panel, OS filter, Archive+Undo, batch Approve All, concurrent multi-session streams, auto-draining queue, child sub-tab spawning) |
+| `affine` | `480×272` | Mac OS X Aqua Studio (`AQUA_CANVAS`) | 3 (12 checks) | Pure Edgeless infinite spatial canvas distilled from `toeverything/AFFiNE` (3 frames + 16 cards with viewport culling, live orthogonal connectors, 2D drag, Hand pan, Fit, Zoom, Link tool, marquee rubber-band multi-select & group drag, frame containment parenting, Lock guard, multi-select Align + Undo, dynamic reparenting, Front z-order, hardware camera/zoom) |
 
 ## Difficulty Knobs (`lib/difficulty.ts`)
 

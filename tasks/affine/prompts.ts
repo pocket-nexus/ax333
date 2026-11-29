@@ -14,24 +14,26 @@ Start by reading:
 - \`FRAMEWORK_GUIDE.md\`
 - \`legacy-affine/infra/livedata.ts\`, \`legacy-affine/edgeless/gfx-controller.ts\`, \`legacy-affine/edgeless/edgeless-canvas.tsx\`
 - \`src/domain/edgeless-metrics.ts\` (exact \`480x272\` HUD, Inspector, and Floating Tool Dock rects)
-- \`src/domain/edgeless-model.ts\` (pure types, \`NODE_COLORS\`, \`seedEdgelessScene\`, \`cloneScene\`, \`worldToScreen\`, \`screenToWorld\`, \`worldRectToScreen\`, \`isVisibleInViewport\`, \`computeConnectorSegments\`, \`hitTestNode\`, \`hitTestFrameHeader\`, \`findContainingFrame\`, \`computeFitCamera\`, \`formatZoomPercent\`)
+- \`src/domain/edgeless-model.ts\` (pure types, light Aqua \`NODE_COLORS\`, \`seedEdgelessScene\`, \`cloneScene\`, \`worldToScreen\`, \`screenToWorld\`, \`worldRectToScreen\`, \`isVisibleInViewport\`, \`computeConnectorSegments\`, \`hitTestNode\`, \`hitTestFrameHeader\`, \`findContainingFrame\`, \`computeFitCamera\`, \`formatZoomPercent\`)
+- \`src/domain/theme.ts\` — **Mac OS X Aqua** studio visual tokens (\`AQUA_CANVAS\`: pure static PocketJS Tailwind class strings for light drafting surface, brushed-metal floating HUD/dock, glossy blue/silver capsules, and shadowed frames/cards — zero PocketUI runtime components!).
 
 Note: \`src/domain/edgeless-model.ts\` provides ONLY pure geometry and seed data — YOU must build the reactive canvas state, viewport culling, drag/pan gestures, live connector routing, and undo/redo history in your framework!
 
 ## Visual & Functional Requirements (Phase 1)
 
-### 1. Spatial Infinite Canvas (\`480x272\`, \`#0d1017\` dark studio surface) & Viewport Culling
+### 1. Spatial Infinite Canvas (\`480x272\`, Mac OS X Aqua Light Studio Surface) & Viewport Culling
+- Style the canvas and chrome in authentic **Mac OS X Aqua** using \`AQUA_CANVAS\` from \`src/domain/theme.ts\` (\`#eef2f7\` crisp light studio canvas, brushed-metal floating title pill / inspector / tool dock with glossy Aqua capsules, crisp white frames, and pastel shadowed sticky cards).
 - Initialize scene from \`seedEdgelessScene()\` (3 frames, 16 sticky cards, 4 connectors) and camera \`{ cx: 0, cy: 0, zoom: 1.0 }\`.
 - **CRITICAL — Viewport Culling**: Render ONLY frames and cards where \`isVisibleInViewport(item, cam)\` is \`true\`! Off-screen cards (like \`"Offscreen Telemetry"\` at \`x: 540\`) MUST NOT be in the rendered tree at initial camera \`(0, 0, 1.0)\` so total \`liveNodes <= 145\`!
-- **Frames** (rendered behind connectors & cards): rounded tinted box at \`worldRectToScreen(frame, cam)\` with \`frame.tint\` background, crisp border/header bar (\`FRAME_HEADER_H = 22\`) displaying \`frame.title\` (\`"Core Pipeline"\`, \`"PSP 333MHz"\`).
-- **Live Orthogonal Connectors**: For each edge in \`scene.edges\`, compute screen segments via \`computeConnectorSegments(scene.nodes, edge, cam)\` and render crisp 2px lines (\`#64748b\` or accent) connecting source to target! When any connected node moves, its connector segments MUST re-route live!
-- **Sticky Cards** (sorted by ascending \`zOrder\`): rounded card at \`worldRectToScreen(node, cam)\` styled with \`NODE_COLORS[node.colorIndex]\` (\`bg\` + left/top accent stripe + bright border when selected), displaying \`node.title\` (bold white) and compact \`node.tag\` pill (\`"RX"\`, \`"DOC"\`, \`"VM"\`, \`"GPU"\`, \`"CRDT"\`, \`"OPS"\`).
+- **Frames** (rendered behind connectors & cards): use \`AQUA_CANVAS.frame\` (\`flex-col\`, crisp white card with shadow) at \`worldRectToScreen(frame, cam)\` with a 2px top \`frame.border\` accent bar and brushed-metal header (\`AQUA_CANVAS.frameHeader\`, \`FRAME_HEADER_H = 22\`) displaying \`frame.title\` (\`"Core Pipeline"\`, \`"PSP 333MHz"\`).
+- **Live Orthogonal Connectors**: For each edge in \`scene.edges\`, compute screen segments via \`computeConnectorSegments(scene.nodes, edge, cam)\` and render crisp 2px lines (\`AQUA_CANVAS.connectorColor\` / \`AQUA_CANVAS.connectorHighlight\`) connecting source to target! When any connected node moves, its connector segments MUST re-route live!
+- **Sticky Cards** (sorted by ascending \`zOrder\`): use \`AQUA_CANVAS.card\` / \`cardSelected\` (\`flex-col\`) at \`worldRectToScreen(node, cam)\` styled with \`NODE_COLORS[node.colorIndex]\` (\`bg\`, top 3px \`accent\` stripe, \`titleClass\` dark bold text, and compact \`tagBg\` + \`tagTextClass\` pill displaying \`"RX"\`, \`"DOC"\`, \`"VM"\`, \`"GPU"\`, \`"CRDT"\`, \`"OPS"\`).
 
 ### 2. Top-Left HUD & Top-Right Minimap
-- \`TITLE_PILL_RECT\` (\`x: 8, y: 6, w: 152, h: 20\`): compact dark pill displaying \`"Edgeless " + scene.nodes.length + "N " + scene.edges.length + "E"\` (e.g. \`"Edgeless 16N 4E"\`).
-- \`UNDO_BTN_RECT\` (\`x: 164, y: 6, w: 44, h: 20\`): \`"Undo"\` — restores previous scene snapshot from your Undo stack (and pushes current to Redo).
-- \`REDO_BTN_RECT\` (\`x: 212, y: 6, w: 44, h: 20\`): \`"Redo"\` — re-applies undone scene snapshot.
-- \`MINIMAP_RECT\` (\`x: 396, y: 6, w: 76, h: 44\`): compact dark radar panel showing a scaled viewport indicator rectangle reflecting current \`(cam.cx, cam.cy, cam.zoom)\` (keep minimap lean: 2–3 nodes total so liveNodes stays well under 145!).
+- \`TITLE_PILL_RECT\` (\`x: 8, y: 6, w: 152, h: 20\`): brushed-metal Aqua pill (\`AQUA_CANVAS.titlePill\`) displaying \`"Edgeless " + scene.nodes.length + "N " + scene.edges.length + "E"\` (e.g. \`"Edgeless 16N 4E"\`).
+- \`UNDO_BTN_RECT\` (\`x: 164, y: 6, w: 44, h: 20\`): Aqua glass capsule \`"Undo"\` — restores previous scene snapshot from your Undo stack (and pushes current to Redo).
+- \`REDO_BTN_RECT\` (\`x: 212, y: 6, w: 44, h: 20\`): Aqua glass capsule \`"Redo"\` — re-applies undone scene snapshot.
+- \`MINIMAP_RECT\` (\`x: 396, y: 6, w: 76, h: 44\`): Aqua radar panel (\`AQUA_CANVAS.minimap\`) showing a scaled glossy blue viewport indicator rectangle (\`AQUA_CANVAS.minimapViewport\`) reflecting current \`(cam.cx, cam.cy, cam.zoom)\` (keep minimap lean: 2–3 nodes total so liveNodes stays well under 145!).
 
 ### 3. Bottom Floating AFFiNE Tool Dock (\`DOCK_RECT\`, high \`zIndex\`)
 - \`TOOL_SELECT_RECT\` (\`x: 14, y: 242, w: 56, h: 24\`): \`"Select"\` (active by default, highlighted).

@@ -355,3 +355,52 @@ export class LinearSyncClient {
   }
 }
 `;
+
+export const LINEAR_THEME_TS = `// Windows 98 Classic visual tokens for Pocket Linear (pure static PocketJS Tailwind classes,
+// zero PocketUI runtime overhead). Never combine bevel-* with rounded* or use border-b/border-t.
+
+export const WIN98 = {
+  root: "w-full h-full bg-[#c0c0c0] overflow-hidden",
+  panel: "absolute bg-[#c0c0c0] bevel-[#ffffff,#808080]",
+  panelRaised: "absolute bg-[#c0c0c0] bevel-[#ffffff,#000000,#dfdfdf,#808080]",
+  panelSunken: "absolute bg-[#ffffff] bevel-[#808080,#ffffff,#000000,#dfdfdf]",
+  statusBar: "absolute bg-[#c0c0c0] bevel-[#808080,#ffffff]",
+  statusWell: "absolute bg-[#dfdfdf] bevel-[#808080,#ffffff] flex-row items-center px-2",
+  statusWellWarn: "absolute bg-[#ffffe1] bevel-[#808080,#ffffff] flex-row items-center px-2",
+  titleBar: "absolute bg-gradient-to-r from-[#000080] to-[#1084d0] bevel-[#ffffff,#808080] flex-row items-center px-2",
+  titleBarRow: "absolute bg-gradient-to-r from-[#000080] to-[#1084d0] flex-row items-center justify-between px-2",
+  btn: "absolute bg-[#c0c0c0] bevel-[#ffffff,#000000,#dfdfdf,#808080] items-center justify-center",
+  btnLeft: "absolute bg-[#c0c0c0] bevel-[#ffffff,#000000,#dfdfdf,#808080] flex-row items-center px-2",
+  btnActive: "absolute bg-[#000080] bevel-[#808080,#ffffff,#000000,#dfdfdf] items-center justify-center",
+  btnActiveLeft: "absolute bg-[#000080] bevel-[#808080,#ffffff,#000000,#dfdfdf] flex-row items-center px-2",
+  btnDisabled: "absolute bg-[#c0c0c0] bevel-[#ffffff,#808080] items-center justify-center",
+  btnDanger: "absolute bg-[#a00000] bevel-[#ffffff,#000000,#dfdfdf,#808080] items-center justify-center",
+  btnWarnActive: "absolute bg-[#7a5c00] bevel-[#808080,#ffffff,#000000,#dfdfdf] items-center justify-center",
+  rowEven: "absolute bg-[#ffffff] flex-col justify-center px-2 overflow-hidden",
+  rowOdd: "absolute bg-[#f0f0e8] flex-col justify-center px-2 overflow-hidden",
+  rowSelected: "absolute bg-[#000080] flex-col justify-center px-2 overflow-hidden",
+  rowChecked: "absolute bg-[#1084d0] flex-col justify-center px-2 overflow-hidden",
+  detailTitleWell: "absolute bg-[#ffffff] bevel-[#808080,#ffffff] flex-row items-center px-1.5 overflow-hidden",
+  detailMetaRow: "absolute flex-row items-center px-1",
+  errorBanner: "absolute bg-[#ffffe1] bevel-[#808080,#ffffff] flex-row items-center px-2 overflow-hidden",
+  modalBackdrop: "absolute bg-[#000000]",
+  modalWindow: "absolute bg-[#c0c0c0] bevel-[#ffffff,#000000,#dfdfdf,#808080]",
+  modalItem: "absolute bg-[#c0c0c0] bevel-[#ffffff,#000000,#dfdfdf,#808080] flex-row items-center px-3",
+  textPrimary: "text-xs font-bold text-[#000000]",
+  textAccent: "text-xs font-bold text-[#000080]",
+  textOnAccent: "text-xs font-bold text-white",
+  textBody: "text-xs text-[#000000]",
+  textMuted: "text-xs text-[#404040]",
+  textDisabled: "text-xs text-[#808080]",
+  textGood: "text-xs font-bold text-[#006400]",
+  textWarn: "text-xs font-bold text-[#7a5c00]",
+  textBad: "text-xs font-bold text-[#a00000]",
+  textTitleHint: "text-[10px] font-bold text-[#ffffe1]",
+  textTitleSynced: "text-[10px] font-bold text-[#ccffcc]",
+  textTitleFailed: "text-[10px] font-bold text-[#ffcccc]",
+  rowId: "text-[10px] font-bold text-[#000080]",
+  rowIdSelected: "text-[10px] font-bold text-[#ffffe1]",
+  rowTitle: "text-[10px] text-[#000000]",
+  rowTitleSelected: "text-[10px] text-white",
+} as const;
+`;

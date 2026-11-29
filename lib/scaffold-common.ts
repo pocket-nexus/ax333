@@ -29,8 +29,8 @@ function sharedPocketConcepts(opts: GuideOptions): string {
     return `## PocketJS Native Tree & Runtime Rules
 
 - Native Rust layout + pixel engine (NOT browser DOM). Viewport: \`${opts.viewportWidth}x${opts.viewportHeight}\` px.
-- Host tags: \`View\`/\`view\`, \`Text\`/\`text\`, \`Image\`/\`image\`.
-- \`class\` MUST be a static string literal (or ternary between static literals). Dynamic values go in inline \`style\` (\`width\`, \`height\`, \`translateX\`, \`translateY\`, \`scale\`, \`scaleX\`, \`scaleY\`, \`rotateX\`, \`perspective\`, \`originY\`, \`opacity\`, \`zIndex\`, \`bgColor\`, \`gradFrom\`, \`gradTo\`, \`borderRadius\`, \`insetT/R/B/L\`) or \`jump()\`/\`animate()\` on \`NodeMirror\`.
+- Host tags: \`View\`/\`view\`, \`Text\`/\`text\`, \`Image\`/\`image\`. \`View\` defaults to \`flex-row\`; add \`flex-col\` for vertical stacks.
+- \`class\` MUST be a static string literal (or ternary between static literals / \`src/domain/theme.ts\` static tokens). Never combine \`bevel-*\` with \`rounded*\`, and avoid single-side \`border-b\`/\`border-t\`/\`border-l\` (use \`border\` or \`bevel-*\`). Dynamic values go in inline \`style\` (\`width\`, \`height\`, \`translateX\`, \`translateY\`, \`scale\`, \`scaleX\`, \`scaleY\`, \`rotateX\`, \`perspective\`, \`originY\`, \`opacity\`, \`zIndex\`, \`bgColor\`, \`gradFrom\`, \`gradTo\`, \`borderRadius\`, \`insetT/R/B/L\`) or \`jump()\`/\`animate()\` on \`NodeMirror\`.
 - Gestures: last registered wins. Return \`null\` from \`region.rect()\` when inactive.
 ${buttonsNote}- Virtual clock: use \`after(seconds, cb)\`, NEVER \`setTimeout\` / \`Date.now()\`.
 - Performance & PSP 333MHz gate: keep idle frames at 0 HostOps, window long lists to visible rows only, avoid per-frame allocations.
@@ -42,9 +42,10 @@ ${buttonsNote}- Virtual clock: use \`after(seconds, cb)\`, NEVER \`setTimeout\` 
 
 - PocketJS renders onto a native Rust layout + pixel engine (NOT a browser DOM).
 - Logical viewport is \`${opts.viewportWidth}x${opts.viewportHeight}\` px.
-- Only 3 host element types exist: \`View\` / \`view\`, \`Text\` / \`text\`, \`Image\` / \`image\`.
+- Only 3 host element types exist: \`View\` / \`view\`, \`Text\` / \`text\`, \`Image\` / \`image\`. \`View\` defaults to \`flex-row\`; add \`flex-col\` for vertical stacks and \`flex-row items-center\` for left-aligned vertical centering.
 - **Tailwind \`class\` strings are compiled at build time**:
-  - Every \`class\` value MUST be a static string literal (or a ternary between static literals like \`done ? "text-sm text-[#666666]" : "text-sm text-white"\`). Never build class strings dynamically with template interpolation!
+  - Every \`class\` value MUST be a static string literal (or a ternary between static literals or static constants from \`src/domain/theme.ts\`). Never build class strings dynamically with template interpolation!
+  - Native styling rules: \`bevel-[#ol,#od,#il,#id]\` is square-only (never combine with \`rounded*\`); use \`border\` (not single-side \`border-b\`/\`border-t\`/\`border-l\`); 3-stop gradients (\`bg-gradient-to-b from-[#a] via-[#b] to-[#c]\`) and \`shadow\` / \`shadow-md\` compile natively with zero extra nodes.
   - Common working utilities: \`w-full h-full flex-1 absolute inset-0 left-0 right-0 top-0 bottom-0 flex-row flex-col items-center justify-center justify-between gap-1 gap-2 overflow-hidden bg-[#000000] bg-[#0f1117] bg-[#161922] bg-[#1e222e] bg-[#2c2c2e] bg-[#0a84ff] bg-gradient-to-b from-[#f50018] to-[#e00016] rounded rounded-md rounded-lg p-1 p-2 p-3 px-2 px-3 py-1 pl-3 pr-3 text-xs text-sm text-base text-lg text-xl font-bold text-white text-[#9ca3af] text-[#666666]\`.
 - **Dynamic geometry, colors, and motion go through inline \`style\` OR imperative \`jump()\` / \`animate()\` on a \`NodeMirror\`**:
   - Supported inline \`style\` & \`jump\`/\`animate\` properties: \`width\`, \`height\`, \`translateX\`, \`translateY\`, \`scale\`, \`scaleX\`, \`scaleY\`, \`rotateX\`, \`perspective\`, \`originY\`, \`opacity\`, \`zIndex\`, \`bgColor\`, \`gradFrom\`, \`gradTo\`, \`borderRadius\`, \`insetT\`, \`insetR\`, \`insetB\`, \`insetL\`.

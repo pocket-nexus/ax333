@@ -11,7 +11,7 @@ import {
   tsconfigFor,
   workspacePackageJson,
 } from "../../lib/scaffold-common.ts";
-import { AFFINE_METRICS_TS, AFFINE_MODEL_TS } from "./domain-files.ts";
+import { AFFINE_METRICS_TS, AFFINE_MODEL_TS, AFFINE_THEME_TS } from "./domain-files.ts";
 import { LEGACY_AFFINE_FILES } from "./legacy-affine-files.ts";
 
 export function scaffoldAffineWorkspace(
@@ -40,9 +40,10 @@ export function scaffoldAffineWorkspace(
     writeFileSync(full, content, "utf8");
   }
 
-  // Shared pure geometry & seed data (frameworks own ALL interactive state!)
+  // Shared pure geometry, seed data, and Mac OS X Aqua style tokens
   writeFileSync(join(workspaceDir, "src/domain/edgeless-metrics.ts"), AFFINE_METRICS_TS, "utf8");
   writeFileSync(join(workspaceDir, "src/domain/edgeless-model.ts"), AFFINE_MODEL_TS, "utf8");
+  writeFileSync(join(workspaceDir, "src/domain/theme.ts"), AFFINE_THEME_TS, "utf8");
 
   const starters = starterFilesFor(fw, "Pocket AFFiNE Edgeless Starter");
   for (const [rel, content] of Object.entries(starters)) {

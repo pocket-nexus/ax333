@@ -29,14 +29,57 @@ export interface NodeColorPreset {
   bg: string;
   border: string;
   accent: string;
+  tagBg: string;
+  titleClass: string;
+  tagTextClass: string;
 }
 
 export const NODE_COLORS: readonly NodeColorPreset[] = [
-  { id: "amber", bg: "#292014", border: "#d97706", accent: "#f59e0b" },
-  { id: "indigo", bg: "#1a1d36", border: "#6366f1", accent: "#818cf8" },
-  { id: "emerald", bg: "#122922", border: "#10b981", accent: "#34d399" },
-  { id: "rose", bg: "#2e1620", border: "#f43f5e", accent: "#fb7185" },
-  { id: "cyan", bg: "#11262e", border: "#06b6d4", accent: "#22d3ee" },
+  {
+    id: "amber",
+    bg: "#fffbeb",
+    border: "#d97706",
+    accent: "#f59e0b",
+    tagBg: "#fef3c7",
+    titleClass: "text-[10px] font-bold text-[#451a03] px-1.5 pt-1",
+    tagTextClass: "text-[10px] font-bold text-[#451a03]",
+  },
+  {
+    id: "indigo",
+    bg: "#eef4ff",
+    border: "#3b82f6",
+    accent: "#2563eb",
+    tagBg: "#dbeafe",
+    titleClass: "text-[10px] font-bold text-[#172554] px-1.5 pt-1",
+    tagTextClass: "text-[10px] font-bold text-[#172554]",
+  },
+  {
+    id: "emerald",
+    bg: "#ecfdf5",
+    border: "#059669",
+    accent: "#10b981",
+    tagBg: "#d1fae5",
+    titleClass: "text-[10px] font-bold text-[#064e3b] px-1.5 pt-1",
+    tagTextClass: "text-[10px] font-bold text-[#064e3b]",
+  },
+  {
+    id: "rose",
+    bg: "#fff1f2",
+    border: "#e11d48",
+    accent: "#f43f5e",
+    tagBg: "#ffe4e6",
+    titleClass: "text-[10px] font-bold text-[#4c0519] px-1.5 pt-1",
+    tagTextClass: "text-[10px] font-bold text-[#4c0519]",
+  },
+  {
+    id: "cyan",
+    bg: "#ecfeff",
+    border: "#0891b2",
+    accent: "#06b6d4",
+    tagBg: "#cffafe",
+    titleClass: "text-[10px] font-bold text-[#164e63] px-1.5 pt-1",
+    tagTextClass: "text-[10px] font-bold text-[#164e63]",
+  },
 ];
 
 export interface EdgelessFrame {
@@ -111,7 +154,7 @@ export function seedEdgelessScene(): EdgelessScene {
       y: 38,
       w: 214,
       h: 94,
-      tint: "#131b2b",
+      tint: "#ffffff",
       border: "#3b82f6",
     },
     {
@@ -121,7 +164,7 @@ export function seedEdgelessScene(): EdgelessScene {
       y: 56,
       w: 204,
       h: 140,
-      tint: "#132422",
+      tint: "#ffffff",
       border: "#10b981",
     },
     {
@@ -131,7 +174,7 @@ export function seedEdgelessScene(): EdgelessScene {
       y: 40,
       w: 250,
       h: 180,
-      tint: "#21172d",
+      tint: "#ffffff",
       border: "#a855f7",
     },
   ];
@@ -328,4 +371,43 @@ export function computeFitCamera(scene: EdgelessScene): EdgelessCamera {
 export function formatZoomPercent(zoom: number): string {
   return Math.round(zoom * 100) + "%";
 }
+`;
+
+export const AFFINE_THEME_TS = `// Mac OS X Aqua studio visual tokens for AFFiNE Edgeless (pure static PocketJS Tailwind
+// classes, zero PocketUI runtime overhead). Do not use single-side border-b/border-t/border-l.
+
+export const AQUA_CANVAS = {
+  root: "w-full h-full bg-[#eef2f7] overflow-hidden",
+  frame: "absolute flex-col rounded-[7px] border border-[#b4bfd0] bg-[#ffffff] shadow overflow-hidden",
+  frameHeader: "w-full flex-row items-center px-2 bg-gradient-to-b from-[#f2f2f2] via-[#dfdfdf] to-[#cacaca]",
+  frameTitle: "text-[10px] font-bold text-[#141414]",
+  card: "absolute flex-col rounded-[6px] border border-[#b4bfd0] shadow overflow-hidden items-start",
+  cardSelected: "absolute flex-col rounded-[6px] border-2 border-[#2a5fb8] shadow-md overflow-hidden items-start",
+  cardLinkSource: "absolute flex-col rounded-[6px] border-2 border-[#3b8ce6] shadow-md overflow-hidden items-start",
+  cardLocked: "absolute flex-col rounded-[6px] border border-[#d97706] shadow overflow-hidden items-start",
+  cardTagBox: "ml-1.5 mt-0.5 px-1 rounded-[3px]",
+  marquee: "absolute rounded-[2px] bg-[#3b8ce6] border border-[#2a5fb8]",
+  titlePill: "absolute rounded-[10px] border border-[#9a9a9a] bg-gradient-to-b from-[#f4f4f4] via-[#dcdcdc] to-[#c4c4c4] shadow flex-row items-center px-2",
+  hudBar: "absolute rounded-[10px] border border-[#9a9a9a] bg-gradient-to-b from-[#f4f4f4] via-[#dcdcdc] to-[#c4c4c4] shadow-md",
+  dockBar: "absolute rounded-[11px] border border-[#9a9a9a] bg-gradient-to-b from-[#f4f4f4] via-[#dcdcdc] to-[#c4c4c4] shadow-md",
+  minimap: "absolute rounded-[6px] bg-[#e6edf5] border border-[#9aa8ba] shadow overflow-hidden",
+  minimapViewport: "absolute rounded-[3px] bg-gradient-to-b from-[#9ccdf8] to-[#3b8ce6] border border-[#2b58a4]",
+  pillGlass: "absolute rounded-[10px] border border-[#8c8c8c] bg-gradient-to-b from-[#fbfbfb] via-[#dcdcdc] to-[#ececec] items-center justify-center",
+  pillGlassShadow: "absolute rounded-[10px] border border-[#8c8c8c] bg-gradient-to-b from-[#fbfbfb] via-[#dcdcdc] to-[#ececec] shadow items-center justify-center",
+  pillBlue: "absolute rounded-[10px] border border-[#2b58a4] bg-gradient-to-b from-[#9ccdf8] via-[#3b8ce6] to-[#58a8f0] shadow items-center justify-center",
+  pillNote: "absolute rounded-[10px] border border-[#5d9ae6] bg-gradient-to-b from-[#e4f2ff] via-[#c7e1ff] to-[#d8ebff] items-center justify-center",
+  pillFrame: "absolute rounded-[10px] border border-[#9682e0] bg-gradient-to-b from-[#f3efff] via-[#dfd6ff] to-[#eae4ff] items-center justify-center",
+  pillWarn: "absolute rounded-[10px] border border-[#b4690e] bg-gradient-to-b from-[#fde68a] via-[#f59e0b] to-[#d97706] items-center justify-center",
+  zoomWell: "absolute rounded-[10px] bg-[#ffffff] border border-[#a8a8a8] items-center justify-center",
+  textBold: "text-[10px] font-bold text-[#141414]",
+  textSymbol: "text-xs font-bold text-[#141414]",
+  textOnBlue: "text-[10px] font-bold text-white",
+  textAccent: "text-[10px] font-bold text-[#1e5cb3]",
+  textFrameAccent: "text-[10px] font-bold text-[#4c1d95]",
+  textDanger: "text-[10px] font-bold text-[#c8281c]",
+  connectorColor: "#7a8da6",
+  connectorHighlight: "#2a5fb8",
+  connectorDot: "#5a718f",
+  connectorDotHighlight: "#3b8ce6",
+} as const;
 `;

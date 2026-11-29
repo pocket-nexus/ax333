@@ -13,11 +13,12 @@ export const LINEAR_PHASE1_PROMPT = `Build **Pocket Linear** — a 60fps Linear-
 Start by reading \`FRAMEWORK_GUIDE.md\` and the shared domain modules already provided in \`src/domain/\`:
 - \`src/domain/linear-metrics.ts\` — exact \`480x272\` layout rects (\`VIEW_BTN_RECTS\`, \`OFFLINE_BTN_RECT\`, \`PALETTE_BTN_RECT\`, \`FILTER_RECTS\`, \`SELECT_BTN_RECT\`, \`DETAIL_NEXT_STATUS_RECT\`, \`DETAIL_CYCLE_PRIO_RECT\`, \`DETAIL_ASSIGN_RECT\`, \`RETRY_BTN_RECT\`, \`LIST_ROW_RECT\`, \`VISIBLE_ROWS = 8\`)
 - \`src/domain/linear-sync.ts\` — deterministic mock sync client (\`LinearSyncClient\`, \`seedIssues\`, \`nextStatus\`, \`nextPriority\`, \`statusCode\`, \`priorityCode\`, \`matchesView\`, \`matchesFilter\`, \`countByView\`). Construct it with PocketJS's virtual clock: \`new LinearSyncClient(after)\`.
+- \`src/domain/theme.ts\` — **Windows 98 Classic** visual tokens (\`WIN98\`: pure static PocketJS Tailwind class strings with 3D \`bevel-*\` borders and navy-to-sky titlebars — zero PocketUI runtime components!).
 
 ## Functional & Architectural Requirements (Phase 1)
 
-### 1. Three-Pane Workbench Layout (\`480x272\`, Windowed List)
-- Dark background (\`#0f1117\`), zero horizontal/vertical overflow.
+### 1. Three-Pane Windows 98 Classic Workbench (\`480x272\`, Windowed List)
+- Style the app in authentic **Windows 98 Classic** using the \`WIN98\` tokens from \`src/domain/theme.ts\` (\`#c0c0c0\` chrome, \`#000080 -> #1084d0\` navy titlebars, raised 3D beveled buttons, sunken white ListView well, cream \`#ffffe1\` pending/error wells, zero \`rounded*\` on beveled elements, zero overflow).
 - **Left Sidebar** (\`w: 108\`):
   - Three view tabs at \`VIEW_BTN_RECTS.inbox\`, \`VIEW_BTN_RECTS.active\`, \`VIEW_BTN_RECTS.backlog\` showing tab name + live count (e.g. \`"Inbox (11)"\`, \`"Active (22)"\`, \`"Backlog (27)"\`). Counts MUST update at **0ms** when any issue changes status!
   - Sync queue badge showing \`"Pending: " + pendingCount\` (starts at \`"Pending: 0"\`).
