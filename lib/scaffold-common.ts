@@ -22,7 +22,7 @@ export interface GuideOptions {
 
 function sharedPocketConcepts(opts: GuideOptions): string {
   const buttonsNote = opts.includeButtons
-    ? `- **Hardware Buttons (\`BTN\`)**: \`onFrame((buttons) => ...)\` / \`useFrame((buttons) => ...)\` receives a bitmask every 60 Hz frame. Edge-detect with \`const down = buttons & ~prev; prev = buttons;\`. Common bits: \`BTN.UP\`, \`BTN.DOWN\`, \`BTN.LEFT\`, \`BTN.RIGHT\`, \`BTN.CIRCLE\` (confirm/toggle), \`BTN.CROSS\` (back/cancel), \`BTN.SQUARE\`, \`BTN.TRIANGLE\`, \`BTN.L\`, \`BTN.R\`, \`BTN.START\`, \`BTN.SELECT\`.\n`
+    ? `- **Hardware Buttons (\`BTN\`)**: \`onFrame((buttons) => ...)\` / \`useFrame((buttons) => ...)\` receives a bitmask every 60 Hz frame. Edge-detect with \`const down = buttons & ~prev; prev = buttons;\`. Common bits: \`BTN.UP\`, \`BTN.DOWN\`, \`BTN.LEFT\`, \`BTN.RIGHT\`, \`BTN.CIRCLE\` (confirm/toggle), \`BTN.CROSS\` (back/cancel), \`BTN.SQUARE\`, \`BTN.TRIANGLE\`, \`BTN.LTRIGGER\`, \`BTN.RTRIGGER\`, \`BTN.START\`, \`BTN.SELECT\`.\n`
     : "";
 
   if (opts.scaffolding === "minimal") {

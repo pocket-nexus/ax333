@@ -36,6 +36,13 @@ import {
 import { loadApiEnv, preparePiAgentDir, runPiPhase } from "../lib/pi-runner.ts";
 import { AX333_ROOT, RUNS_DIR } from "../lib/pocket-root.ts";
 import type { PspGateLevel } from "../lib/psp-gate.ts";
+import {
+  AFFINE_PHASE1_PROMPT,
+  AFFINE_PHASE2_PROMPT,
+  AFFINE_PHASE3_PROMPT,
+  AFFINE_SYSTEM_PROMPT,
+} from "../tasks/affine/prompts.ts";
+import { scaffoldAffineWorkspace } from "../tasks/affine/scaffold.ts";
 import { PHASE1_PROMPT, PHASE2_PROMPT, PHASE3_PROMPT, SYSTEM_PROMPT } from "../tasks/clear/prompts.ts";
 import { scaffoldWorkspace as scaffoldClear } from "../tasks/clear/scaffold.ts";
 import {
@@ -81,6 +88,12 @@ const TASKS: Record<TaskId, TaskSpec> = {
     systemPrompt: LODY_SYSTEM_PROMPT,
     phasePrompts: [LODY_PHASE1_PROMPT, LODY_PHASE2_PROMPT, LODY_PHASE3_PROMPT],
     scaffold: (fw, dir, diff) => scaffoldLodyWorkspace(fw, dir, { scaffolding: diff.scaffolding }),
+  },
+  affine: {
+    id: "affine",
+    systemPrompt: AFFINE_SYSTEM_PROMPT,
+    phasePrompts: [AFFINE_PHASE1_PROMPT, AFFINE_PHASE2_PROMPT, AFFINE_PHASE3_PROMPT],
+    scaffold: (fw, dir, diff) => scaffoldAffineWorkspace(fw, dir, { scaffolding: diff.scaffolding }),
   },
 };
 
@@ -162,7 +175,7 @@ function parseArgs(): CliArgs {
   for (const arg of process.argv.slice(2)) {
     if (arg.startsWith("--task=")) {
       const raw = arg.slice("--task=".length);
-      if (raw === "all") tasks = ["clear", "linear", "lody"];
+      if (raw === "all") tasks = ["clear", "linear", "lody", "affine"];
       else {
         const list = raw.split(",").filter(Boolean) as TaskId[];
         for (const t of list) {
@@ -397,30 +410,65 @@ async function main() {
       `  Artifacts: ${runRoot}\n`,
   );
 
+  // 2D task × framework concurrent worker pool: runs independent (task, framework)
+  // trials simultaneously up to `--concurrency`, while serializing the fast PSP gate
+  // via `withPspLock` and writing each task's report as soon as all its frameworks finish.
   const allByTask: Record<string, FrameworkTrialReport[]> = {};
+  const perTaskPending = new Map<TaskId, number>();
+  const taskDirs = new Map<TaskId, string>();
+  const jobs: Array<{ taskId: TaskId; fw: FrameworkId; fwIdx: number }> = [];
+
   for (const taskId of args.tasks) {
-    const spec = TASKS[taskId];
     const taskRoot = join(runRoot, taskId);
     mkdirSync(taskRoot, { recursive: true });
-
-    const reports = await runPool(args.frameworks, args.concurrency, (fw) =>
-      runFrameworkTrial(spec, fw, taskRoot, agentDir, args.model, timeoutMs, args.difficulty, env, args.resume),
-    );
-    allByTask[taskId] = reports;
-
-    const md = renderMarkdownReport(args.runId, taskId, args.model, args.difficulty, reports);
-    const jsonPath = join(taskRoot, "summary.json");
-    const mdPath = join(taskRoot, "report.md");
-    writeFileSync(
-      jsonPath,
-      JSON.stringify({ runId: args.runId, task: taskId, model: args.model, difficulty: args.difficulty, reports }, null, 2) + "\n",
-      "utf8",
-    );
-    writeFileSync(mdPath, md + "\n", "utf8");
-
-    console.log("\n" + md);
-    console.log(`\nSaved ${taskId} report:\n  ${mdPath}\n  ${jsonPath}`);
+    taskDirs.set(taskId, taskRoot);
+    allByTask[taskId] = new Array<FrameworkTrialReport>(args.frameworks.length);
+    perTaskPending.set(taskId, args.frameworks.length);
+    args.frameworks.forEach((fw, fwIdx) => {
+      jobs.push({ taskId, fw, fwIdx });
+    });
   }
+
+  console.log(`Dispatching ${jobs.length} (task × framework) trials with 2D pool concurrency=${args.concurrency}...`);
+
+  await runPool(jobs, args.concurrency, async ({ taskId, fw, fwIdx }) => {
+    const spec = TASKS[taskId];
+    const taskRoot = taskDirs.get(taskId)!;
+    const report = await runFrameworkTrial(
+      spec,
+      fw,
+      taskRoot,
+      agentDir,
+      args.model,
+      timeoutMs,
+      args.difficulty,
+      env,
+      args.resume,
+    );
+    allByTask[taskId]![fwIdx] = report;
+
+    const rem = (perTaskPending.get(taskId) ?? 1) - 1;
+    perTaskPending.set(taskId, rem);
+    if (rem === 0) {
+      const reports = allByTask[taskId]!;
+      const md = renderMarkdownReport(args.runId, taskId, args.model, args.difficulty, reports);
+      const jsonPath = join(taskRoot, "summary.json");
+      const mdPath = join(taskRoot, "report.md");
+      writeFileSync(
+        jsonPath,
+        JSON.stringify(
+          { runId: args.runId, task: taskId, model: args.model, difficulty: args.difficulty, reports },
+          null,
+          2,
+        ) + "\n",
+        "utf8",
+      );
+      writeFileSync(mdPath, md + "\n", "utf8");
+      console.log("\n" + md);
+      console.log(`\nSaved ${taskId} report:\n  ${mdPath}\n  ${jsonPath}`);
+    }
+    return report;
+  });
 
   if (args.tasks.length > 1) {
     const masterMd = renderAggregateReport(args.runId, args.model, args.difficulty, allByTask);

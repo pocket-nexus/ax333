@@ -1,19 +1,20 @@
-// Subprocess CLI wrapper for isolated grading across all 3 benchmark tasks
-// (`clear` | `linear` | `lody`), giving every grading run a fresh JS process,
+// Subprocess CLI wrapper for isolated grading across all 4 benchmark tasks
+// (`clear` | `linear` | `lody` | `affine`), giving every grading run a fresh JS process,
 // globalThis, WASM core, and microtask queue.
 
 import type { FrameworkId } from "../adapters/registry.ts";
 import { resolveDifficulty, type DifficultyConfig } from "../lib/difficulty.ts";
+import { gradeAffineWorkspace } from "./affine-grader.ts";
 import { gradeWorkspace as gradeClear } from "./clear-grader.ts";
 import { gradeLinearWorkspace } from "./linear-grader.ts";
 import { gradeLodyWorkspace } from "./lody-grader.ts";
 
-export type TaskId = "clear" | "linear" | "lody";
+export type TaskId = "clear" | "linear" | "lody" | "affine";
 
 const [taskArg, fwArg, workspaceDir, outdir, phaseArg, diffJson] = process.argv.slice(2);
 if (!taskArg || !fwArg || !workspaceDir || !outdir) {
   console.error(
-    "usage: bun eval/grader/grade-cli.ts <clear|linear|lody> <fw> <workspaceDir> <outdir> <phaseCount> [difficultyJson]",
+    "usage: bun graders/grade-cli.ts <clear|linear|lody|affine> <fw> <workspaceDir> <outdir> <phaseCount> [difficultyJson]",
   );
   process.exit(2);
 }
@@ -32,7 +33,9 @@ try {
       ? await gradeClear(fw, workspaceDir, outdir, phaseCount, difficulty)
       : task === "linear"
         ? await gradeLinearWorkspace(fw, workspaceDir, outdir, phaseCount, difficulty)
-        : await gradeLodyWorkspace(fw, workspaceDir, outdir, phaseCount, difficulty);
+        : task === "lody"
+          ? await gradeLodyWorkspace(fw, workspaceDir, outdir, phaseCount, difficulty)
+          : await gradeAffineWorkspace(fw, workspaceDir, outdir, phaseCount, difficulty);
 } catch (err: any) {
   const msg = err?.stack || err?.message || String(err);
   result = {
