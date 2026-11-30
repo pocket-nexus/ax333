@@ -15,7 +15,7 @@ import { __packTouch, bootBundle, treeHasText } from "../lib/sim-runner.ts";
 
 const TMP_ROOT = resolve(RUNS_DIR, "adapter-smoke");
 
-function writeHostConfig(dir: string, fw: "solid" | "vue-vapor" | "octane"): void {
+function writeHostConfig(dir: string, fw: "solid"): void {
   writeFileSync(
     join(dir, "pocket.host.config.ts"),
     `import { defineHostConfig } from "@pocketjs/framework/host-config";
@@ -84,14 +84,10 @@ mount(() => <App />);
 `,
     );
   } else if (fw === "vue-vapor") {
-    writeHostConfig(dir, "vue-vapor");
     writeFileSync(
       join(dir, "src/main.tsx"),
       `import { ref } from "vue";
-import { mount } from "@pocketjs/framework";
-import { View, Text } from "@pocketjs/framework/components";
-import { createGesture } from "@pocketjs/framework/gesture";
-import { after } from "@pocketjs/framework/clock";
+import { mount, View, Text, createGesture, after } from "@pocketjs/vue-vapor-adapter";
 
 function App() {
   const count = ref(0);
@@ -124,14 +120,10 @@ mount(() => <App />);
 `,
     );
   } else if (fw === "octane") {
-    writeHostConfig(dir, "octane");
     writeFileSync(
       join(dir, "src/main.tsx"),
       `import { useState } from "octane";
-import { mount } from "@pocketjs/framework";
-import { View, Text } from "@pocketjs/framework/components";
-import { useGesture } from "@pocketjs/framework/gesture";
-import { after } from "@pocketjs/framework/clock";
+import { mount, View, Text, useGesture, after } from "@pocketjs/octane-adapter";
 
 function App() {
   const [count, setCount] = useState(0);

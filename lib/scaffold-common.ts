@@ -125,14 +125,14 @@ ${shared}
 
 1. **Mount entry** (\`src/main.tsx\`):
 \`\`\`tsx
-import { mount } from "@pocketjs/framework";
+import { mount } from "@pocketjs/vue-vapor-adapter";
 import App from "./App.tsx";
 mount(() => <App />);
 \`\`\`
 
-2. **Host Components & Refs** (\`@pocketjs/framework/components\`):
+2. **Host Components & Refs** (\`@pocketjs/vue-vapor-adapter\`):
 \`\`\`tsx
-import { View, Text, type NodeMirror } from "@pocketjs/framework/components";
+import { View, Text, type NodeMirror } from "@pocketjs/vue-vapor-adapter";
 let box: NodeMirror | null = null;
 <View nodeRef={(el) => { box = el ?? null; }} class="w-full h-full bg-[#0f1117]" style={{ height: 48 }}>
   <Text class="text-sm font-bold text-white">{title.value}</Text>
@@ -146,12 +146,7 @@ let box: NodeMirror | null = null;
 
 4. **Frame Loop, Buttons, Gestures, Scroller, Animation, Clock**:
 \`\`\`tsx
-import { BTN } from "@pocketjs/framework/input";
-import { onFrame } from "@pocketjs/framework/lifecycle";
-import { createGesture } from "@pocketjs/framework/gesture";
-import { createScroller } from "@pocketjs/framework/kinetics";
-import { animate, jump } from "@pocketjs/framework/animation";
-import { after } from "@pocketjs/framework/clock";
+import { BTN, onFrame, createGesture, createScroller, animate, jump, after } from "@pocketjs/vue-vapor-adapter";
 \`\`\`
 - Call \`scroller.step()\` inside \`onFrame((buttons) => { ... })\`.
 - \`createGesture\` registers inside the Vue effect scope and auto-cleans up on unmount.
@@ -166,14 +161,14 @@ ${shared}
 
 1. **Mount entry** (\`src/main.tsx\`):
 \`\`\`tsx
-import { mount } from "@pocketjs/framework";
+import { mount } from "@pocketjs/octane-adapter";
 import App from "./App.tsx";
 mount(App); // Pass the component function directly, NOT () => <App />
 \`\`\`
 
-2. **Host Components & Refs** (\`@pocketjs/framework/components\`):
+2. **Host Components & Refs** (\`@pocketjs/octane-adapter\`):
 \`\`\`tsx
-import { View, Text, type NodeMirror } from "@pocketjs/framework/components";
+import { View, Text, type NodeMirror } from "@pocketjs/octane-adapter";
 <View nodeRef={(el) => { boxRef.current = el; }} class="w-full h-full bg-[#0f1117]" style={{ height: 48 }}>
   <Text class="text-sm font-bold text-white">{title}</Text>
 </View>
@@ -186,12 +181,7 @@ import { View, Text, type NodeMirror } from "@pocketjs/framework/components";
 
 4. **Frame Loop, Buttons, Gestures, Scroller, Animation, Clock**:
 \`\`\`tsx
-import { BTN } from "@pocketjs/framework/input";
-import { useFrame } from "@pocketjs/framework/lifecycle";
-import { useGesture } from "@pocketjs/framework/gesture";
-import { createScroller } from "@pocketjs/framework/kinetics";
-import { animate, jump } from "@pocketjs/framework/animation";
-import { after } from "@pocketjs/framework/clock";
+import { BTN, useFrame, useGesture, createScroller, animate, jump, after } from "@pocketjs/octane-adapter";
 \`\`\`
 - \`useFrame\` and \`useGesture\` keep closures fresh across re-renders (Rules of Hooks apply: call unconditionally at top level; return \`null\` from \`region.rect()\` when inactive).
 `;
@@ -435,34 +425,10 @@ export function tsconfigFor(fw: FrameworkId): Record<string, unknown> {
   const basePaths: Record<string, string[]> = {
     "@pocketjs/framework": [join(REPO_ROOT, "framework/src/index.ts")],
     "@pocketjs/framework/*": [join(REPO_ROOT, "framework/src/*.ts")],
-    "@pocketjs/framework/components": [
-      fw === "vue-vapor"
-        ? join(REPO_ROOT, "framework/src/components-vue-vapor.ts")
-        : fw === "octane"
-          ? join(REPO_ROOT, "framework/src/components-octane.tsx")
-          : join(REPO_ROOT, "framework/src/components.ts"),
-    ],
-    "@pocketjs/framework/lifecycle": [
-      fw === "vue-vapor"
-        ? join(REPO_ROOT, "framework/src/lifecycle-vue-vapor.ts")
-        : fw === "octane"
-          ? join(REPO_ROOT, "framework/src/lifecycle-octane.ts")
-          : join(REPO_ROOT, "framework/src/lifecycle.ts"),
-    ],
-    "@pocketjs/framework/gesture": [
-      fw === "vue-vapor"
-        ? join(REPO_ROOT, "framework/src/gesture.vue-vapor.ts")
-        : fw === "octane"
-          ? join(REPO_ROOT, "framework/src/gesture-octane.tsx")
-          : join(REPO_ROOT, "framework/src/gesture.ts"),
-    ],
-    "@pocketjs/framework/kinetics": [
-      fw === "vue-vapor"
-        ? join(REPO_ROOT, "framework/src/kinetics.vue-vapor.ts")
-        : fw === "octane"
-          ? join(REPO_ROOT, "framework/src/kinetics-octane.tsx")
-          : join(REPO_ROOT, "framework/src/kinetics.ts"),
-    ],
+    "@pocketjs/framework/components": [join(REPO_ROOT, "framework/src/components.ts")],
+    "@pocketjs/framework/lifecycle": [join(REPO_ROOT, "framework/src/lifecycle.ts")],
+    "@pocketjs/framework/gesture": [join(REPO_ROOT, "framework/src/gesture.ts")],
+    "@pocketjs/framework/kinetics": [join(REPO_ROOT, "framework/src/kinetics.ts")],
     "@pocketjs/framework/animation": [join(REPO_ROOT, "framework/src/animation.ts")],
     "@pocketjs/framework/clock": [join(REPO_ROOT, "framework/src/clock.ts")],
     "@pocketjs/framework/input": [join(REPO_ROOT, "framework/src/input-api.ts")],
@@ -471,8 +437,8 @@ export function tsconfigFor(fw: FrameworkId): Record<string, unknown> {
     "@pocketjs/framework/adapter": [join(REPO_ROOT, "framework/src/adapter.ts")],
     "@pocketjs/framework/native-tree": [join(REPO_ROOT, "framework/src/native-tree.ts")],
     "solid-js": [join(REPO_ROOT, "node_modules/solid-js/types/index.d.ts")],
-    "vue": [join(REPO_ROOT, "node_modules/vue/dist/vue.d.ts")],
-    "octane": [join(REPO_ROOT, "node_modules/octane/dist/index.d.ts")],
+    "vue": [join(EVAL_ROOT, "node_modules/vue/dist/vue.d.ts")],
+    "octane": [join(EVAL_ROOT, "node_modules/octane/dist/index.d.ts")],
     "svelte": [join(EVAL_ROOT, "node_modules/svelte/types/index.d.ts")],
     "effect": [join(EVAL_ROOT, "node_modules/effect/dist/index.d.ts")],
     "effect/*": [join(EVAL_ROOT, "node_modules/effect/dist/*.d.ts")],
@@ -481,18 +447,14 @@ export function tsconfigFor(fw: FrameworkId): Record<string, unknown> {
     "react": [join(EVAL_ROOT, "node_modules/@types/react/index.d.ts")],
     "react/jsx-runtime": [join(EVAL_ROOT, "node_modules/@types/react/jsx-runtime.d.ts")],
     "@angular/core": [join(EVAL_ROOT, "node_modules/@angular/core/types/core.d.ts")],
+    "@pocketjs/vue-vapor-adapter": [join(EVAL_ROOT, "adapters/vue-vapor/index.ts")],
+    "@pocketjs/octane-adapter": [join(EVAL_ROOT, "adapters/octane/index.tsx")],
     "@pocketjs/svelte-adapter": [join(EVAL_ROOT, "adapters/svelte/index.ts")],
     "@pocketjs/effect-ui-adapter": [join(EVAL_ROOT, "adapters/effect-ui/types.d.ts")],
     "@pocketjs/vanilla-adapter": [join(EVAL_ROOT, "adapters/vanilla/index.ts")],
     "@pocketjs/react-adapter": [join(EVAL_ROOT, "adapters/react/index.ts")],
     "@pocketjs/angular-adapter": [join(EVAL_ROOT, "adapters/angular/index.ts")],
   };
-
-  if (fw === "vue-vapor") {
-    basePaths["@pocketjs/framework"] = [join(REPO_ROOT, "framework/src/index-vue-vapor.ts")];
-  } else if (fw === "octane") {
-    basePaths["@pocketjs/framework"] = [join(REPO_ROOT, "framework/src/index-octane.ts")];
-  }
 
   return {
     compilerOptions: {
@@ -523,7 +485,7 @@ export function tsconfigFor(fw: FrameworkId): Record<string, unknown> {
 }
 
 export function starterFilesFor(fw: FrameworkId, title: string): Record<string, string> {
-  if (fw === "solid" || fw === "vue-vapor") {
+  if (fw === "solid") {
     return {
       "src/App.tsx": `import { View, Text } from "@pocketjs/framework/components";
 
@@ -542,9 +504,9 @@ mount(() => <App />);
 `,
     };
   }
-  if (fw === "octane") {
+  if (fw === "vue-vapor") {
     return {
-      "src/App.tsx": `import { View, Text } from "@pocketjs/framework/components";
+      "src/App.tsx": `import { View, Text } from "@pocketjs/vue-vapor-adapter";
 
 export default function App() {
   return (
@@ -554,7 +516,26 @@ export default function App() {
   );
 }
 `,
-      "src/main.tsx": `import { mount } from "@pocketjs/framework";
+      "src/main.tsx": `import { mount } from "@pocketjs/vue-vapor-adapter";
+import App from "./App.tsx";
+
+mount(() => <App />);
+`,
+    };
+  }
+  if (fw === "octane") {
+    return {
+      "src/App.tsx": `import { View, Text } from "@pocketjs/octane-adapter";
+
+export default function App() {
+  return (
+    <View class="w-full h-full bg-[#0f1117] items-center justify-center">
+      <Text class="text-base font-bold text-white">${title}</Text>
+    </View>
+  );
+}
+`,
+      "src/main.tsx": `import { mount } from "@pocketjs/octane-adapter";
 import App from "./App.tsx";
 
 mount(App);
@@ -683,7 +664,7 @@ mount(AppComponent);
 }
 
 export function builtinHostConfig(opts: {
-  fw: "solid" | "vue-vapor" | "octane";
+  fw: "solid";
   id: string;
   title: string;
   width: number;

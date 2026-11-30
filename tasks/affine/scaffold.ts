@@ -52,7 +52,7 @@ export function scaffoldAffineWorkspace(
     writeFileSync(full, content, "utf8");
   }
 
-  if (fw === "solid" || fw === "vue-vapor" || fw === "octane") {
+  if (fw === "solid") {
     writeFileSync(
       join(workspaceDir, "pocket.host.config.ts"),
       builtinHostConfig({
