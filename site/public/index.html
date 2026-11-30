@@ -57,18 +57,31 @@
         </svg>
         <span>AX333</span>
       </a>
-      <nav class="links">
-        <a href="#why">Why AX333</a>
+      <nav class="links" aria-label="Primary">
+        <a href="#overview">Overview</a>
         <a href="#explorer">Results</a>
         <a href="#charts">Charts</a>
         <a href="#stories">Stories</a>
-        <a href="#engine">Why PocketJS</a>
+        <a href="#runtime">Runtime</a>
         <a href="#audiences" class="wide">Who It's For</a>
       </nav>
       <nav class="icons">
         <a class="gh" href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer"><svg class="gh-ico" aria-hidden="true"><use href="#ico-gh"/></svg>GitHub</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <span></span><span></span><span></span>
+        </button>
       </nav>
     </div>
+    <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+      <div class="wrap">
+        <a href="#overview">Overview</a>
+        <a href="#explorer">Results</a>
+        <a href="#charts">Charts</a>
+        <a href="#stories">Stories</a>
+        <a href="#runtime">Runtime</a>
+        <a href="#audiences">Who It's For</a>
+      </div>
+    </nav>
   </header>
 
   <main id="top">
@@ -94,7 +107,7 @@
     </section>
 
     <!-- 2. ARC 1 OPENING NARRATIVE -->
-    <section class="story-bridge" id="why"><div class="wrap">
+    <section class="story-bridge" id="overview"><div class="wrap">
       <div class="sec-head">
         <h2>UI benchmarks stopped evolving<br>when coding agents arrived.</h2>
         <p class="short-note">
@@ -106,8 +119,8 @@
         <!-- LEFT: CLEAN 2x2 POSITIONING QUADRANT (UNIFORM CIRCLES, HOVER DETAILS) -->
         <div class="vis-panel">
           <div>
-            <h3>Real agent apps, under real hardware limits.</h3>
-            <p class="vp-sub">Hover any point to compare AX333 against existing benchmarks.</p>
+            <h3>Real apps built by agents, under real hardware limits.</h3>
+            <p class="vp-sub">Hover any point to compare how AX333 measures agent-authored UI against existing benchmarks.</p>
           </div>
           <div class="chart-svg-wrap" id="quad-wrap" style="margin-top:14px">
             <svg id="quad-svg" viewBox="0 0 500 322" aria-label="2 by 2 UI benchmark positioning chart">
@@ -119,7 +132,7 @@
               <line x1="64" y1="284" x2="484" y2="284" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
               <line x1="64" y1="20" x2="64" y2="284" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
               <text x="274" y="308" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">RUNTIME PRESSURE (Laptop → 333 MHz PSP) →</text>
-              <text x="20" y="152" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace" transform="rotate(-90 20 152)">AGENT APP COMPLEXITY →</text>
+              <text x="20" y="152" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace" transform="rotate(-90 20 152)">AGENT-BUILT APP COMPLEXITY →</text>
 
               <g class="dot-hit" data-quad="todomvc">
                 <circle cx="152" cy="222" r="8" fill="#766f8a" fill-opacity="0.55" stroke="#a9a3b8" stroke-width="1.8"/>
@@ -146,12 +159,12 @@
           </div>
         </div>
 
-        <!-- RIGHT: ON-DEMAND EXTENSIBLE ARCHITECTURE + WHAT 333 MEANS WITH LIVE PSP -->
+        <!-- RIGHT: FAIR ISOLATED FRAMEWORK COMPARISON + WHAT 333 MEANS WITH LIVE PSP -->
         <div class="ax333-split">
           <div class="vis-panel">
             <div>
-              <h3>Any UI framework, one shared native tree.</h3>
-              <p class="vp-sub">Click any layer below to inspect how PocketJS connects frameworks.</p>
+              <h3>Hold the agent constant. Swap only the framework.</h3>
+              <p class="vp-sub">To compare frameworks fairly, every agent builds the same apps on one shared PocketJS host—click a layer to inspect.</p>
             </div>
             <svg viewBox="0 0 460 154" style="width:100%;height:auto;margin-top:12px" aria-label="Extensible PocketJS multi-framework architecture">
               <g font-family="Inter,sans-serif" font-size="11" font-weight="600">
@@ -482,7 +495,7 @@
     </div></section>
 
     <!-- 6. WHY POCKETJS ENABLES HIGH-SPEED ZERO-FLAKE AX BENCHMARKS -->
-    <section class="s" id="engine"><div class="wrap">
+    <section class="s" id="runtime"><div class="wrap">
       <h2>Why PocketJS makes high-speed,<br>zero-flake AX benchmarks possible.</h2>
       <p class="intro">
         Ordinary browsers race timers, async fetches, and rendering across separate threads—so the same test finishes on different frames every time. PocketJS folds every input, timer, and render into one virtual-clock loop: same input tape, same exact frame, running orders of magnitude faster than real time.
@@ -796,7 +809,7 @@
         <a href="https://github.com/pocket-nexus/ax333">GitHub</a>
         <a href="#explorer">Results</a>
         <a href="#stories">Stories</a>
-        <a href="#engine">Why PocketJS</a>
+        <a href="#runtime">Runtime</a>
       </nav>
       <span class="legal">© 2026 AX333 · MIT · a <a href="https://pocket.nexus">Pocket Nexus</a> project · ¹ Frontier = Gemini 4 Neon High</span>
     </div>
@@ -806,7 +819,21 @@
     import { initBackgroundMotion } from './assets/bg-motion.js';
     import { initAllLiveConsoles, mountLiveConsole, APPS } from './assets/live-console.js';
 
-    // 0. Boot ambient 60 Hz telemetry canvas + all live PocketJS WASM hardware consoles
+    // 0. Mobile hamburger drawer toggle
+    const navToggle = document.getElementById('nav-toggle');
+    const mobileDrawer = document.getElementById('mobile-drawer');
+    function closeDrawer() {
+      mobileDrawer.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }
+    navToggle.addEventListener('click', () => {
+      const open = mobileDrawer.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', String(open));
+    });
+    mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+    // 0a. Boot ambient 60 Hz telemetry canvas + all live PocketJS WASM hardware consoles
     initBackgroundMotion();
     initAllLiveConsoles();
 
