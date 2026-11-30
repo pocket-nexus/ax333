@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="g1" cx="22%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#3fd0e8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0b0a10" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="82%" cy="76%" r="55%">
+      <stop offset="0%" stop-color="#ff5f9e" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#ffd23f" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0b0a10" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#0b0a10"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#g1)"/>
+  <rect width="1200" height="630" fill="url(#g2)"/>
+
+  <!-- Brand mark -->
+  <g transform="translate(80, 74)">
+    <rect x="2" y="6" width="38" height="26" rx="8" fill="none" stroke="#ffd23f" stroke-width="3.2"/>
+    <circle cx="13" cy="19" r="4.2" fill="#ff5f9e"/>
+    <rect x="21" y="14.5" width="13" height="2.8" rx="1.4" fill="#3fd0e8"/>
+    <rect x="21" y="20.6" width="8.5" height="2.8" rx="1.4" fill="#ff5f9e"/>
+    <text x="54" y="28" fill="#f6f3fb" font-family="Inter Tight, Inter, system-ui, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.02em">AX333</text>
+    <text x="158" y="27" fill="#766f8a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">ax333.pocketjs.dev</text>
+  </g>
+
+  <!-- Main Headline -->
+  <text x="80" y="232" fill="#f6f3fb" font-family="Inter Tight, Inter, system-ui, sans-serif" font-size="68" font-weight="800" letter-spacing="-0.04em">Benchmarking UI frameworks</text>
+  <text x="80" y="308" fill="#ffd23f" font-family="Inter Tight, Inter, system-ui, sans-serif" font-size="68" font-weight="800" letter-spacing="-0.04em">for the agent era.</text>
+
+  <!-- Subhead -->
+  <text x="80" y="376" fill="#a9a3b8" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="400">AX333 is an open benchmark measuring agent experience and</text>
+  <text x="80" y="414" fill="#a9a3b8" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="400">60 fps runtime performance on a real 333 MHz Sony PSP.</text>
+
+  <!-- Visual bar telemetry footer -->
+  <g transform="translate(80, 480)">
+    <rect x="0" y="0" width="1040" height="84" rx="18" fill="#17151f" stroke="rgba(255,255,255,0.1)"/>
+    <text x="28" y="34" fill="#ffd23f" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700">Effect UI · 97.1</text>
+    <rect x="28" y="48" width="220" height="10" rx="5" fill="#ffd23f"/>
+
+    <text x="290" y="34" fill="#7cb3eb" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700">SolidJS · 95.3</text>
+    <rect x="290" y="48" width="214" height="10" rx="5" fill="#4f88c6"/>
+
+    <text x="546" y="34" fill="#3fd0e8" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700">React 19 · 76.0</text>
+    <rect x="546" y="48" width="170" height="10" rx="5" fill="#3fd0e8"/>
+
+    <text x="766" y="34" fill="#ff9468" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700">Svelte 5 · 69.0</text>
+    <rect x="766" y="48" width="154" height="10" rx="5" fill="#ff7a45"/>
+  </g>
+</svg>

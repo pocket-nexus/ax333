@@ -1,0 +1,17 @@
+{
+  // ax333.pocketjs.dev — AX333 benchmark homepage, an assets-only Worker
+  // (Workers Static Assets, no server script) serving site/public.
+  // Deploy from the repo root:
+  //   bunx wrangler deploy -c site/wrangler.jsonc
+  "name": "ax333",
+  "compatibility_date": "2026-07-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "ax333.pocketjs.dev", "custom_domain": true }
+  ]
+}

@@ -25,6 +25,8 @@
   ],
   "scripts": {
     "bench": "bun scripts/run.ts",
+    "site:preview": "bun site/serve.ts",
+    "site:deploy": "bunx wrangler deploy -c site/wrangler.jsonc",
     "verify:adapters": "bun scripts/verify-adapters.ts",
     "verify:psp": "bun scripts/verify-psp.ts",
     "verify:starters": "bun scripts/run.ts --task=all --scaffold-only --run-id=starter-check"

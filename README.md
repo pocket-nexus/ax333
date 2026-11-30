@@ -2,6 +2,8 @@
 
 **Benchmarking UI framework Agent Experience (AX) under a real Sony PSP 333MHz 60fps hardware gate.**
 
+Live benchmark & interactive hardware demos: **[ax333.pocketjs.dev](https://ax333.pocketjs.dev/)**
+
 AX333 holds the LLM, coding-agent harness, task prompts, and native UI engine constant so the **frontend framework** is the sole independent variable. Every trial builds on [PocketJS](https://github.com/pocket-nexus/pocketjs)'s shared native UI tree (`@pocketjs/framework/adapter`), runs deterministic behavioral and HostOps verification on PocketJS's WASM simulator, and enforces a real **Sony PSP 333MHz (QuickJS + 8MB arena) 60fps** gate via `PPSSPPHeadless`.
 
 ## Why AX333
