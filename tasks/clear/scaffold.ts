@@ -55,8 +55,8 @@ export function scaffoldWorkspace(
     writeFileSync(full, content, "utf8");
   }
 
-  // Host config for built-in PocketJS frameworks
-  if (fw === "solid" || fw === "vue-vapor" || fw === "octane") {
+  // Host config for PocketJS's built-in default framework (solid)
+  if (fw === "solid") {
     writeFileSync(
       join(workspaceDir, "pocket.host.config.ts"),
       builtinHostConfig({

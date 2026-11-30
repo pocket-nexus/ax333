@@ -45,8 +45,12 @@ export interface ExternalBuildOptions {
   extraChars?: string;
   /** Extra Tailwind class strings to always compile. */
   extraClasses?: readonly string[];
+  /** Optional Bun plugins running BEFORE the default resolver (e.g. vue/octane resolvers). */
+  prePlugins?: BunPlugin[];
   /** Optional Bun plugins (e.g. Svelte .svelte compiler plugin). */
   plugins?: BunPlugin[];
+  /** Optional build-time defines merged into Bun.build. */
+  define?: Record<string, string>;
   /** Optional module alias map (specifier -> absolute path). */
   aliases?: Record<string, string>;
   /** Sampling density (default 2 to match Clear iPod touch 4 / retina sim). */
@@ -163,6 +167,10 @@ const QUICKJS_GLOBAL_BANNER = `(function(g){
 if(typeof g.queueMicrotask!=="function"){g.queueMicrotask=function(fn){Promise.resolve().then(fn);};}
 if(typeof g.performance!=="object"||!g.performance){var t0=Date.now();g.performance={now:function(){return Date.now()-t0;}};}
 if(typeof g.setTimeout!=="function"){var _tid=1,_q=new Set();g.setTimeout=function(fn){var id=_tid++;_q.add(id);Promise.resolve().then(function(){if(_q.delete(id)&&typeof fn==="function")fn();});return id;};g.clearTimeout=function(id){_q.delete(id);};}
+if(typeof g.EventTarget!=="function"){g.EventTarget=function EventTarget(){};}
+if(typeof g.Node!=="function"){g.Node=function Node(){};}
+if(typeof g.Element!=="function"){g.Element=function Element(){};}
+if(typeof g.HTMLElement!=="function"){g.HTMLElement=function HTMLElement(){};}
 if(typeof g.TextEncoder!=="function"){g.TextEncoder=function(){};g.TextEncoder.prototype.encode=function(s){s=String(s);var out=[];for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c<128)out.push(c);else if(c<2048)out.push(192|(c>>6),128|(c&63));else out.push(224|(c>>12),128|((c>>6)&63),128|(c&63));}return new Uint8Array(out);};}
 if(typeof g.TextDecoder!=="function"){g.TextDecoder=function(){};g.TextDecoder.prototype.decode=function(b){if(!b)return "";var u=b instanceof Uint8Array?b:new Uint8Array(b);var s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return s;};}
 if(typeof g.console!=="object"||!g.console){g.console={log:function(){},warn:function(){},error:function(){}};}
@@ -290,8 +298,9 @@ export async function buildExternalApp(opts: ExternalBuildOptions): Promise<Exte
         "process.env.NODE_ENV": '"production"',
         ngDevMode: "false",
         "import.meta": '({ env: {}, url: "file:///pocket-app.js" })',
+        ...(opts.define ?? {}),
       },
-      plugins: [pocketPlugin, ...(opts.plugins ?? [])],
+      plugins: [...(opts.prePlugins ?? []), pocketPlugin, ...(opts.plugins ?? [])],
     });
   } catch (err: any) {
     const details = Array.isArray(err?.errors)

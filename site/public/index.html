@@ -213,7 +213,7 @@
                 </div>
               </div>
               <p class="psp-narrative">
-                <b>333</b> is the <b>333 MHz</b> clock of a 2004 Sony PSP. Every app an agent writes compiles to a real executable bundle that passes deterministic checks on PocketJS and boots on PSP hardware at 60 fps.
+                <b>333</b> is the <b>333 MHz</b> clock of a 2004 Sony PSP. Every app an agent writes compiles to a real executable PSP bundle, passes deterministic checks on PocketJS, and clears an automated 60 fps gate on <code>PPSSPPHeadless</code>—with the same binaries booting on physical PSP hardware.
               </p>
             </div>
           </div>
@@ -272,50 +272,98 @@
 
         <div class="wb-split">
           <!-- LEFT: LIVE DATA TABLES (FRONTIER FIRST!) -->
-          <div class="wb-left">
-            <div class="tbl-scroll tab-pane on" data-wb-pane="fr">
-              <table class="ax-tbl">
-                <thead><tr><th>#</th><th>Framework</th><th class="num">Gated Avg</th><th class="num">Checks</th><th class="num">Strict</th><th class="num">Cold Eval</th><th class="num">Arena</th></tr></thead>
-                <tbody>
-                  <tr><td>1</td><td class="fw-name"><i style="background:#ffd23f"></i>Effect UI</td><td class="num"><span class="score-bar"><i><b style="width:97.1%;background:var(--y)"></b></i><strong>97.1</strong></span></td><td class="num">54/55</td><td class="num"><span class="pill-ok">3/4</span></td><td class="num">6,780 ms</td><td class="num">1.04 MB</td></tr>
-                  <tr><td>2</td><td class="fw-name"><i style="background:#4f88c6"></i>SolidJS</td><td class="num"><span class="score-bar"><i><b style="width:95.3%;background:#4f88c6"></b></i><strong>95.3</strong></span></td><td class="num">53/55</td><td class="num"><span class="pill-ok">2/4</span></td><td class="num">491 ms</td><td class="num">0.22 MB</td></tr>
-                  <tr><td>3</td><td class="fw-name"><i style="background:#3fd0e8"></i>React 19</td><td class="num"><span class="score-bar"><i><b style="width:76.0%;background:var(--c)"></b></i><strong>76.0</strong></span></td><td class="num">38/55</td><td class="num"><span class="pill-warn">2/4</span></td><td class="num">960 ms</td><td class="num">0.48 MB</td></tr>
-                  <tr><td>4</td><td class="fw-name"><i style="background:#ff7a45"></i>Svelte 5</td><td class="num"><span class="score-bar"><i><b style="width:69.0%;background:#ff7a45"></b></i><strong>69.0</strong></span></td><td class="num">49/55</td><td class="num"><span class="pill-warn">1/4</span></td><td class="num">806 ms</td><td class="num">0.35 MB</td></tr>
-                </tbody>
-              </table>
+          <div class="wb-left" id="wb-left">
+            <div>
+              <div class="tbl-scroll tab-pane on" data-wb-pane="fr">
+                <table class="ax-tbl">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Framework</th>
+                      <th class="num" data-col-tip="AX333 Score (0–100): 4-app mean of (80% Checks + 10% No-Regression + 10% Efficiency) × Gate. Failing the 333 MHz PSP 60 fps gate zeroes that app (×0); failing strict HostOps caps halves it (×0.5)."><span class="th-lbl">AX333 Score</span><span class="th-sub">0–100 · gated avg</span></th>
+                      <th class="num" data-col-tip="Total deterministic behavioral checks passed across all 4 apps: Clear (19) + Linear (12) + Lody (12) + AFFiNE (12) = 55 checks."><span class="th-lbl">Checks</span><span class="th-sub">of 55</span></th>
+                      <th class="num" data-col-tip="Number of apps (out of 4) that passed ALL three requirements at once: 100% functional checks, strict HostOps/node caps, and the 333 MHz PSP 60 fps gate."><span class="th-lbl">All-Pass</span><span class="th-sub">of 4 apps</span></th>
+                      <th class="num" data-col-tip="4-app mean JS cold-boot eval time on 333 MHz PSP QuickJS before frame 1. Hardware telemetry (does not directly subtract from score unless boot times out)."><span class="th-lbl">PSP Boot</span><span class="th-sub">333 MHz</span></th>
+                      <th class="num" data-col-tip="4-app mean peak QuickJS arena memory inside the PSP's 8 MB app budget. Hardware telemetry."><span class="th-lbl">PSP RAM</span><span class="th-sub">8 MB cap</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>1</td><td class="fw-name"><i style="background:#ffd23f"></i>Effect UI</td><td class="num"><span class="score-bar"><i><b style="width:97.1%;background:var(--y)"></b></i><strong>97.1</strong></span></td><td class="num">54/55</td><td class="num"><span class="pill-ok">3/4</span></td><td class="num">6,792 ms</td><td class="num">1.05 MB</td></tr>
+                    <tr><td>2</td><td class="fw-name"><i style="background:#4f88c6"></i>SolidJS</td><td class="num"><span class="score-bar"><i><b style="width:95.3%;background:#4f88c6"></b></i><strong>95.3</strong></span></td><td class="num">53/55</td><td class="num"><span class="pill-ok">2/4</span></td><td class="num">491 ms</td><td class="num">0.22 MB</td></tr>
+                    <tr><td>3</td><td class="fw-name"><i style="background:#3fd0e8"></i>React 19</td><td class="num"><span class="score-bar"><i><b style="width:76.0%;background:var(--c)"></b></i><strong>76.0</strong></span></td><td class="num">38/55</td><td class="num"><span class="pill-warn">2/4</span></td><td class="num">957 ms</td><td class="num">0.48 MB</td></tr>
+                    <tr><td>4</td><td class="fw-name"><i style="background:#ff7a45"></i>Svelte 5</td><td class="num"><span class="score-bar"><i><b style="width:69.0%;background:#ff7a45"></b></i><strong>69.0</strong></span></td><td class="num">49/55</td><td class="num"><span class="pill-warn">1/4</span></td><td class="num">797 ms</td><td class="num">0.35 MB</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="tbl-scroll tab-pane" data-wb-pane="ds">
+                <table class="ax-tbl">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Framework</th>
+                      <th class="num" data-col-tip="AX333 Score (0–100): 4-app mean of (80% Checks + 10% No-Regression + 10% Efficiency) × Gate. Failing PSP 60 fps zeroes that app (×0); failing HostOps halves it (×0.5)."><span class="th-lbl">AX333 Score</span><span class="th-sub">0–100 · gated avg</span></th>
+                      <th class="num" data-col-tip="Functional checks passed on Clear (out of 19). 'PSP' means the app failed the 333 MHz PSP gate and scored 0."><span class="th-lbl">clear</span><span class="th-sub">/ 19</span></th>
+                      <th class="num" data-col-tip="Functional checks passed on Pocket Linear (out of 12)."><span class="th-lbl">linear</span><span class="th-sub">/ 12</span></th>
+                      <th class="num" data-col-tip="Functional checks passed on Lody Migration (out of 12)."><span class="th-lbl">lody</span><span class="th-sub">/ 12</span></th>
+                      <th class="num" data-col-tip="Functional checks passed on AFFiNE Edgeless (out of 12)."><span class="th-lbl">affine</span><span class="th-sub">/ 12</span></th>
+                      <th class="num" data-col-tip="How many of the 4 apps passed the hard 333 MHz PSP 60 fps gate. Any app failing this gate receives 0 points toward AX333 Score."><span class="th-lbl">PSP Gate</span><span class="th-sub">60 fps</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>1</td><td class="fw-name"><i style="background:#3fd0e8"></i>React 19</td><td class="num"><span class="score-bar"><i><b style="width:69.3%;background:var(--c)"></b></i><strong>69.3</strong></span></td><td class="num">18/19</td><td class="num">10/12</td><td class="num">11/12</td><td class="num">4/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                    <tr><td>2</td><td class="fw-name"><i style="background:#4f88c6"></i>SolidJS</td><td class="num"><span class="score-bar"><i><b style="width:67.4%;background:#4f88c6"></b></i><strong>67.4</strong></span></td><td class="num">16/19</td><td class="num">11/12</td><td class="num">11/12</td><td class="num">6/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                    <tr><td>3</td><td class="fw-name"><i style="background:#ffd23f"></i>Effect UI</td><td class="num"><span class="score-bar"><i><b style="width:65.7%;background:var(--y)"></b></i><strong>65.7</strong></span></td><td class="num">18/19</td><td class="num">12/12</td><td class="num">0/12</td><td class="num">12/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                    <tr><td>4</td><td class="fw-name"><i style="background:#a9a3b8"></i>Vanilla</td><td class="num"><span class="score-bar"><i><b style="width:55.0%;background:#a9a3b8"></b></i><strong>55.0</strong></span></td><td class="num">crash</td><td class="num">8/12</td><td class="num">11/12</td><td class="num">11/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                    <tr><td>5</td><td class="fw-name"><i style="background:#ff7a45"></i>Svelte 5</td><td class="num"><span class="score-bar"><i><b style="width:40.3%;background:#ff7a45"></b></i><strong>40.3</strong></span></td><td class="num">PSP</td><td class="num">2/12</td><td class="num">11/12</td><td class="num">10/12</td><td class="num"><span class="pill-warn">3/4</span></td></tr>
+                    <tr><td>6</td><td class="fw-name"><i style="background:#ff5f9e"></i>Octane</td><td class="num"><span class="score-bar"><i><b style="width:36.9%;background:var(--p)"></b></i><strong>36.9</strong></span></td><td class="num">19/19</td><td class="num">2/12</td><td class="num">1/12</td><td class="num">12/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                    <tr><td>7</td><td class="fw-name"><i style="background:#42b883"></i>Vue Vapor</td><td class="num"><span class="score-bar"><i><b style="width:35.0%;background:#42b883"></b></i><strong>35.0</strong></span></td><td class="num">18/19</td><td class="num">6/12</td><td class="num">11/12</td><td class="num">10/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                    <tr><td>8</td><td class="fw-name"><i style="background:#dd0031"></i>Angular 22</td><td class="num"><span class="score-bar"><i><b style="width:2%;background:#dd0031"></b></i><strong>0.0</strong></span></td><td class="num">15/19</td><td class="num">11/12</td><td class="num">11/12</td><td class="num">12/12</td><td class="num"><span class="pill-fail">0/4</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="tbl-scroll tab-pane" data-wb-pane="psp">
+                <table class="ax-tbl">
+                  <thead>
+                    <tr>
+                      <th>Framework</th>
+                      <th class="num" data-col-tip="Unminified JavaScript bundle size shipped into the PSP .pkb package for the 25-row stress test."><span class="th-lbl">JS Bundle</span><span class="th-sub">unminified</span></th>
+                      <th class="num" data-col-tip="Cold-boot JS parse + initial mount time on 333 MHz QuickJS (PPSSPPHeadless)."><span class="th-lbl">PSP Boot</span><span class="th-sub">cold eval</span></th>
+                      <th class="num" data-col-tip="JavaScript update execution time per frame on 333 MHz QuickJS while mutating 25 dynamic rows."><span class="th-lbl">JS / Frame</span><span class="th-sub">QuickJS</span></th>
+                      <th class="num" data-col-tip="Total frame work (JS + Rust Taffy layout + software rasterizer). Must stay at or under 16.67 ms to hold 60 fps."><span class="th-lbl">Total / Frame</span><span class="th-sub">≤ 16.67 ms</span></th>
+                      <th class="num" data-col-tip="Whether total frame work stays inside the 16.67 ms (60 fps) hardware budget without timeout or GC stalls."><span class="th-lbl">60 fps</span><span class="th-sub">gate</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="fw-name"><i style="background:#a9a3b8"></i>Vanilla</td><td class="num">136 KB</td><td class="num">345 ms</td><td class="num">2.91 ms</td><td class="num">6.26 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+                    <tr><td class="fw-name"><i style="background:#4f88c6"></i>SolidJS</td><td class="num">188 KB</td><td class="num">445 ms</td><td class="num">2.41 ms</td><td class="num">6.78 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+                    <tr><td class="fw-name"><i style="background:#42b883"></i>Vue Vapor</td><td class="num">352 KB</td><td class="num">1,031 ms</td><td class="num">2.64 ms</td><td class="num">7.20 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+                    <tr><td class="fw-name"><i style="background:#ff7a45"></i>Svelte 5</td><td class="num">326 KB</td><td class="num">841 ms</td><td class="num">2.84 ms</td><td class="num">7.25 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+                    <tr><td class="fw-name"><i style="background:#ff5f9e"></i>Octane</td><td class="num">409 KB</td><td class="num">1,028 ms</td><td class="num">13.24 ms</td><td class="num">16.05 ms</td><td class="num"><span class="pill-warn">GC spike</span></td></tr>
+                    <tr><td class="fw-name"><i style="background:#ffd23f"></i>Effect UI</td><td class="num">1,368 KB</td><td class="num">10,389 ms</td><td class="num">2.26 ms</td><td class="num">26.79 ms</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
+                    <tr><td class="fw-name"><i style="background:#3fd0e8"></i>React 19</td><td class="num">588 KB</td><td class="num">1,155 ms</td><td class="num">24.86 ms</td><td class="num">29.30 ms</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
+                    <tr><td class="fw-name"><i style="background:#dd0031"></i>Angular 22</td><td class="num">2,330 KB</td><td class="num">timeout</td><td class="num">—</td><td class="num">—</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            <div class="tbl-scroll tab-pane" data-wb-pane="ds">
-              <table class="ax-tbl">
-                <thead><tr><th>#</th><th>Framework</th><th class="num">AX333 Avg</th><th class="num">clear</th><th class="num">linear</th><th class="num">lody</th><th class="num">affine</th><th class="num">PSP</th></tr></thead>
-                <tbody>
-                  <tr><td>1</td><td class="fw-name"><i style="background:#3fd0e8"></i>React 19</td><td class="num"><span class="score-bar"><i><b style="width:69.3%;background:var(--c)"></b></i><strong>69.3</strong></span></td><td class="num">18/19</td><td class="num">10/12</td><td class="num">11/12</td><td class="num">4/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
-                  <tr><td>2</td><td class="fw-name"><i style="background:#4f88c6"></i>SolidJS</td><td class="num"><span class="score-bar"><i><b style="width:67.4%;background:#4f88c6"></b></i><strong>67.4</strong></span></td><td class="num">16/19</td><td class="num">11/12</td><td class="num">11/12</td><td class="num">6/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
-                  <tr><td>3</td><td class="fw-name"><i style="background:#ffd23f"></i>Effect UI</td><td class="num"><span class="score-bar"><i><b style="width:65.7%;background:var(--y)"></b></i><strong>65.7</strong></span></td><td class="num">18/19</td><td class="num">12/12</td><td class="num">0/12</td><td class="num">12/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
-                  <tr><td>4</td><td class="fw-name"><i style="background:#a9a3b8"></i>Vanilla</td><td class="num"><span class="score-bar"><i><b style="width:55.0%;background:#a9a3b8"></b></i><strong>55.0</strong></span></td><td class="num">crash</td><td class="num">8/12</td><td class="num">11/12</td><td class="num">11/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
-                  <tr><td>5</td><td class="fw-name"><i style="background:#ff7a45"></i>Svelte 5</td><td class="num"><span class="score-bar"><i><b style="width:40.3%;background:#ff7a45"></b></i><strong>40.3</strong></span></td><td class="num">PSP</td><td class="num">2/12</td><td class="num">11/12</td><td class="num">10/12</td><td class="num"><span class="pill-warn">3/4</span></td></tr>
-                  <tr><td>6</td><td class="fw-name"><i style="background:#ff5f9e"></i>Octane</td><td class="num"><span class="score-bar"><i><b style="width:36.9%;background:var(--p)"></b></i><strong>36.9</strong></span></td><td class="num">19/19</td><td class="num">2/12</td><td class="num">1/12</td><td class="num">12/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
-                  <tr><td>7</td><td class="fw-name"><i style="background:#42b883"></i>Vue Vapor</td><td class="num"><span class="score-bar"><i><b style="width:35.0%;background:#42b883"></b></i><strong>35.0</strong></span></td><td class="num">18/19</td><td class="num">6/12</td><td class="num">11/12</td><td class="num">10/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
-                  <tr><td>8</td><td class="fw-name"><i style="background:#dd0031"></i>Angular 22</td><td class="num"><span class="score-bar"><i><b style="width:2%;background:#dd0031"></b></i><strong>0.0</strong></span></td><td class="num">15/19</td><td class="num">11/12</td><td class="num">11/12</td><td class="num">12/12</td><td class="num"><span class="pill-fail">0/4</span></td></tr>
-                </tbody>
-              </table>
+            <div class="wb-legend" id="wb-legend">
+              <div class="wb-formula">
+                <span class="f-eq">AX333 Score =</span>
+                <span>4-app avg of (80% Checks + 10% No-Regress + 10% Efficiency)</span>
+                <span class="f-gate">× Gate: ×1.0 pass · ×0.5 HostOps fail · ×0 PSP fail</span>
+              </div>
+              <div class="wb-cols-key">
+                <div><b>Checks</b> — Functional checks passed across 4 apps (55 total).</div>
+                <div><b>All-Pass</b> — Apps clearing 100% checks + HostOps + PSP 60 fps.</div>
+                <div><b>PSP Boot</b> — 333 MHz cold-eval time before frame 1 (telemetry).</div>
+                <div><b>PSP RAM</b> — Peak QuickJS arena inside 8 MB cap (telemetry).</div>
+                <div class="wb-why"><b>Why Svelte 5 scores 69.0 with 49/55 checks:</b> 1 app (<code>clear</code>) failed the PSP gate → 0.0 on that app, pulling the 4-app average below React 19 (which passed PSP 4/4). Hover any column header for details.</div>
+              </div>
             </div>
-
-            <div class="tbl-scroll tab-pane" data-wb-pane="psp">
-              <table class="ax-tbl">
-                <thead><tr><th>Framework</th><th class="num">Bundle</th><th class="num">Cold Eval</th><th class="num">JS / f</th><th class="num">Work / f</th><th class="num">60 fps</th></tr></thead>
-                <tbody>
-                  <tr><td class="fw-name"><i style="background:#a9a3b8"></i>Vanilla</td><td class="num">136 KB</td><td class="num">345 ms</td><td class="num">2.91 ms</td><td class="num">6.26 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
-                  <tr><td class="fw-name"><i style="background:#4f88c6"></i>SolidJS</td><td class="num">188 KB</td><td class="num">445 ms</td><td class="num">2.41 ms</td><td class="num">6.78 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
-                  <tr><td class="fw-name"><i style="background:#42b883"></i>Vue Vapor</td><td class="num">352 KB</td><td class="num">1,031 ms</td><td class="num">2.64 ms</td><td class="num">7.20 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
-                  <tr><td class="fw-name"><i style="background:#ff7a45"></i>Svelte 5</td><td class="num">326 KB</td><td class="num">841 ms</td><td class="num">2.84 ms</td><td class="num">7.25 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
-                  <tr><td class="fw-name"><i style="background:#ff5f9e"></i>Octane</td><td class="num">409 KB</td><td class="num">1,028 ms</td><td class="num">13.24 ms</td><td class="num">16.05 ms</td><td class="num"><span class="pill-warn">GC spike</span></td></tr>
-                  <tr><td class="fw-name"><i style="background:#ffd23f"></i>Effect UI</td><td class="num">1,368 KB</td><td class="num">10,389 ms</td><td class="num">2.26 ms</td><td class="num">26.79 ms</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
-                  <tr><td class="fw-name"><i style="background:#3fd0e8"></i>React 19</td><td class="num">588 KB</td><td class="num">1,155 ms</td><td class="num">24.86 ms</td><td class="num">29.30 ms</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
-                  <tr><td class="fw-name"><i style="background:#dd0031"></i>Angular 22</td><td class="num">2,330 KB</td><td class="num">timeout</td><td class="num">—</td><td class="num">—</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
-                </tbody>
-              </table>
-            </div>
+            <div class="chart-tooltip" id="wb-col-tt"></div>
           </div>
 
           <!-- RIGHT: LIVE INTERACTIVE SONY PSP / IPOD TOUCH RUNNING REAL POCKETJS WASM -->
@@ -354,7 +402,7 @@
           </div>
         </div>
       </div>
-      <p class="fn-note"><sup class="fn">1</sup> <b>Frontier</b> = Gemini 4 Neon High.</p>
+      <p class="fn-note"><sup class="fn">1</sup> <b>Frontier</b> = Gemini 4 Neon High. Automated 60 fps PSP gates run on deterministic <code>PPSSPPHeadless</code> 333 MHz emulation (with physical PSP verification via PSPLink). PSP Boot and PSP RAM report 4-app means (3-app mean for Svelte 5 where <code>clear</code> timed out).</p>
     </div></section>
 
     <!-- 4. INTERACTIVE VISUAL CHARTS (PARETO + MODEL FLIP + BELOW-VANILLA BASELINE) -->
@@ -873,11 +921,48 @@
       });
     });
 
-    // 1. Top Workbench Table Tabs
+    // 1. Top Workbench Table Tabs + Dynamic Score Legend + Column Header Tooltips
     const WB_META = {
       fr:  'preset=hard · Frontier¹ (Gemini 4 Neon High) · 60 fps PSP gate',
       ds:  'preset=hard · DeepSeek-V4.1-Flash · 8 frameworks × 4 apps · 60 fps PSP gate',
-      psp: 'Pure runtime stress (25 dynamic rows, no LLM) · 16.67 ms = 60 fps on 333 MHz PSP'
+      psp: 'Pure runtime stress (25 dynamic rows, unminified, no LLM) · 16.67 ms = 60 fps on 333 MHz PSP'
+    };
+    const WB_LEGEND = {
+      fr: `
+        <div class="wb-formula">
+          <span class="f-eq">AX333 Score =</span>
+          <span>4-app avg of (80% Checks + 10% No-Regress + 10% Efficiency)</span>
+          <span class="f-gate">× Gate: ×1.0 pass · ×0.5 HostOps fail · ×0 PSP fail</span>
+        </div>
+        <div class="wb-cols-key">
+          <div><b>Checks</b> — Functional checks passed across 4 apps (55 total).</div>
+          <div><b>All-Pass</b> — Apps clearing 100% checks + HostOps + PSP 60 fps.</div>
+          <div><b>PSP Boot</b> — 333 MHz cold-eval time before frame 1 (telemetry).</div>
+          <div><b>PSP RAM</b> — Peak QuickJS arena inside 8 MB cap (telemetry).</div>
+          <div class="wb-why"><b>Why Svelte 5 scores 69.0 with 49/55 checks:</b> 1 app (<code>clear</code>) failed the PSP gate → 0.0 on that app, pulling the 4-app average below React 19 (which passed PSP 4/4). Hover any column header for details.</div>
+        </div>`,
+      ds: `
+        <div class="wb-formula">
+          <span class="f-eq">AX333 Score =</span>
+          <span>4-app avg of (80% Checks + 10% No-Regress + 10% Efficiency)</span>
+          <span class="f-gate">× Gate: ×1.0 pass · ×0.5 HostOps fail · ×0 PSP fail</span>
+        </div>
+        <div class="wb-cols-key">
+          <div><b>clear / linear / lody / affine</b> — Functional checks passed per app (19 + 12 + 12 + 12 = 55).</div>
+          <div><b>PSP Gate</b> — Apps clearing 333 MHz 60 fps. Any fail zeroes that app's score.</div>
+          <div class="wb-why"><b>Reading gate penalties:</b> Angular 22 passed 49/55 checks in WASM, but 0/4 booted on 333 MHz PSP → 0.0; Vue Vapor passed 45/55 checks, but exceeded strict HostOps caps on all 4 apps → ×0.5 penalty.</div>
+        </div>`,
+      psp: `
+        <div class="wb-formula">
+          <span class="f-eq">Pure 333 MHz Stress =</span>
+          <span>Identical 25-row reactive list (no LLM, unminified) on PPSSPPHeadless</span>
+          <span class="f-gate">60 fps budget ≤ 16.67 ms / frame</span>
+        </div>
+        <div class="wb-cols-key">
+          <div><b>JS / Frame</b> — Time spent in QuickJS updating framework state &amp; tree.</div>
+          <div><b>Total / Frame</b> — JS + Rust Taffy layout + software rasterizer combined.</div>
+          <div class="wb-why"><b>Why this differs from the 4-app gate:</b> This stress test mutates 25 unminified rows every frame to expose framework abstraction cost; real agent apps window lists to stay under 16.67 ms.</div>
+        </div>`
     };
     document.querySelectorAll('[data-wb]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -885,7 +970,23 @@
         document.querySelectorAll('[data-wb]').forEach((b) => b.classList.toggle('on', b === btn));
         document.querySelectorAll('[data-wb-pane]').forEach((p) => p.classList.toggle('on', p.getAttribute('data-wb-pane') === key));
         document.getElementById('wb-meta').textContent = WB_META[key];
+        document.getElementById('wb-legend').innerHTML = WB_LEGEND[key];
       });
+    });
+
+    const wbLeft = document.getElementById('wb-left');
+    const wbColTT = document.getElementById('wb-col-tt');
+    document.querySelectorAll('th[data-col-tip]').forEach((th) => {
+      const tip = th.getAttribute('data-col-tip');
+      const lbl = th.querySelector('.th-lbl')?.textContent || th.textContent;
+      th.addEventListener('mouseenter', (e) => {
+        wbColTT.innerHTML = `<div class="tt-name" style="color:var(--c)">${lbl}</div><div style="color:var(--ink-2);font-family:var(--sans);font-size:12px;line-height:1.45">${tip}</div>`;
+        const rect = wbLeft.getBoundingClientRect();
+        wbColTT.style.left = Math.min(rect.width - 255, Math.max(10, e.clientX - rect.left - 110)) + 'px';
+        wbColTT.style.top = Math.max(48, e.clientY - rect.top + 18) + 'px';
+        wbColTT.classList.add('show');
+      });
+      th.addEventListener('mouseleave', () => wbColTT.classList.remove('show'));
     });
 
     // 2. Top Workbench Live Hardware Switcher
@@ -1109,7 +1210,7 @@
       {
         key: 'clear',
         title: 'Clear — Gesture Choreography & Spring Physics',
-        lead: 'In 2012, Evan You built a web recreation of Realmac\'s gesture-first Clear to-do app that went viral on Hacker News and became his breakout project. More than a decade later, almost no web rewrite has faithfully matched its continuous touch physics, inline creation flow, and spring choreography.',
+        lead: 'In 2012, Evan You built an <a href="https://news.ycombinator.com/item?id=3618387" target="_blank" rel="noreferrer">HTML5 recreation of Realmac\'s gesture-first Clear app</a> that hit the front page of Hacker News and became his breakout project. More than a decade later, almost no web rewrite has faithfully matched its continuous touch physics, inline creation flow, and spring choreography.',
         mech: 'Tests continuous swipe-to-complete, 0.45 s long-press drag reorder, pull-to-create/clear, two-finger pinch insertion, inline touch keypad, 3.0 s virtual Undo, variable-height subtasks, and bulk multi-select across 19 checks.',
         bars: [
           ['Effect UI', 94.7, '18/19 · 1.96 ms/f', 'var(--y)'],
@@ -1121,7 +1222,7 @@
       {
         key: 'linear',
         title: 'Pocket Linear — Complex Optimistic State & Sync',
-        lead: 'Linear became the modern reference point for local-first client state: instant optimistic writes, dense keyboard workflows, and offline resilience. We condensed those concurrency invariants onto a 480×272 Windows 98 Classic workbench where every mutation and rollback is verified frame by frame.',
+        lead: '<a href="https://linear.app" target="_blank" rel="noreferrer">Linear</a> became the modern reference point for local-first client state: instant optimistic writes, dense keyboard workflows, and offline resilience. We condensed those concurrency invariants onto a 480×272 Windows 98 Classic workbench where every mutation and rollback is verified frame by frame.',
         mech: '60 issues windowed to 8 visible rows (<= 145 live nodes), 0 ms optimistic updates across 3 panes, selective concurrent rollback (LIN-2 503 while LIN-1/LIN-3 stay mutated), async race cancellation, offline queue + remote delta merge, Conflict modal, and strict modal hit-blocking.',
         bars: [
           ['Effect UI', 100,  '12/12 STRICT PASS', 'var(--y)'],
@@ -1133,7 +1234,7 @@
       {
         key: 'lody',
         title: 'Lody — Brownfield AI Agent Orchestrator',
-        lead: 'Lody (LodyAI/Lody) is the open-source multi-agent orchestrator our own team uses every day. We see agent orchestrators as foundational software for the AI-native era—managing concurrent streams, approvals, diffs, and nested queues—so we distilled a real legacy React + Jotai slice directly into AX333 for agents to migrate into each framework.',
+        lead: '<a href="https://github.com/LodyAI/Lody" target="_blank" rel="noreferrer">Lody (LodyAI/Lody)</a> is the open-source multi-agent orchestrator our own team uses every day. We see agent orchestrators as foundational software for the AI-native era—managing concurrent streams, approvals, diffs, and nested queues—so we distilled a real legacy React + Jotai slice directly into AX333 for agents to migrate into each framework.',
         mech: 'Machine status strip, nested collapsible session tree, concurrent multi-session token streams, per-session tool output, permission approvals, auto-draining queued sends, 3.0 s Archive Undo, diff sidebar, and child sub-tabs—styled in Mac OS X Aqua.',
         bars: [
           ['Effect UI', 100,  '12/12 · 4.05 ms/f', 'var(--y)'],
@@ -1145,7 +1246,7 @@
       {
         key: 'affine',
         title: 'AFFiNE Edgeless — Infinite Spatial Whiteboard',
-        lead: 'AFFiNE (toeverything/AFFiNE) is the open-source knowledge base and infinite spatial whiteboard from the PocketJS author\'s former startup. Spatial canvases push UI frameworks far past forms and lists—every camera transform, culled card, live connector, and reparented frame must stay synchronized at 60 fps.',
+        lead: '<a href="https://github.com/toeverything/AFFiNE" target="_blank" rel="noreferrer">AFFiNE (toeverything/AFFiNE)</a> is the open-source knowledge base and infinite spatial whiteboard from the PocketJS author\'s former startup. Spatial canvases push UI frameworks far past forms and lists—every camera transform, culled card, live connector, and reparented frame must stay synchronized at 60 fps.',
         mech: '3 frames + 16 cards with mandatory viewport culling, live orthogonal connector routing, 2D drag, Hand pan, Fit/Zoom, Link tool, marquee rubber-band group drag, dynamic frame reparenting, multi-select Align + atomic Undo, z-order, and hardware camera buttons—in Mac OS X Aqua Studio.',
         bars: [
           ['SolidJS',   100, '12/12 · 476 ms boot',   '#4f88c6'],

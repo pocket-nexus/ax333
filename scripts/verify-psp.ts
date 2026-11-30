@@ -16,7 +16,7 @@ import { ensurePspBenchEboot, runPspGate, type PspGateResult } from "../lib/psp-
 
 const TMP_ROOT = resolve(RUNS_DIR, "psp-verify");
 
-function writeHostConfig(dir: string, fw: "solid" | "vue-vapor" | "octane"): void {
+function writeHostConfig(dir: string, fw: "solid"): void {
   writeFileSync(
     join(dir, "pocket.host.config.ts"),
     `import { defineHostConfig } from "@pocketjs/framework/host-config";
@@ -106,14 +106,10 @@ mount(() => <App />);
 `,
     );
   } else if (fw === "vue-vapor") {
-    writeHostConfig(dir, "vue-vapor");
     writeFileSync(
       join(dir, "src/main.tsx"),
       `import { ref, computed } from "vue";
-import { mount } from "@pocketjs/framework";
-import { BTN } from "@pocketjs/framework/input";
-import { onFrame } from "@pocketjs/framework/lifecycle";
-import { View, Text } from "@pocketjs/framework/components";
+import { mount, BTN, onFrame, View, Text } from "@pocketjs/vue-vapor-adapter";
 
 function App() {
   const items = ref(${initItems});
@@ -154,14 +150,10 @@ mount(() => <App />);
 `,
     );
   } else if (fw === "octane") {
-    writeHostConfig(dir, "octane");
     writeFileSync(
       join(dir, "src/main.tsx"),
       `import { useState, useRef } from "octane";
-import { mount } from "@pocketjs/framework";
-import { BTN } from "@pocketjs/framework/input";
-import { useFrame } from "@pocketjs/framework/lifecycle";
-import { View, Text } from "@pocketjs/framework/components";
+import { mount, BTN, useFrame, View, Text } from "@pocketjs/octane-adapter";
 
 function App() {
   const [items, setItems] = useState(() => ${initItems});

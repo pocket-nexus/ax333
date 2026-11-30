@@ -1,6 +1,7 @@
-// Unified builder & registry for all 5 frameworks evaluated over PocketJS:
-//   - Built-in PocketJS frameworks: solid, vue-vapor, octane
-//   - External native-tree adapters: svelte, effect-ui
+// Unified builder & registry for all 8 frameworks evaluated over PocketJS:
+//   - Built-in PocketJS framework: solid (default)
+//   - External native-tree adapters: vue-vapor, octane, svelte, effect-ui,
+//     vanilla, react, angular
 //
 // Any third-party framework can register itself here by implementing the
 // `FrameworkAdapter` interface over `@pocketjs/framework/adapter`.
@@ -8,6 +9,8 @@
 import { existsSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { POCKETJS_ROOT } from "../lib/pocket-root.ts";
+import { buildVueVaporApp } from "./vue-vapor/build.ts";
+import { buildOctaneApp } from "./octane/build.ts";
 import { buildSvelteApp } from "./svelte/build.ts";
 import { buildEffectUiApp } from "./effect-ui/build.ts";
 import { buildVanillaApp } from "./vanilla/build.ts";
@@ -61,7 +64,7 @@ export interface FrameworkAdapter {
 }
 
 async function buildBuiltin(
-  framework: "solid" | "vue-vapor" | "octane",
+  framework: "solid",
   workspaceDir: string,
   outdir: string,
   opts?: BuildAppOptions,
@@ -129,15 +132,79 @@ export const ADAPTERS: Record<FrameworkId, FrameworkAdapter> = {
     id: "vue-vapor",
     label: "Vue Vapor",
     entryFile: "src/main.tsx",
-    kind: "builtin",
-    build: (ws, out, opts) => buildBuiltin("vue-vapor", ws, out, opts),
+    kind: "external",
+    async build(workspaceDir, outdir, opts) {
+      const start = performance.now();
+      try {
+        const res = await buildVueVaporApp({
+          entry: join(workspaceDir, "src", "main.tsx"),
+          scanDir: join(workspaceDir, "src"),
+          outdir,
+          outputName: "app.vue-vapor",
+          density: opts?.density,
+        });
+        return {
+          ok: true,
+          jsPath: res.jsPath,
+          pakPath: res.pakPath,
+          jsBytes: res.jsBytes,
+          pakBytes: res.pakBytes,
+          stdout: `Built Vue Vapor bundle (${res.jsBytes} bytes, ${res.styleCount} styles)`,
+          stderr: "",
+          durationMs: Math.round(performance.now() - start),
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          jsPath: join(outdir, "app.vue-vapor.js"),
+          pakPath: join(outdir, "app.vue-vapor.pak"),
+          jsBytes: 0,
+          pakBytes: 0,
+          stdout: "",
+          stderr: err instanceof Error ? err.stack || err.message : String(err),
+          durationMs: Math.round(performance.now() - start),
+        };
+      }
+    },
   },
   octane: {
     id: "octane",
     label: "Octane",
     entryFile: "src/main.tsx",
-    kind: "builtin",
-    build: (ws, out, opts) => buildBuiltin("octane", ws, out, opts),
+    kind: "external",
+    async build(workspaceDir, outdir, opts) {
+      const start = performance.now();
+      try {
+        const res = await buildOctaneApp({
+          entry: join(workspaceDir, "src", "main.tsx"),
+          scanDir: join(workspaceDir, "src"),
+          outdir,
+          outputName: "app.octane",
+          density: opts?.density,
+        });
+        return {
+          ok: true,
+          jsPath: res.jsPath,
+          pakPath: res.pakPath,
+          jsBytes: res.jsBytes,
+          pakBytes: res.pakBytes,
+          stdout: `Built Octane bundle (${res.jsBytes} bytes, ${res.styleCount} styles)`,
+          stderr: "",
+          durationMs: Math.round(performance.now() - start),
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          jsPath: join(outdir, "app.octane.js"),
+          pakPath: join(outdir, "app.octane.pak"),
+          jsBytes: 0,
+          pakBytes: 0,
+          stdout: "",
+          stderr: err instanceof Error ? err.stack || err.message : String(err),
+          durationMs: Math.round(performance.now() - start),
+        };
+      }
+    },
   },
   svelte: {
     id: "svelte",
