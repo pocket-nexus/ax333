@@ -1,0 +1,19 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/assets/wasm/*.wasm
+  Content-Type: application/wasm
+  Cache-Control: public, max-age=86400
+
+/assets/apps/*
+  Cache-Control: public, max-age=86400
+
+/assets/*.webp
+  Cache-Control: public, max-age=604800
+
+/assets/*.png
+  Cache-Control: public, max-age=604800
+
+/assets/*.svg
+  Cache-Control: public, max-age=86400

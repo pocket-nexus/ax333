@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AX333 — Benchmarking UI frameworks for the agent era</title>
+  <meta name="description" content="AX333 is an open benchmark designed to measure agent experience, push UI runtime performance to its limits on a 333 MHz Sony PSP, and guide the evolution of UI frameworks." />
+  <meta name="theme-color" content="#0b0a10" />
+  <link rel="canonical" href="https://ax333.pocketjs.dev/" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+
+  <!-- Open Graph / Social SEO -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AX333" />
+  <meta property="og:url" content="https://ax333.pocketjs.dev/" />
+  <meta property="og:title" content="AX333 — Benchmarking UI frameworks for the agent era" />
+  <meta property="og:description" content="Open UI framework benchmark measuring agent experience and 60 fps runtime performance on a 333 MHz Sony PSP over PocketJS." />
+  <meta property="og:image" content="https://ax333.pocketjs.dev/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AX333 UI Framework Benchmark for the Agent Era" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AX333 — Benchmarking UI frameworks for the agent era" />
+  <meta name="twitter:description" content="Open UI framework benchmark measuring agent experience and 60 fps runtime performance on a 333 MHz Sony PSP." />
+  <meta name="twitter:image" content="https://ax333.pocketjs.dev/assets/og-image.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="./assets/tokens.css" />
+  <link rel="stylesheet" href="./assets/chrome.css" />
+  <link rel="stylesheet" href="./assets/landing.css" />
+  <link rel="stylesheet" href="./assets/ax333.css" />
+  <link rel="stylesheet" href="./assets/ax333-live.css" />
+</head>
+<body>
+  <!-- Ambient 60 Hz precision telemetry background motion -->
+  <canvas id="ax-bg" aria-hidden="true"></canvas>
+
+  <!-- Reusable GitHub Octocat symbol -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ico-gh" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.18-.02-2.14-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+    </symbol>
+  </svg>
+
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect x="2" y="6" width="28" height="20" rx="6" fill="none" stroke="#ffd23f" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="10" cy="16" r="3.1" fill="#ff5f9e"/>
+          <rect x="16" y="12.6" width="10" height="2.2" rx="1.1" fill="#3fd0e8"/>
+          <rect x="16" y="17.2" width="6.5" height="2.2" rx="1.1" fill="#ff5f9e"/>
+        </svg>
+        <span>AX333</span>
+      </a>
+      <nav class="links">
+        <a href="#why">Why AX333</a>
+        <a href="#explorer">Results</a>
+        <a href="#charts">Charts</a>
+        <a href="#stories">Stories</a>
+        <a href="#engine">Why PocketJS</a>
+        <a href="#audiences" class="wide">Who It's For</a>
+      </nav>
+      <nav class="icons">
+        <a class="gh" href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer"><svg class="gh-ico" aria-hidden="true"><use href="#ico-gh"/></svg>GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO -->
+    <section class="hero hero-ax" style="padding-top:92px;padding-bottom:36px">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="wrap">
+        <h1>
+          <span>Benchmarking UI frameworks</span>
+          <span class="two">for the agent era.</span>
+        </h1>
+        <p class="sub">
+          <b>AX333</b> is an open benchmark designed to <b>measure agent experience</b>,
+          <b>push runtime performance to its limits</b>, and
+          <b>guide the evolution of UI frameworks</b>.
+        </p>
+        <div class="ctas">
+          <a class="btn pri" href="#explorer">Explore results</a>
+          <a class="btn" href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer"><svg class="gh-ico" aria-hidden="true"><use href="#ico-gh"/></svg>GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ARC 1 OPENING NARRATIVE -->
+    <section class="story-bridge" id="why"><div class="wrap">
+      <div class="sec-head">
+        <h2>UI benchmarks stopped evolving<br>when coding agents arrived.</h2>
+        <p class="short-note">
+          Micro-benchmarks test hand-tuned DOM loops without agents. Browser agent evals flake on async timers and run on fast laptops that hide framework overhead. AX333 closes that gap.
+        </p>
+      </div>
+
+      <div class="arc1-grid">
+        <!-- LEFT: CLEAN 2x2 POSITIONING QUADRANT (UNIFORM CIRCLES, HOVER DETAILS) -->
+        <div class="vis-panel">
+          <div>
+            <h3>Real agent apps, under real hardware limits.</h3>
+            <p class="vp-sub">Hover any point to compare AX333 against existing benchmarks.</p>
+          </div>
+          <div class="chart-svg-wrap" id="quad-wrap" style="margin-top:14px">
+            <svg id="quad-svg" viewBox="0 0 500 322" aria-label="2 by 2 UI benchmark positioning chart">
+              <rect x="64" y="20" width="206" height="128" rx="10" fill="rgba(255,255,255,0.018)"/>
+              <rect x="274" y="20" width="206" height="128" rx="10" fill="rgba(255,210,63,0.07)" stroke="rgba(255,210,63,0.38)"/>
+              <rect x="64" y="152" width="206" height="128" rx="10" fill="rgba(255,255,255,0.012)"/>
+              <rect x="274" y="152" width="206" height="128" rx="10" fill="rgba(255,255,255,0.018)"/>
+
+              <line x1="64" y1="284" x2="484" y2="284" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
+              <line x1="64" y1="20" x2="64" y2="284" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
+              <text x="274" y="308" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">RUNTIME PRESSURE (Laptop → 333 MHz PSP) →</text>
+              <text x="20" y="152" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace" transform="rotate(-90 20 152)">AGENT APP COMPLEXITY →</text>
+
+              <g class="dot-hit" data-quad="todomvc">
+                <circle cx="152" cy="222" r="8" fill="#766f8a" fill-opacity="0.55" stroke="#a9a3b8" stroke-width="1.8"/>
+                <text x="152" y="246" text-anchor="middle" fill="#a9a3b8" font-size="12" font-weight="500">TodoMVC</text>
+              </g>
+
+              <g class="dot-hit" data-quad="jsfb">
+                <circle cx="384" cy="216" r="8" fill="#4f88c6" fill-opacity="0.45" stroke="#7cb3eb" stroke-width="2"/>
+                <text x="384" y="240" text-anchor="middle" fill="#ddd6ea" font-size="12" font-weight="600">js-framework-benchmark</text>
+              </g>
+
+              <g class="dot-hit" data-quad="browser">
+                <circle cx="158" cy="84" r="8" fill="#ff5f9e" fill-opacity="0.45" stroke="#ff5f9e" stroke-width="2"/>
+                <text x="158" y="108" text-anchor="middle" fill="#ffb0cf" font-size="12" font-weight="600">Browser Agent Evals</text>
+              </g>
+
+              <g class="dot-hit" data-quad="ax333">
+                <circle cx="386" cy="80" r="18" fill="rgba(255,210,63,0.14)" stroke="rgba(255,210,63,0.42)" stroke-width="1.5"/>
+                <circle cx="386" cy="80" r="8" fill="#ffd23f" stroke="#fff3c4" stroke-width="1.8"/>
+                <text x="386" y="114" text-anchor="middle" fill="#ffd23f" font-size="14.5" font-weight="800" font-family="Inter Tight,sans-serif">AX333</text>
+              </g>
+            </svg>
+            <div class="chart-tooltip" id="quad-tt"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: ON-DEMAND EXTENSIBLE ARCHITECTURE + WHAT 333 MEANS WITH LIVE PSP -->
+        <div class="ax333-split">
+          <div class="vis-panel">
+            <div>
+              <h3>Any UI framework, one shared native tree.</h3>
+              <p class="vp-sub">Click any layer below to inspect how PocketJS connects frameworks.</p>
+            </div>
+            <svg viewBox="0 0 460 154" style="width:100%;height:auto;margin-top:12px" aria-label="Extensible PocketJS multi-framework architecture">
+              <g font-family="Inter,sans-serif" font-size="11" font-weight="600">
+                <g class="arch-node" data-arch="frameworks"><rect x="4" y="8" width="54" height="30" rx="8" fill="#0d0c12" stroke="rgba(63,208,232,0.5)"/><text x="31" y="27" text-anchor="middle" fill="#3fd0e8">React</text></g>
+                <g class="arch-node" data-arch="frameworks"><rect x="64" y="8" width="52" height="30" rx="8" fill="#0d0c12" stroke="rgba(79,136,198,0.55)"/><text x="90" y="27" text-anchor="middle" fill="#7cb3eb">Solid</text></g>
+                <g class="arch-node" data-arch="frameworks"><rect x="122" y="8" width="56" height="30" rx="8" fill="#0d0c12" stroke="rgba(255,122,69,0.55)"/><text x="150" y="27" text-anchor="middle" fill="#ff9468">Svelte</text></g>
+                <g class="arch-node" data-arch="frameworks"><rect x="184" y="8" width="48" height="30" rx="8" fill="#0d0c12" stroke="rgba(66,184,131,0.55)"/><text x="208" y="27" text-anchor="middle" fill="#42b883">Vue</text></g>
+                <g class="arch-node" data-arch="frameworks"><rect x="238" y="8" width="60" height="30" rx="8" fill="#0d0c12" stroke="rgba(255,210,63,0.5)"/><text x="268" y="27" text-anchor="middle" fill="#ffd23f">Effect</text></g>
+                <g class="arch-node" data-arch="frameworks"><rect x="304" y="8" width="62" height="30" rx="8" fill="#0d0c12" stroke="rgba(221,0,49,0.55)"/><text x="335" y="27" text-anchor="middle" fill="#ff7392">Angular</text></g>
+                <g class="arch-node" data-arch="extensible"><rect x="372" y="8" width="84" height="30" rx="8" fill="rgba(255,210,63,0.1)" stroke="#ffd23f" stroke-dasharray="4 3"/><text x="414" y="27" text-anchor="middle" fill="#ffd23f">+ Any UI</text></g>
+              </g>
+              <g stroke="rgba(255,255,255,0.2)" stroke-width="1.4">
+                <line x1="31" y1="38" x2="31" y2="56"/><line x1="90" y1="38" x2="90" y2="56"/>
+                <line x1="150" y1="38" x2="150" y2="56"/><line x1="208" y1="38" x2="208" y2="56"/>
+                <line x1="268" y1="38" x2="268" y2="56"/><line x1="335" y1="38" x2="335" y2="56"/>
+                <line x1="414" y1="38" x2="414" y2="56" stroke="#ffd23f" stroke-dasharray="2 2"/>
+              </g>
+              <g class="arch-node" data-arch="adapter">
+                <rect x="4" y="56" width="452" height="36" rx="10" fill="rgba(63,208,232,0.1)" stroke="rgba(63,208,232,0.5)"/>
+                <text x="230" y="79" text-anchor="middle" fill="#3fd0e8" font-size="12.5" font-family="ui-monospace,monospace" font-weight="700">PocketJS Adapter SDK</text>
+              </g>
+              <line x1="230" y1="92" x2="230" y2="108" stroke="#a98bff" stroke-width="2"/>
+              <g class="arch-node" data-arch="core">
+                <rect x="4" y="108" width="452" height="38" rx="10" fill="#0d0c12" stroke="rgba(169,139,255,0.5)"/>
+                <text x="230" y="132" text-anchor="middle" fill="#c4b0ff" font-size="12.5" font-family="ui-monospace,monospace" font-weight="700">PocketJS Rust Native Core</text>
+              </g>
+            </svg>
+            <div class="arch-drawer" id="arch-drawer">
+              <strong>Adapter SDK</strong>
+              <span>Exposes minimal tree ops (<code>createElement</code>, <code>insertNode</code>, <code>setProp</code>) so any reconciler, compiler, or signal framework plugs in with ~200 lines.</span>
+            </div>
+          </div>
+
+          <div class="vis-panel">
+            <div>
+              <h3>Why "333": real 333 MHz Sony PSP builds.</h3>
+            </div>
+            <div class="mini-hw-row">
+              <div>
+                <div class="hw-shell psp" id="why-psp" data-live-app="affine" style="max-width:240px;margin:0 auto">
+                  <div class="shell-screen"><img src="./assets/theme-edgeless-aqua-active.png" alt="Live AFFiNE Edgeless running on Sony PSP" /></div>
+                  <img class="shell-art" src="./assets/psp.webp" alt="Sony PSP console" />
+                </div>
+                <div class="console-meta" style="margin-top:6px;font-size:11px">
+                  <span><i class="live-dot"></i>Live app · drag or tap</span>
+                </div>
+              </div>
+              <p class="psp-narrative">
+                <b>333</b> is the <b>333 MHz</b> clock of a 2004 Sony PSP. Every app an agent writes compiles to a real executable bundle that passes deterministic checks on PocketJS and boots on PSP hardware at 60 fps.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLEAN, PLAIN-ENGLISH 3-STEP PIPELINE -->
+      <div class="score-flow" aria-label="How AX333 evaluates each framework">
+        <div class="sf-step" style="--k:var(--c)">
+          <div class="sf-icon">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div>
+            <h4>1. Build with Agent</h4>
+            <p>Coding agent builds each app in a target framework</p>
+          </div>
+        </div>
+
+        <div class="sf-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></div>
+
+        <div class="sf-step" style="--k:var(--y)">
+          <div class="sf-icon">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          </div>
+          <div>
+            <h4>2. Deterministic Checks</h4>
+            <p>PocketJS verifies behavior &amp; HostOps with zero flake</p>
+          </div>
+        </div>
+
+        <div class="sf-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></div>
+
+        <div class="sf-step" style="--k:var(--p)">
+          <div class="sf-icon">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="16.5" cy="11" r="1"/><circle cx="18.5" cy="13" r="1"/></svg>
+          </div>
+          <div>
+            <h4>3. PSP Perf Gate</h4>
+            <p>PSP emulator verifies 60 fps runtime performance</p>
+          </div>
+        </div>
+      </div>
+    </div></section>
+
+    <!-- 3. LIVE TELEMETRY WORKBENCH + INTERACTIVE HARDWARE SHELL -->
+    <section class="s" id="explorer" style="padding-top:26px"><div class="wrap">
+      <div class="wb-shell">
+        <div class="board-head">
+          <div class="seg" role="tablist" aria-label="Benchmark dataset">
+            <button class="on" data-wb="fr">Frontier<sup class="fn">1</sup> · 4 Frameworks</button>
+            <button data-wb="ds">DeepSeek-V4.1-Flash · 8 Frameworks</button>
+            <button data-wb="psp">Pure Runtime Perf · PSP 333 MHz</button>
+          </div>
+          <span class="board-meta" id="wb-meta">preset=hard · Frontier¹ (Gemini 4 Neon High) · 60 fps PSP gate</span>
+        </div>
+
+        <div class="wb-split">
+          <!-- LEFT: LIVE DATA TABLES (FRONTIER FIRST!) -->
+          <div class="wb-left">
+            <div class="tbl-scroll tab-pane on" data-wb-pane="fr">
+              <table class="ax-tbl">
+                <thead><tr><th>#</th><th>Framework</th><th class="num">Gated Avg</th><th class="num">Checks</th><th class="num">Strict</th><th class="num">Cold Eval</th><th class="num">Arena</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td class="fw-name"><i style="background:#ffd23f"></i>Effect UI</td><td class="num"><span class="score-bar"><i><b style="width:97.1%;background:var(--y)"></b></i><strong>97.1</strong></span></td><td class="num">54/55</td><td class="num"><span class="pill-ok">3/4</span></td><td class="num">6,780 ms</td><td class="num">1.04 MB</td></tr>
+                  <tr><td>2</td><td class="fw-name"><i style="background:#4f88c6"></i>SolidJS</td><td class="num"><span class="score-bar"><i><b style="width:95.3%;background:#4f88c6"></b></i><strong>95.3</strong></span></td><td class="num">53/55</td><td class="num"><span class="pill-ok">2/4</span></td><td class="num">491 ms</td><td class="num">0.22 MB</td></tr>
+                  <tr><td>3</td><td class="fw-name"><i style="background:#3fd0e8"></i>React 19</td><td class="num"><span class="score-bar"><i><b style="width:76.0%;background:var(--c)"></b></i><strong>76.0</strong></span></td><td class="num">38/55</td><td class="num"><span class="pill-warn">2/4</span></td><td class="num">960 ms</td><td class="num">0.48 MB</td></tr>
+                  <tr><td>4</td><td class="fw-name"><i style="background:#ff7a45"></i>Svelte 5</td><td class="num"><span class="score-bar"><i><b style="width:69.0%;background:#ff7a45"></b></i><strong>69.0</strong></span></td><td class="num">49/55</td><td class="num"><span class="pill-warn">1/4</span></td><td class="num">806 ms</td><td class="num">0.35 MB</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="tbl-scroll tab-pane" data-wb-pane="ds">
+              <table class="ax-tbl">
+                <thead><tr><th>#</th><th>Framework</th><th class="num">AX333 Avg</th><th class="num">clear</th><th class="num">linear</th><th class="num">lody</th><th class="num">affine</th><th class="num">PSP</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td class="fw-name"><i style="background:#3fd0e8"></i>React 19</td><td class="num"><span class="score-bar"><i><b style="width:69.3%;background:var(--c)"></b></i><strong>69.3</strong></span></td><td class="num">18/19</td><td class="num">10/12</td><td class="num">11/12</td><td class="num">4/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                  <tr><td>2</td><td class="fw-name"><i style="background:#4f88c6"></i>SolidJS</td><td class="num"><span class="score-bar"><i><b style="width:67.4%;background:#4f88c6"></b></i><strong>67.4</strong></span></td><td class="num">16/19</td><td class="num">11/12</td><td class="num">11/12</td><td class="num">6/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                  <tr><td>3</td><td class="fw-name"><i style="background:#ffd23f"></i>Effect UI</td><td class="num"><span class="score-bar"><i><b style="width:65.7%;background:var(--y)"></b></i><strong>65.7</strong></span></td><td class="num">18/19</td><td class="num">12/12</td><td class="num">0/12</td><td class="num">12/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                  <tr><td>4</td><td class="fw-name"><i style="background:#a9a3b8"></i>Vanilla</td><td class="num"><span class="score-bar"><i><b style="width:55.0%;background:#a9a3b8"></b></i><strong>55.0</strong></span></td><td class="num">crash</td><td class="num">8/12</td><td class="num">11/12</td><td class="num">11/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                  <tr><td>5</td><td class="fw-name"><i style="background:#ff7a45"></i>Svelte 5</td><td class="num"><span class="score-bar"><i><b style="width:40.3%;background:#ff7a45"></b></i><strong>40.3</strong></span></td><td class="num">PSP</td><td class="num">2/12</td><td class="num">11/12</td><td class="num">10/12</td><td class="num"><span class="pill-warn">3/4</span></td></tr>
+                  <tr><td>6</td><td class="fw-name"><i style="background:#ff5f9e"></i>Octane</td><td class="num"><span class="score-bar"><i><b style="width:36.9%;background:var(--p)"></b></i><strong>36.9</strong></span></td><td class="num">19/19</td><td class="num">2/12</td><td class="num">1/12</td><td class="num">12/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                  <tr><td>7</td><td class="fw-name"><i style="background:#42b883"></i>Vue Vapor</td><td class="num"><span class="score-bar"><i><b style="width:35.0%;background:#42b883"></b></i><strong>35.0</strong></span></td><td class="num">18/19</td><td class="num">6/12</td><td class="num">11/12</td><td class="num">10/12</td><td class="num"><span class="pill-ok">4/4</span></td></tr>
+                  <tr><td>8</td><td class="fw-name"><i style="background:#dd0031"></i>Angular 22</td><td class="num"><span class="score-bar"><i><b style="width:2%;background:#dd0031"></b></i><strong>0.0</strong></span></td><td class="num">15/19</td><td class="num">11/12</td><td class="num">11/12</td><td class="num">12/12</td><td class="num"><span class="pill-fail">0/4</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="tbl-scroll tab-pane" data-wb-pane="psp">
+              <table class="ax-tbl">
+                <thead><tr><th>Framework</th><th class="num">Bundle</th><th class="num">Cold Eval</th><th class="num">JS / f</th><th class="num">Work / f</th><th class="num">60 fps</th></tr></thead>
+                <tbody>
+                  <tr><td class="fw-name"><i style="background:#a9a3b8"></i>Vanilla</td><td class="num">136 KB</td><td class="num">345 ms</td><td class="num">2.91 ms</td><td class="num">6.26 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+                  <tr><td class="fw-name"><i style="background:#4f88c6"></i>SolidJS</td><td class="num">188 KB</td><td class="num">445 ms</td><td class="num">2.41 ms</td><td class="num">6.78 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+                  <tr><td class="fw-name"><i style="background:#42b883"></i>Vue Vapor</td><td class="num">352 KB</td><td class="num">1,031 ms</td><td class="num">2.64 ms</td><td class="num">7.20 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+                  <tr><td class="fw-name"><i style="background:#ff7a45"></i>Svelte 5</td><td class="num">326 KB</td><td class="num">841 ms</td><td class="num">2.84 ms</td><td class="num">7.25 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+                  <tr><td class="fw-name"><i style="background:#ff5f9e"></i>Octane</td><td class="num">409 KB</td><td class="num">1,028 ms</td><td class="num">13.24 ms</td><td class="num">16.05 ms</td><td class="num"><span class="pill-warn">GC spike</span></td></tr>
+                  <tr><td class="fw-name"><i style="background:#ffd23f"></i>Effect UI</td><td class="num">1,368 KB</td><td class="num">10,389 ms</td><td class="num">2.26 ms</td><td class="num">26.79 ms</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
+                  <tr><td class="fw-name"><i style="background:#3fd0e8"></i>React 19</td><td class="num">588 KB</td><td class="num">1,155 ms</td><td class="num">24.86 ms</td><td class="num">29.30 ms</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
+                  <tr><td class="fw-name"><i style="background:#dd0031"></i>Angular 22</td><td class="num">2,330 KB</td><td class="num">timeout</td><td class="num">—</td><td class="num">—</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- RIGHT: LIVE INTERACTIVE SONY PSP / IPOD TOUCH RUNNING REAL POCKETJS WASM -->
+          <div class="wb-right">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <span class="wb-right-title">Live PocketJS app</span>
+                <div class="task-tabs" role="tablist">
+                  <button class="on" data-wb-shot="affine">affine</button>
+                  <button data-wb-shot="linear">linear</button>
+                  <button data-wb-shot="lody">lody</button>
+                  <button data-wb-shot="clear">clear</button>
+                </div>
+              </div>
+
+              <div class="hw-stage">
+                <div class="hw-shell psp" id="wb-hw" data-live-app="affine">
+                  <div class="shell-screen">
+                    <img id="wb-screen" src="./assets/theme-edgeless-aqua-active.png" alt="Live AFFiNE Edgeless running inside Sony PSP" />
+                  </div>
+                  <img class="shell-art" id="wb-shell-art" src="./assets/psp.webp" alt="Sony PSP console frame" />
+                </div>
+                <div class="console-meta">
+                  <span id="wb-hint"><i class="live-dot"></i>Drag cards, pan canvas, click tools, or press PSP buttons</span>
+                  <button class="console-reset" type="button" data-reset-console="wb-hw">Reset</button>
+                </div>
+              </div>
+
+              <div class="hw-telemetry" id="wb-chips">
+                <span class="hw-chip">Theme <b>Mac OS X Aqua</b></span>
+                <span class="hw-chip">Nodes <b>143 / 145</b></span>
+                <span class="hw-chip">PSP Work <b>8.36 ms/f</b></span>
+                <span class="hw-chip">Idle Ops <b>0.0</b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="fn-note"><sup class="fn">1</sup> <b>Frontier</b> = Gemini 4 Neon High.</p>
+    </div></section>
+
+    <!-- 4. INTERACTIVE VISUAL CHARTS (PARETO + MODEL FLIP + BELOW-VANILLA BASELINE) -->
+    <section class="s" id="charts"><div class="wrap">
+      <h2>Agent accuracy meets<br>333 MHz physics.</h2>
+      <p class="intro">
+        Three findings stand out across runs: agent accuracy and hardware speed are separate axes, upgrading models flips which framework wins, and half of tested frameworks still score below plain Vanilla JS on <code>DeepSeek-V4.1-Flash</code>.
+      </p>
+
+      <div class="charts-duo">
+        <!-- CHART 1: PARETO SCATTER PLOT (ZERO OVERLAPPING LABELS) -->
+        <div class="chart-card">
+          <div class="chart-top">
+            <div>
+              <h3>AX Score vs. PSP Cold Boot (Pareto Frontier)</h3>
+              <p>Top-left is ideal: high score, sub-second 333 MHz boot. Bubble size = JS bundle KB.</p>
+            </div>
+            <div class="seg" style="padding:3px">
+              <button class="on" data-pareto="frontier" style="padding:5px 10px;font-size:12px">Frontier<sup class="fn">1</sup></button>
+              <button data-pareto="deepseek" style="padding:5px 10px;font-size:12px">DeepSeek-V4.1-Flash</button>
+            </div>
+          </div>
+          <div class="chart-svg-wrap" id="pareto-wrap">
+            <svg id="pareto-svg" viewBox="0 0 560 308" aria-label="Pareto scatter plot of AX score versus PSP cold eval time"></svg>
+            <div class="chart-tooltip" id="pareto-tt"></div>
+          </div>
+        </div>
+
+        <!-- CHART 2: MODEL FLIP SLOPE CHART -->
+        <div class="chart-card">
+          <div class="chart-top">
+            <div>
+              <h3>The Model Flip (DeepSeek-V4.1-Flash → Frontier<sup class="fn">1</sup>)</h3>
+              <p>Same 4 apps, same native core—stronger models gain far more on Effect UI and SolidJS than React.</p>
+            </div>
+          </div>
+          <div class="chart-svg-wrap">
+            <svg id="flip-svg" viewBox="0 0 440 278" aria-label="Slope chart comparing DeepSeek-V4.1-Flash and Frontier scores on linear 30 to 100 scale"></svg>
+          </div>
+          <p class="chart-foot">Every framework gains with a stronger model—Effect UI (+31.4) and SolidJS (+27.9) overtake React (+6.7).</p>
+        </div>
+      </div>
+
+      <!-- CHART 3: FRAMEWORKS BELOW VANILLA BASELINE ON DEEPSEEK-V4.1-FLASH -->
+      <div class="chart-card full">
+        <div class="chart-top">
+          <div>
+            <h3>Below the Vanilla Line on DeepSeek-V4.1-Flash</h3>
+            <p>Frameworks compared against zero-framework Vanilla JS (55.0). Four frameworks fall below baseline once strict HostOps and 333 MHz PSP gates apply.</p>
+          </div>
+        </div>
+        <div class="chart-svg-wrap" style="margin-top:14px">
+          <svg id="vanilla-svg" viewBox="0 0 920 290" aria-label="Comparison of all 8 frameworks against Vanilla JS baseline on DeepSeek-V4.1-Flash"></svg>
+        </div>
+      </div>
+
+      <p class="fn-note"><sup class="fn">1</sup> <b>Frontier</b> = Gemini 4 Neon High · <b>DeepSeek-V4.1-Flash</b> = <code>deepseek-flash</code> across all 32 trials.</p>
+    </div></section>
+
+    <!-- 5. FOUR CURATED STORIES — COMPACT INTERACTIVE CAROUSEL WITH LIVE HARDWARE -->
+    <section class="s" id="stories"><div class="wrap">
+      <h2>Four apps chosen with intent.<br>Every task has a story.</h2>
+      <p class="intro">
+        Synthetic TodoMVCs let every framework tie at 100%. We selected four real UI applications—each testing an independent failure mode, all running live inside the carousel below.
+      </p>
+
+      <div class="carousel-shell">
+        <div class="carousel-bar">
+          <div class="carousel-dots" role="tablist" aria-label="Select story">
+            <button class="on" data-story-idx="0"><i></i>Clear</button>
+            <button data-story-idx="1"><i></i>Pocket Linear</button>
+            <button data-story-idx="2"><i></i>Lody</button>
+            <button data-story-idx="3"><i></i>AFFiNE Edgeless</button>
+          </div>
+          <div class="carousel-arrows">
+            <button type="button" id="story-prev" aria-label="Previous story">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" id="story-next" aria-label="Next story">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="carousel-stage">
+          <div class="story-device-col">
+            <div class="hw-shell ipod lg" id="story-hw" data-live-app="clear">
+              <div class="shell-screen"><img id="story-poster" src="./assets/clear-todos.png" alt="Live AX333 app running inside hardware console" /></div>
+              <img class="shell-art" id="story-art" src="./assets/ipod-touch-5.webp" alt="Hardware console shell" />
+            </div>
+            <div class="console-meta">
+              <span id="story-hint"><i class="live-dot"></i>Swipe rows right to complete, pull down to add, or tap items</span>
+              <button class="console-reset" type="button" data-reset-console="story-hw">Reset</button>
+            </div>
+          </div>
+
+          <div class="story-copy-col" id="story-copy">
+            <!-- populated by carousel JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pearson Orthogonality Heatmap SVG -->
+      <div class="ortho-box" style="margin-top:20px">
+        <div>
+          <h3 style="font:700 24px/1.18 var(--disp);">Near-zero correlation across tasks (Pairwise Pearson r).</h3>
+          <p style="color:var(--ink-2);font-size:15px;margin-top:10px;">
+            Measured across 8 frameworks on <code>DeepSeek-V4.1-Flash</code>: <b>lody</b> vs <b>affine</b> correlates at <code>r = -0.03</code>; <b>clear</b> vs <b>lody</b> and <b>affine</b> at <code>r = 0.03</code>. Excelling at gestures does not predict brownfield migration or infinite spatial canvases.
+          </p>
+        </div>
+        <svg viewBox="0 0 340 200" aria-label="4 by 4 Pearson correlation heatmap">
+          <text x="108" y="22" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">clear</text>
+          <text x="172" y="22" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">linear</text>
+          <text x="236" y="22" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">lody</text>
+          <text x="300" y="22" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">affine</text>
+          <text x="68" y="56" text-anchor="end" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">clear</text>
+          <text x="68" y="98" text-anchor="end" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">linear</text>
+          <text x="68" y="140" text-anchor="end" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">lody</text>
+          <text x="68" y="182" text-anchor="end" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">affine</text>
+          <rect x="78" y="32" width="60" height="36" rx="7" fill="rgba(255,255,255,0.06)"/><text x="108" y="55" text-anchor="middle" fill="#766f8a" font-size="12" font-family="ui-monospace,monospace">1.00</text>
+          <rect x="142" y="32" width="60" height="36" rx="7" fill="rgba(255,210,63,0.18)" stroke="rgba(255,210,63,0.35)"/><text x="172" y="55" text-anchor="middle" fill="#ffd23f" font-size="12" font-family="ui-monospace,monospace" font-weight="700">0.72</text>
+          <rect x="206" y="32" width="60" height="36" rx="7" fill="rgba(63,208,232,0.18)" stroke="rgba(63,208,232,0.4)"/><text x="236" y="55" text-anchor="middle" fill="#3fd0e8" font-size="12" font-family="ui-monospace,monospace" font-weight="700">0.03</text>
+          <rect x="270" y="32" width="60" height="36" rx="7" fill="rgba(63,208,232,0.18)" stroke="rgba(63,208,232,0.4)"/><text x="300" y="55" text-anchor="middle" fill="#3fd0e8" font-size="12" font-family="ui-monospace,monospace" font-weight="700">0.03</text>
+          <rect x="78" y="74" width="60" height="36" rx="7" fill="rgba(255,210,63,0.18)" stroke="rgba(255,210,63,0.35)"/><text x="108" y="97" text-anchor="middle" fill="#ffd23f" font-size="12" font-family="ui-monospace,monospace" font-weight="700">0.72</text>
+          <rect x="142" y="74" width="60" height="36" rx="7" fill="rgba(255,255,255,0.06)"/><text x="172" y="97" text-anchor="middle" fill="#766f8a" font-size="12" font-family="ui-monospace,monospace">1.00</text>
+          <rect x="206" y="74" width="60" height="36" rx="7" fill="rgba(63,208,232,0.11)"/><text x="236" y="97" text-anchor="middle" fill="#a9a3b8" font-size="12" font-family="ui-monospace,monospace">0.39</text>
+          <rect x="270" y="74" width="60" height="36" rx="7" fill="rgba(63,208,232,0.16)" stroke="rgba(63,208,232,0.35)"/><text x="300" y="97" text-anchor="middle" fill="#3fd0e8" font-size="12" font-family="ui-monospace,monospace" font-weight="700">0.15</text>
+          <rect x="78" y="116" width="60" height="36" rx="7" fill="rgba(63,208,232,0.18)" stroke="rgba(63,208,232,0.4)"/><text x="108" y="139" text-anchor="middle" fill="#3fd0e8" font-size="12" font-family="ui-monospace,monospace" font-weight="700">0.03</text>
+          <rect x="142" y="116" width="60" height="36" rx="7" fill="rgba(63,208,232,0.11)"/><text x="172" y="139" text-anchor="middle" fill="#a9a3b8" font-size="12" font-family="ui-monospace,monospace">0.39</text>
+          <rect x="206" y="116" width="60" height="36" rx="7" fill="rgba(255,255,255,0.06)"/><text x="236" y="139" text-anchor="middle" fill="#766f8a" font-size="12" font-family="ui-monospace,monospace">1.00</text>
+          <rect x="270" y="116" width="60" height="36" rx="7" fill="rgba(63,208,232,0.24)" stroke="rgba(63,208,232,0.55)"/><text x="300" y="139" text-anchor="middle" fill="#3fd0e8" font-size="12" font-family="ui-monospace,monospace" font-weight="700">-0.03</text>
+          <rect x="78" y="158" width="60" height="36" rx="7" fill="rgba(63,208,232,0.18)" stroke="rgba(63,208,232,0.4)"/><text x="108" y="181" text-anchor="middle" fill="#3fd0e8" font-size="12" font-family="ui-monospace,monospace" font-weight="700">0.03</text>
+          <rect x="142" y="158" width="60" height="36" rx="7" fill="rgba(63,208,232,0.16)" stroke="rgba(63,208,232,0.35)"/><text x="172" y="181" text-anchor="middle" fill="#3fd0e8" font-size="12" font-family="ui-monospace,monospace" font-weight="700">0.15</text>
+          <rect x="206" y="158" width="60" height="36" rx="7" fill="rgba(63,208,232,0.24)" stroke="rgba(63,208,232,0.55)"/><text x="236" y="181" text-anchor="middle" fill="#3fd0e8" font-size="12" font-family="ui-monospace,monospace" font-weight="700">-0.03</text>
+          <rect x="270" y="158" width="60" height="36" rx="7" fill="rgba(255,255,255,0.06)"/><text x="300" y="181" text-anchor="middle" fill="#766f8a" font-size="12" font-family="ui-monospace,monospace">1.00</text>
+        </svg>
+      </div>
+    </div></section>
+
+    <!-- 6. WHY POCKETJS ENABLES HIGH-SPEED ZERO-FLAKE AX BENCHMARKS -->
+    <section class="s" id="engine"><div class="wrap">
+      <h2>Why PocketJS makes high-speed,<br>zero-flake AX benchmarks possible.</h2>
+      <p class="intro">
+        Ordinary browsers race timers, async fetches, and rendering across separate threads—so the same test finishes on different frames every time. PocketJS folds every input, timer, and render into one virtual-clock loop: same input tape, same exact frame, running orders of magnitude faster than real time.
+      </p>
+
+      <div class="engine-grid">
+        <!-- LEFT: 60-RUN HISTOGRAM FROM POCKETJS "A UI RUNTIME THAT CAN'T FLAKE" -->
+        <div class="sim-card">
+          <div>
+            <div class="chart-top">
+              <div>
+                <h3>Same App, Two Clocks — 60 Runs Each</h3>
+                <p>Frame at which an async order confirmation lands. Wall-clock runtimes scatter across 22 frames; PocketJS lands on frame 144 every run.</p>
+              </div>
+            </div>
+
+            <div class="chart-svg-wrap" style="margin-top:16px">
+              <svg id="flake-hist-svg" viewBox="0 0 760 326" role="img" aria-label="Histogram comparison over 60 runs: wall clock spreads across 22 frames from 140 to 164 while PocketJS virtual clock lands all 60 runs on exact frame 144" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">
+                <!-- Left: Wall Clock -->
+                <rect x="6" y="6" width="364" height="314" rx="14" fill="#0d0c12" stroke="rgba(255,95,158,0.28)"/>
+                <text x="188" y="32" fill="#f6f3fb" font-size="13.5" font-weight="700" text-anchor="middle">Wall-clock runtime — 60 runs</text>
+                <text x="188" y="50" fill="#ff5f9e" font-size="11" text-anchor="middle">22 distinct frames · passed 9 / 60</text>
+                <g fill="#ff5f9e" opacity="0.88">
+                  <rect class="hist-bar" x="49.8"  y="242" width="8" height="18" rx="2"/>
+                  <rect class="hist-bar" x="83.9"  y="242" width="8" height="18" rx="2"/>
+                  <rect class="hist-bar" x="95.3"  y="224" width="8" height="36" rx="2"/>
+                  <rect class="hist-bar" x="106.7" y="242" width="8" height="18" rx="2"/>
+                  <rect class="hist-bar" x="118.1" y="242" width="8" height="18" rx="2"/>
+                  <rect class="hist-bar" x="129.4" y="224" width="8" height="36" rx="2"/>
+                  <rect class="hist-bar" x="140.8" y="206" width="8" height="54" rx="2"/>
+                  <rect class="hist-bar" x="152.2" y="206" width="8" height="54" rx="2"/>
+                  <rect class="hist-bar" x="163.6" y="224" width="8" height="36" rx="2"/>
+                  <rect class="hist-bar" x="175.0" y="224" width="8" height="36" rx="2"/>
+                  <rect class="hist-bar" x="186.3" y="206" width="8" height="54" rx="2"/>
+                  <rect class="hist-bar" x="197.7" y="170" width="8" height="90" rx="2"/>
+                  <rect class="hist-bar" x="209.1" y="206" width="8" height="54" rx="2"/>
+                  <rect class="hist-bar" x="220.5" y="242" width="8" height="18" rx="2"/>
+                  <rect class="hist-bar" x="231.9" y="188" width="8" height="72" rx="2"/>
+                  <rect class="hist-bar" x="243.2" y="188" width="8" height="72" rx="2"/>
+                  <rect class="hist-bar" x="254.6" y="206" width="8" height="54" rx="2"/>
+                  <rect class="hist-bar" x="266.0" y="188" width="8" height="72" rx="2"/>
+                  <rect class="hist-bar" x="277.4" y="242" width="8" height="18" rx="2"/>
+                  <rect class="hist-bar" x="288.8" y="188" width="8" height="72" rx="2"/>
+                  <rect class="hist-bar" x="300.1" y="152" width="8" height="108" rx="2"/>
+                  <rect class="hist-bar" x="322.9" y="188" width="8" height="72" rx="2"/>
+                </g>
+                <line x1="28" y1="260" x2="348" y2="260" stroke="rgba(255,255,255,0.2)"/>
+                <g fill="#766f8a" font-size="10.5">
+                  <text x="53.8"  y="278" text-anchor="middle">140</text>
+                  <text x="110.7" y="278" text-anchor="middle">145</text>
+                  <text x="167.6" y="278" text-anchor="middle">150</text>
+                  <text x="224.5" y="278" text-anchor="middle">155</text>
+                  <text x="281.4" y="278" text-anchor="middle">160</text>
+                  <text x="338.3" y="278" text-anchor="middle">165</text>
+                </g>
+                <text x="188" y="304" fill="#a9a3b8" font-size="10.5" text-anchor="middle">completion frame spreads with timer &amp; GC drift</text>
+
+                <!-- Right: PocketJS Virtual Clock -->
+                <rect x="390" y="6" width="364" height="314" rx="14" fill="#0d0c12" stroke="rgba(63,208,232,0.52)" stroke-width="1.5"/>
+                <text x="572" y="32" fill="#f6f3fb" font-size="13.5" font-weight="700" text-anchor="middle">PocketJS virtual clock — 60 runs</text>
+                <text x="572" y="50" fill="#3fd0e8" font-size="11" text-anchor="middle">1 exact outcome · passed 60 / 60</text>
+                <rect class="hist-bar" x="473.3" y="80" width="12" height="180" rx="3" fill="#3fd0e8"/>
+                <text x="479.3" y="72" fill="#ffd23f" font-size="11" font-weight="700" text-anchor="middle">all 60 runs</text>
+                <line x1="412" y1="260" x2="732" y2="260" stroke="rgba(255,255,255,0.2)"/>
+                <g fill="#766f8a" font-size="10.5">
+                  <text x="435.8" y="278" text-anchor="middle">140</text>
+                  <text x="492.7" y="278" text-anchor="middle">145</text>
+                  <text x="549.6" y="278" text-anchor="middle">150</text>
+                  <text x="606.5" y="278" text-anchor="middle">155</text>
+                  <text x="663.4" y="278" text-anchor="middle">160</text>
+                  <text x="720.3" y="278" text-anchor="middle">165</text>
+                </g>
+                <text x="572" y="304" fill="#3fd0e8" font-size="10.5" text-anchor="middle">exact frame 144 — every run, forever</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="hist-actions">
+            <button class="sim-btn" type="button" id="replay-hist">Replay 60 runs</button>
+            <a class="blog-link" href="https://pocketjs.dev/blog/ui-runtime-that-cant-flake/" target="_blank" rel="noreferrer">Read "A UI runtime that can't flake" →</a>
+          </div>
+        </div>
+
+        <!-- RIGHT: SAME COMPILED BUNDLE -> LIVE REAL HARDWARE -->
+        <div class="sim-card">
+          <div>
+            <div class="chart-top">
+              <div>
+                <h3>Same Compiled Bundle → Real Hardware</h3>
+                <p>One adapter target runs in the deterministic WASM grader and boots directly on handheld hardware.</p>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 460 112" style="width:100%;height:auto;margin-top:14px" aria-label="Any UI framework to PocketJS Rust core to Sony PSP">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 Z" fill="#ffd23f"/></marker>
+                <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 Z" fill="#ff5f9e"/></marker>
+              </defs>
+              <rect x="4" y="14" width="130" height="84" rx="12" fill="#0d0c12" stroke="rgba(63,208,232,0.45)"/>
+              <text x="69" y="34" text-anchor="middle" fill="#3fd0e8" font-size="11" font-family="ui-monospace,monospace" font-weight="700">ANY FRAMEWORK</text>
+              <text x="69" y="53" text-anchor="middle" fill="#f6f3fb" font-size="10.5" font-family="ui-monospace,monospace">Adapter SDK</text>
+              <text x="69" y="69" text-anchor="middle" fill="#a9a3b8" font-size="10" font-family="ui-monospace,monospace">React · Solid · Vue</text>
+              <text x="69" y="85" text-anchor="middle" fill="#ffd23f" font-size="10" font-family="ui-monospace,monospace">Svelte · + custom</text>
+
+              <path d="M 136 56 L 160 56" stroke="#ffd23f" stroke-width="2" marker-end="url(#arr)"/>
+
+              <rect x="164" y="14" width="132" height="84" rx="12" fill="#0d0c12" stroke="rgba(255,210,63,0.45)"/>
+              <text x="230" y="34" text-anchor="middle" fill="#ffd23f" font-size="11" font-family="ui-monospace,monospace" font-weight="700">RUST CORE</text>
+              <text x="230" y="53" text-anchor="middle" fill="#f6f3fb" font-size="10.5" font-family="ui-monospace,monospace">Native UI Tree</text>
+              <text x="230" y="69" text-anchor="middle" fill="#a9a3b8" font-size="10" font-family="ui-monospace,monospace">Taffy · Virtual Clock</text>
+              <text x="230" y="85" text-anchor="middle" fill="#a9a3b8" font-size="10" font-family="ui-monospace,monospace">HostOps Proxy</text>
+
+              <path d="M 298 56 L 324 56" stroke="#ff5f9e" stroke-width="2" marker-end="url(#arr2)"/>
+
+              <rect x="328" y="14" width="128" height="84" rx="12" fill="#0d0c12" stroke="rgba(255,95,158,0.45)"/>
+              <text x="392" y="34" text-anchor="middle" fill="#ff5f9e" font-size="11" font-family="ui-monospace,monospace" font-weight="700">PSP 333 MHz</text>
+              <text x="392" y="53" text-anchor="middle" fill="#f6f3fb" font-size="10.5" font-family="ui-monospace,monospace">QuickJS · 8 MB</text>
+              <text x="392" y="69" text-anchor="middle" fill="#a9a3b8" font-size="10" font-family="ui-monospace,monospace">16.67 ms / frame</text>
+              <text x="392" y="85" text-anchor="middle" fill="#3fd0e8" font-size="10" font-family="ui-monospace,monospace">60 fps Hard Gate</text>
+            </svg>
+          </div>
+
+          <div class="console-showcase">
+            <div class="hw-shell psp" id="engine-psp" data-live-app="linear" style="max-width:340px">
+              <div class="shell-screen">
+                <img src="./assets/theme-linear-win98.png" alt="Live Pocket Linear running on Sony PSP 333 MHz" />
+              </div>
+              <img class="shell-art" src="./assets/psp.webp" alt="Sony PSP console" />
+            </div>
+            <div class="console-meta">
+              <span><i class="live-dot"></i>Live Pocket Linear · click screen or PSP D-pad</span>
+              <button class="console-reset" type="button" data-reset-console="engine-psp">Reset</button>
+            </div>
+            <div class="console-mini-strip">
+              <a class="console-mini" href="https://github.com/pocket-nexus/pocketjs/tree/main/programs/psp" target="_blank" rel="noreferrer"><img src="./assets/psp.webp" alt="PSP" />PSP 333 MHz ↗</a>
+              <a class="console-mini" href="https://github.com/pocket-nexus/pocketjs/tree/main/programs/vita" target="_blank" rel="noreferrer"><img src="./assets/vita.webp" alt="PS Vita" />PS Vita ↗</a>
+              <a class="console-mini" href="https://github.com/pocket-nexus/pocketjs/tree/main/programs/3ds" target="_blank" rel="noreferrer"><img src="./assets/3ds.webp" alt="3DS" />3DS ↗</a>
+              <a class="console-mini" href="https://github.com/pocket-nexus/pocketjs/tree/main/programs/ipodtouch6" target="_blank" rel="noreferrer"><img src="./assets/ipod-touch-5.webp" alt="iPod touch" />iPod touch ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></section>
+
+    <!-- 7. WHO AX333 IS BUILT FOR -->
+    <section class="s" id="audiences"><div class="wrap">
+      <h2>Built for maintainers, developers,<br>and frontier labs.</h2>
+      <p class="intro">
+        Select a role to see the question AX333 answers—paired with live benchmark evidence.
+      </p>
+
+      <div class="lens-wrap">
+        <div class="lens-tabs" role="tablist" aria-label="Target audience">
+          <button class="on" data-lens="maintainers">
+            <span>01 · Framework Maintainers</span>
+            <strong>Fast AX loop &amp; 333 MHz perf lab</strong>
+          </button>
+          <button data-lens="developers">
+            <span>02 · Application Developers</span>
+            <strong>Stack fit, model checks &amp; fingerprints</strong>
+          </button>
+          <button data-lens="labs">
+            <span>03 · Frontier AI Labs</span>
+            <strong>Zero-flake RL &amp; long-horizon evals</strong>
+          </button>
+        </div>
+
+        <div class="tab-pane on" data-lens-pane="maintainers">
+          <div class="lens-body">
+            <div>
+              <h3>Ship better AX and push runtime efficiency to its physical limit.</h3>
+              <p>Test whether a new reactivity primitive, compiler diagnostic, or API redesign helps coding agents—and verify it still clears 60 fps on a 2004 handheld.</p>
+              <ul class="lens-points">
+                <li><b>Cents-per-sweep AX testing:</b> A full 4-task run on <code>DeepSeek-V4.1-Flash</code> costs <b>~$0.15–$0.35</b> and completes in minutes—fast enough to gate framework PRs.</li>
+                <li><b>Runtime microscope:</b> Exact HostOps/frame and 333 MHz QuickJS arena profiling expose cold-eval bloat, GC spikes, and over-subscription.</li>
+                <li><b>Open adapter contract:</b> Implement ~200 LOC for <code>@pocketjs/framework/adapter</code> to benchmark any new or experimental framework on the same 55 checks.</li>
+              </ul>
+            </div>
+            <div class="lens-visual">
+              <h4>Pure Runtime Perf · PSP 333 MHz</h4>
+              <div class="lv-sub">Total work/frame (ms) vs 16.67 ms 60 fps budget</div>
+              <svg viewBox="0 0 420 225" aria-label="Pure runtime PSP stress chart with 16.67ms 60fps cutoff">
+                <line x1="243" y1="6" x2="243" y2="206" stroke="#ff5f9e" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <text x="247" y="18" fill="#ff5f9e" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">16.67 ms (60 fps)</text>
+                <g font-family="ui-monospace,monospace" font-size="11">
+                  <text x="88" y="42" text-anchor="end" fill="#a9a3b8">Vanilla</text><rect x="96" y="30" width="55" height="15" rx="4" fill="#a9a3b8"/><text x="158" y="42" fill="#f6f3fb">6.26 ms</text>
+                  <text x="88" y="68" text-anchor="end" fill="#7cb3eb">SolidJS</text><rect x="96" y="56" width="60" height="15" rx="4" fill="#4f88c6"/><text x="163" y="68" fill="#f6f3fb">6.78 ms</text>
+                  <text x="88" y="94" text-anchor="end" fill="#42b883">Vue Vapor</text><rect x="96" y="82" width="64" height="15" rx="4" fill="#42b883"/><text x="167" y="94" fill="#f6f3fb">7.20 ms</text>
+                  <text x="88" y="120" text-anchor="end" fill="#ff9468">Svelte 5</text><rect x="96" y="108" width="64" height="15" rx="4" fill="#ff7a45"/><text x="167" y="120" fill="#f6f3fb">7.25 ms</text>
+                  <text x="88" y="146" text-anchor="end" fill="#ffd23f">Octane</text><rect x="96" y="134" width="142" height="15" rx="4" fill="#ffd23f"/><text x="244" y="146" fill="#ffd23f">16.05 (GC)</text>
+                  <text x="88" y="172" text-anchor="end" fill="#ff5f9e">Effect UI</text><rect x="96" y="160" width="237" height="15" rx="4" fill="#ff5f9e"/><text x="339" y="172" fill="#ff5f9e">26.79</text>
+                  <text x="88" y="198" text-anchor="end" fill="#ff5f9e">React 19</text><rect x="96" y="186" width="259" height="15" rx="4" fill="#ff5f9e"/><text x="361" y="198" fill="#ff5f9e">29.30</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-lens-pane="developers">
+          <div class="lens-body">
+            <div>
+              <h3>Pick frameworks by workload—and fingerprint your coding model.</h3>
+              <p>Measure which stack fits an AI-assisted project and detect silent API regressions across model releases with zero evaluation noise.</p>
+              <ul class="lens-points">
+                <li><b>Workload-matched selection:</b> SolidJS wins all-around Pareto efficiency; Effect UI dominates strict concurrent rollback (<code>linear</code>); React excels on brownfield React migrations.</li>
+                <li><b>Zero-noise degradation checks:</b> Deterministic 3-phase checks catch dropped edge cases, rollback bugs, and HostOps bloat without timer flake.</li>
+                <li><b>Model-family fingerprinting:</b> Mid-tier and frontier models exhibit distinct cross-framework profiles—plotting a model's 4-framework polygon identifies its capability class.</li>
+              </ul>
+            </div>
+            <div class="lens-visual">
+              <h4>Cross-Framework Model Fingerprint</h4>
+              <div class="lv-sub">Normalized AX score: DeepSeek-V4.1-Flash (cyan) vs Frontier¹ (yellow)</div>
+              <svg viewBox="0 0 380 230" aria-label="Radar chart fingerprinting DeepSeek-V4.1-Flash versus Frontier across four frameworks">
+                <g stroke="rgba(255,255,255,0.10)" fill="none">
+                  <polygon points="190,36 272,118 190,200 108,118"/>
+                  <polygon points="190,63 245,118 190,173 135,118"/>
+                  <polygon points="190,90 218,118 190,146 162,118"/>
+                  <line x1="190" y1="36" x2="190" y2="200"/>
+                  <line x1="108" y1="118" x2="272" y2="118"/>
+                </g>
+                <text x="190" y="22" text-anchor="middle" fill="#ffd23f" font-size="11.5" font-family="ui-monospace,monospace" font-weight="700">Effect UI</text>
+                <text x="282" y="122" text-anchor="start" fill="#7cb3eb" font-size="11.5" font-family="ui-monospace,monospace" font-weight="700">SolidJS</text>
+                <text x="190" y="218" text-anchor="middle" fill="#ff9468" font-size="11.5" font-family="ui-monospace,monospace" font-weight="700">Svelte 5</text>
+                <text x="98" y="122" text-anchor="end" fill="#3fd0e8" font-size="11.5" font-family="ui-monospace,monospace" font-weight="700">React 19</text>
+                <polygon points="190,64 245,118 190,151 133,118" fill="rgba(63,208,232,0.20)" stroke="#3fd0e8" stroke-width="2.5"/>
+                <polygon points="190,38 268,118 190,175 128,118" fill="rgba(255,210,63,0.18)" stroke="#ffd23f" stroke-width="2.5"/>
+                <rect x="14" y="12" width="10" height="10" rx="2" fill="#ffd23f"/><text x="29" y="21" fill="#f6f3fb" font-size="10.5" font-family="ui-monospace,monospace">Frontier¹</text>
+                <rect x="14" y="28" width="10" height="10" rx="2" fill="#3fd0e8"/><text x="29" y="37" fill="#a9a3b8" font-size="10.5" font-family="ui-monospace,monospace">DeepSeek-V4.1-Flash</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-lens-pane="labs">
+          <div class="lens-body">
+            <div>
+              <h3>Browserless, deterministic UI environments for evals and RL.</h3>
+              <p>Replace slow, flaky Chromium Docker fleets with single-threaded WASM grading that measures multi-turn architectural reasoning under hard hardware constraints.</p>
+              <ul class="lens-points">
+                <li><b>Clean RL / RLVR reward signal:</b> Virtual-clock input tapes produce byte-exact framebuffers, layout boxes, and HostOps in ~2 seconds with 0% flakiness.</li>
+                <li><b>Blinded 3-phase long-horizon edits:</b> Agents evolve their own Phase-1 architecture through Phase 2 and Phase 3—plus real brownfield migrations (<code>Lody</code>, <code>AFFiNE</code>).</li>
+                <li><b>Memorization vs. reasoning:</b> Contrasting high-frequency React against strict or low-resource frameworks (Effect UI, Octane, Svelte 5) isolates true generalization.</li>
+              </ul>
+            </div>
+            <div class="lens-visual">
+              <h4>Deterministic Grading Throughput &amp; Structure</h4>
+              <div class="lv-sub">Single-threaded PocketJS WASM vs Headless Chromium E2E</div>
+              <svg viewBox="0 0 420 215" aria-label="Comparison of grading speed and 3-phase blinded evaluation">
+                <g font-family="ui-monospace,monospace" font-size="11">
+                  <text x="10" y="20" fill="#a9a3b8" font-weight="700">55-CHECK SUITE WALL TIME</text>
+                  <text x="10" y="48" fill="#3fd0e8">PocketJS WASM</text>
+                  <rect x="132" y="35" width="16" height="18" rx="4" fill="#3fd0e8"/>
+                  <text x="156" y="48" fill="#3fd0e8" font-weight="700">~2 sec · 0% flake</text>
+
+                  <text x="10" y="76" fill="#ff5f9e">Chromium E2E</text>
+                  <rect x="132" y="63" width="240" height="18" rx="4" fill="rgba(255,95,158,0.28)" stroke="#ff5f9e" stroke-dasharray="4 3"/>
+                  <text x="206" y="76" fill="#f6f3fb">~180–300 sec · timer flake</text>
+
+                  <text x="10" y="122" fill="#a9a3b8" font-weight="700">BLINDED INCREMENTAL PROTOCOL</text>
+                  <rect x="10" y="136" width="116" height="62" rx="10" fill="rgba(63,208,232,0.10)" stroke="rgba(63,208,232,0.4)"/>
+                  <text x="68" y="158" text-anchor="middle" fill="#3fd0e8" font-weight="700">PHASE 1</text>
+                  <text x="68" y="176" text-anchor="middle" fill="#ddd6ea" font-size="10">Core app + state</text>
+                  <text x="68" y="190" text-anchor="middle" fill="#766f8a" font-size="9.5">blinded grade</text>
+
+                  <path d="M 128 167 L 146 167" stroke="#ffd23f" stroke-width="2"/>
+
+                  <rect x="150" y="136" width="116" height="62" rx="10" fill="rgba(255,210,63,0.10)" stroke="rgba(255,210,63,0.4)"/>
+                  <text x="208" y="158" text-anchor="middle" fill="#ffd23f" font-weight="700">PHASE 2</text>
+                  <text x="208" y="176" text-anchor="middle" fill="#ddd6ea" font-size="10">Modals &amp; races</text>
+                  <text x="208" y="190" text-anchor="middle" fill="#766f8a" font-size="9.5">0 regressions</text>
+
+                  <path d="M 268 167 L 286 167" stroke="#ff5f9e" stroke-width="2"/>
+
+                  <rect x="290" y="136" width="120" height="62" rx="10" fill="rgba(255,95,158,0.10)" stroke="rgba(255,95,158,0.4)"/>
+                  <text x="350" y="158" text-anchor="middle" fill="#ff5f9e" font-weight="700">PHASE 3 + PSP</text>
+                  <text x="350" y="176" text-anchor="middle" fill="#ddd6ea" font-size="10">Compound + BTN</text>
+                  <text x="350" y="190" text-anchor="middle" fill="#ff5f9e" font-size="9.5">333 MHz 60 fps</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></section>
+
+    <!-- 8. OPEN ADAPTER + QUICKSTART -->
+    <div class="wrap" id="adapter">
+      <section class="start">
+        <div>
+          <h2>Run AX333—or add your framework.</h2>
+          <p class="intro">Every task, grader, and 333 MHz bench script is MIT-licensed. Plug any framework into <code>@pocketjs/framework/adapter</code> and benchmark it on identical checks.</p>
+          <div class="ctas" style="justify-content:flex-start">
+            <a class="btn pri" href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer"><svg class="gh-ico" aria-hidden="true"><use href="#ico-gh"/></svg>Open GitHub repo</a>
+            <a class="btn" href="https://pocketjs.dev" target="_blank" rel="noreferrer">Explore PocketJS</a>
+          </div>
+        </div>
+        <pre><i>$</i> git clone https://github.com/pocket-nexus/ax333
+<i>$</i> cd ax333 &amp;&amp; bun install
+<i>$</i> bun run verify:starters
+<i>$</i> POCKETJS_MINIFY=1 bun run bench \
+    --task=all --difficulty=hard --concurrency=16</pre>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <a class="brand" href="#top"><span>AX333</span></a>
+      <nav>
+        <a href="https://pocketjs.dev">PocketJS</a>
+        <a href="https://github.com/pocket-nexus/ax333">GitHub</a>
+        <a href="#explorer">Results</a>
+        <a href="#stories">Stories</a>
+        <a href="#engine">Why PocketJS</a>
+      </nav>
+      <span class="legal">© 2026 AX333 · MIT · a <a href="https://pocket.nexus">Pocket Nexus</a> project · ¹ Frontier = Gemini 4 Neon High</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initBackgroundMotion } from './assets/bg-motion.js';
+    import { initAllLiveConsoles, mountLiveConsole, APPS } from './assets/live-console.js';
+
+    // 0. Boot ambient 60 Hz telemetry canvas + all live PocketJS WASM hardware consoles
+    initBackgroundMotion();
+    initAllLiveConsoles();
+
+    // 0b. On-demand 2x2 Quadrant tooltips
+    const QUAD_INFO = {
+      todomvc: { name: 'TodoMVC / One-shot HTML', color: '#a9a3b8', desc: 'Single-turn toy apps where modern models and frameworks saturate at 100%.' },
+      jsfb:    { name: 'js-framework-benchmark', color: '#7cb3eb', desc: 'Hand-tuned DOM table micro-loops. Measures raw browser patching, not AI agent authoring.' },
+      browser: { name: 'Browser Agent Evals', color: '#ff5f9e', desc: 'Multi-thread Chromium timers flake across runs, and fast laptops mask framework overhead.' },
+      ax333:   { name: 'AX333', color: '#ffd23f', desc: 'Multi-phase agent apps verified on a deterministic virtual clock and gated at 60 fps on 333 MHz PSP hardware.' }
+    };
+    const quadWrap = document.getElementById('quad-wrap');
+    const quadTT = document.getElementById('quad-tt');
+    document.querySelectorAll('[data-quad]').forEach((g) => {
+      const info = QUAD_INFO[g.getAttribute('data-quad')];
+      g.addEventListener('mouseenter', (e) => {
+        quadTT.innerHTML = `<div class="tt-name" style="color:${info.color}">${info.name}</div><div style="color:var(--ink-2);font-family:var(--sans);font-size:12.5px;line-height:1.45">${info.desc}</div>`;
+        const rect = quadWrap.getBoundingClientRect();
+        quadTT.style.left = Math.min(rect.width - 245, Math.max(8, e.clientX - rect.left + 12)) + 'px';
+        quadTT.style.top = Math.max(8, e.clientY - rect.top - 12) + 'px';
+        quadTT.classList.add('show');
+      });
+      g.addEventListener('mouseleave', () => quadTT.classList.remove('show'));
+    });
+
+    // 0c. On-demand Extensible Architecture Inspector
+    const ARCH_INFO = {
+      frameworks: ['UI Frameworks', 'VDOM reconcilers (React), fine-grained signals (Solid), template compilers (Svelte, Vue Vapor), Angular RendererFactory2, and Elm hosts (Effect UI) all target the same tree.'],
+      extensible: ['+ Any Framework', 'Not fixed to 8 frameworks—implement ~200 lines against @pocketjs/framework/adapter to benchmark any existing or experimental UI framework on identical checks.'],
+      adapter:    ['Adapter SDK', 'Exposes minimal tree ops (createElement, insertNode, setProp, after) plus shared styles, gestures, and frame hooks—replacing browser DOM complexity.'],
+      core:       ['PocketJS Rust Core', 'Retained 61-op UI tree, Taffy flexbox layout, single-threaded 60 Hz virtual clock, and HostOps telemetry—compiling cleanly to WASM and 333 MHz PSP binaries.']
+    };
+    const archDrawer = document.getElementById('arch-drawer');
+    document.querySelectorAll('[data-arch]').forEach((node) => {
+      node.addEventListener('click', () => {
+        const [title, desc] = ARCH_INFO[node.getAttribute('data-arch')];
+        archDrawer.innerHTML = `<strong>${title}</strong><span>${desc}</span>`;
+      });
+    });
+
+    // 1. Top Workbench Table Tabs
+    const WB_META = {
+      fr:  'preset=hard · Frontier¹ (Gemini 4 Neon High) · 60 fps PSP gate',
+      ds:  'preset=hard · DeepSeek-V4.1-Flash · 8 frameworks × 4 apps · 60 fps PSP gate',
+      psp: 'Pure runtime stress (25 dynamic rows, no LLM) · 16.67 ms = 60 fps on 333 MHz PSP'
+    };
+    document.querySelectorAll('[data-wb]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-wb');
+        document.querySelectorAll('[data-wb]').forEach((b) => b.classList.toggle('on', b === btn));
+        document.querySelectorAll('[data-wb-pane]').forEach((p) => p.classList.toggle('on', p.getAttribute('data-wb-pane') === key));
+        document.getElementById('wb-meta').textContent = WB_META[key];
+      });
+    });
+
+    // 2. Top Workbench Live Hardware Switcher
+    const WB_SHOTS = {
+      affine: { chips: [['Theme', 'Mac OS X Aqua'], ['Nodes', '143 / 145'], ['PSP Work', '8.36 ms/f'], ['Idle Ops', '0.0']] },
+      linear: { chips: [['Theme', 'Win98 Classic'], ['Nodes', '114 / 145'], ['PSP Work', '6.25 ms/f'], ['Idle Ops', '0.0']] },
+      lody:   { chips: [['Theme', 'Mac OS X Aqua'], ['Nodes', '91 / 145'],  ['PSP Work', '7.68 ms/f'], ['Idle Ops', '0.0']] },
+      clear:  { chips: [['Theme', 'Clear Gradient'], ['Nodes', '67 / 145'], ['PSP Work', '2.05 ms/f'], ['Idle Ops', '0.0']] }
+    };
+    document.querySelectorAll('[data-wb-shot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-wb-shot');
+        document.querySelectorAll('[data-wb-shot]').forEach((b) => b.classList.toggle('on', b === btn));
+        const hw = document.getElementById('wb-hw');
+        mountLiveConsole(hw, key, { eager: true });
+        document.getElementById('wb-hint').innerHTML = `<i class="live-dot"></i>${APPS[key].hint}`;
+        document.getElementById('wb-chips').innerHTML = WB_SHOTS[key].chips
+          .map(([k, v]) => `<span class="hw-chip">${k} <b>${v}</b></span>`).join('');
+      });
+    });
+
+    // 3a. Pareto Scatter Plot (SWEET SPOT label placed cleanly ABOVE y=100 axis — ZERO overlap!)
+    const PARETO_DATA = {
+      frontier: [
+        { name: 'SolidJS',   evalMs: 491,  score: 95.3, kb: 105, arena: '0.22 MB', checks: '53/55', color: '#4f88c6', dx: 14,  dy: 4,   anchor: 'start' },
+        { name: 'Svelte 5',  evalMs: 806,  score: 69.0, kb: 164, arena: '0.35 MB', checks: '49/55', color: '#ff7a45', dx: -14, dy: 4,   anchor: 'end'   },
+        { name: 'React 19',  evalMs: 960,  score: 76.0, kb: 232, arena: '0.48 MB', checks: '38/55', color: '#3fd0e8', dx: 16,  dy: 4,   anchor: 'start' },
+        { name: 'Effect UI', evalMs: 6780, score: 97.1, kb: 640, arena: '1.04 MB', checks: '54/55', color: '#ffd23f', dx: -22, dy: 4,   anchor: 'end'   }
+      ],
+      deepseek: [
+        { name: 'Vanilla',    evalMs: 393,   score: 55.0, kb: 86,   arena: '0.18 MB', checks: '30/55', color: '#a9a3b8', dx: 0,   dy: -15, anchor: 'middle' },
+        { name: 'SolidJS',    evalMs: 506,   score: 67.4, kb: 104,  arena: '0.22 MB', checks: '44/55', color: '#4f88c6', dx: 0,   dy: -15, anchor: 'middle' },
+        { name: 'Svelte 5',   evalMs: 819,   score: 40.3, kb: 159,  arena: '0.33 MB', checks: '28/55', color: '#ff7a45', dx: -14, dy: 4,   anchor: 'end'    },
+        { name: 'React 19',   evalMs: 1023,  score: 69.3, kb: 233,  arena: '0.48 MB', checks: '43/55', color: '#3fd0e8', dx: 16,  dy: 4,   anchor: 'start'  },
+        { name: 'Octane',     evalMs: 1073,  score: 36.9, kb: 209,  arena: '0.41 MB', checks: '34/55', color: '#ff5f9e', dx: 16,  dy: -7,  anchor: 'start'  },
+        { name: 'Vue Vapor',  evalMs: 1162,  score: 35.0, kb: 210,  arena: '0.51 MB', checks: '45/55', color: '#42b883', dx: 16,  dy: 16,  anchor: 'start'  },
+        { name: 'Effect UI',  evalMs: 6768,  score: 65.7, kb: 629,  arena: '1.04 MB', checks: '42/55', color: '#ffd23f', dx: -22, dy: 4,   anchor: 'end'    },
+        { name: 'Angular 22', evalMs: 12000, score: 0.0,  kb: 1028, arena: 'Timeout', checks: '49/55 (PSP 0/4)', color: '#dd0031', dx: -24, dy: -4, anchor: 'end' }
+      ]
+    };
+
+    function renderPareto(mode) {
+      const svg = document.getElementById('pareto-svg');
+      const tt = document.getElementById('pareto-tt');
+      const pts = PARETO_DATA[mode];
+      const W = 560, H = 308, L = 52, R = 24, T = 32, B = 42;
+      const xLog = (ms) => {
+        const minL = Math.log10(300), maxL = Math.log10(15000);
+        return L + ((Math.log10(ms) - minL) / (maxL - minL)) * (W - L - R);
+      };
+      const yVal = (sc) => T + ((100 - sc) / 100) * (H - T - B);
+      const ticksX = [400, 1000, 3000, 10000];
+      const ticksY = [0, 25, 50, 75, 100];
+
+      // Label sits cleanly ABOVE the shaded box (y = T - 10), impossible to collide with any data point
+      let html = `
+        <rect x="${L}" y="${T}" width="${xLog(1200) - L}" height="${yVal(60) - T}" rx="8" fill="rgba(63,208,232,0.065)" stroke="rgba(63,208,232,0.18)"/>
+        <text x="${L + 2}" y="${T - 10}" fill="#3fd0e8" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">SWEET SPOT (&lt;1s boot · &gt;60 score)</text>
+      `;
+      ticksY.forEach((v) => {
+        const y = yVal(v);
+        html += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="rgba(255,255,255,0.07)"/>
+                 <text x="${L - 8}" y="${y + 4}" text-anchor="end" fill="#766f8a" font-size="11" font-family="ui-monospace,monospace">${v}</text>`;
+      });
+      ticksX.forEach((ms) => {
+        const x = xLog(ms);
+        html += `<line x1="${x}" y1="${T}" x2="${x}" y2="${H - B}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4"/>
+                 <text x="${x}" y="${H - B + 18}" text-anchor="middle" fill="#766f8a" font-size="11" font-family="ui-monospace,monospace">${ms >= 1000 ? (ms / 1000) + 's' : ms + 'ms'}</text>`;
+      });
+      html += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" fill="#a9a3b8" font-size="11" font-family="ui-monospace,monospace">PSP 333 MHz Cold Eval Time (log scale, lower is faster)</text>`;
+
+      const sorted = [...pts].sort((a, b) => a.evalMs - b.evalMs);
+      const frontier = [];
+      let best = -1;
+      for (const p of sorted) {
+        if (p.score > best) { frontier.push(p); best = p.score; }
+      }
+      if (frontier.length >= 2) {
+        const d = frontier.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xLog(p.evalMs).toFixed(1)} ${yVal(p.score).toFixed(1)}`).join(' ');
+        html += `<path d="${d}" fill="none" stroke="rgba(255,210,63,0.42)" stroke-width="2" stroke-dasharray="5 4"/>`;
+      }
+
+      pts.forEach((p, idx) => {
+        const cx = xLog(p.evalMs), cy = yVal(p.score);
+        const rad = Math.max(7, Math.min(18, Math.sqrt(p.kb) * 0.58));
+        html += `<g class="dot-hit" data-pidx="${idx}">
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="${p.color}" fill-opacity="0.28" stroke="${p.color}" stroke-width="2.2"/>
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3" fill="${p.color}"/>
+          <text x="${(cx + p.dx).toFixed(1)}" y="${(cy + p.dy).toFixed(1)}" text-anchor="${p.anchor}" fill="#f6f3fb" font-size="11.5" font-weight="600">${p.name}</text>
+        </g>`;
+      });
+
+      svg.innerHTML = html;
+      svg.querySelectorAll('.dot-hit').forEach((g) => {
+        const p = pts[Number(g.getAttribute('data-pidx'))];
+        g.addEventListener('mouseenter', (e) => {
+          tt.innerHTML = `
+            <div class="tt-name" style="color:${p.color}">${p.name}</div>
+            <div class="tt-row"><span>AX333 Score</span><b>${p.score}</b></div>
+            <div class="tt-row"><span>Checks</span><b>${p.checks}</b></div>
+            <div class="tt-row"><span>PSP Cold Eval</span><b>${p.evalMs >= 12000 ? 'Timeout' : p.evalMs + ' ms'}</b></div>
+            <div class="tt-row"><span>Minified JS</span><b>${p.kb} KB</b></div>
+            <div class="tt-row"><span>PSP Arena</span><b>${p.arena}</b></div>`;
+          const rect = document.getElementById('pareto-wrap').getBoundingClientRect();
+          tt.style.left = Math.min(rect.width - 205, Math.max(8, e.clientX - rect.left + 12)) + 'px';
+          tt.style.top = Math.max(8, e.clientY - rect.top - 10) + 'px';
+          tt.classList.add('show');
+        });
+        g.addEventListener('mouseleave', () => tt.classList.remove('show'));
+      });
+    }
+    renderPareto('frontier');
+    document.querySelectorAll('[data-pareto]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-pareto]').forEach((b) => b.classList.toggle('on', b === btn));
+        renderPareto(btn.getAttribute('data-pareto'));
+      });
+    });
+
+    // 3b. Mathematically True Model Flip Slope Chart
+    (function renderModelFlip() {
+      const svg = document.getElementById('flip-svg');
+      const X1 = 140, X2 = 300, TOP = 48, BOT = 258, MIN = 30, MAX = 100;
+      const yOf = (score) => TOP + ((MAX - score) / (MAX - MIN)) * (BOT - TOP);
+
+      const series = [
+        { id: 'gEff', name: 'Effect UI', ds: 65.7, fr: 97.1, color: '#ffd23f', textCol: '#ffd23f', frRank: '#1', lLblY: 173, rLblY: 52 },
+        { id: 'gSol', name: 'SolidJS',   ds: 67.4, fr: 95.3, color: '#4f88c6', textCol: '#7cb3eb', frRank: '#2', lLblY: 151, rLblY: 75 },
+        { id: 'gRea', name: 'React 19',  ds: 69.3, fr: 76.0, color: '#3fd0e8', textCol: '#3fd0e8', frRank: '#3', lLblY: 127, rLblY: 120 },
+        { id: 'gSve', name: 'Svelte 5',  ds: 40.3, fr: 69.0, color: '#ff7a45', textCol: '#ff9468', frRank: '#4', lLblY: 227, rLblY: 147 }
+      ];
+
+      let html = '<defs>';
+      series.forEach((s) => {
+        html += `<linearGradient id="${s.id}" x1="0" x2="1"><stop offset="0%" stop-color="${s.color}" stop-opacity=".65"/><stop offset="100%" stop-color="${s.color}"/></linearGradient>`;
+      });
+      html += '</defs>';
+
+      [100, 75, 50].forEach((val) => {
+        const y = yOf(val).toFixed(1);
+        html += `<line x1="${X1}" y1="${y}" x2="${X2}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 4"/>`;
+        html += `<text x="${(X1 + X2) / 2}" y="${Number(y) - 4}" text-anchor="middle" fill="#766f8a" font-size="9.5" font-family="ui-monospace,monospace">${val}</text>`;
+      });
+
+      html += `
+        <line x1="${X1}" y1="${TOP - 6}" x2="${X1}" y2="${BOT + 6}" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+        <line x1="${X2}" y1="${TOP - 6}" x2="${X2}" y2="${BOT + 6}" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+        <text x="${X1}" y="22" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace" font-weight="600">DeepSeek-V4.1-Flash</text>
+        <text x="${X2}" y="22" text-anchor="middle" fill="#f6f3fb" font-size="12" font-family="ui-monospace,monospace" font-weight="700">Frontier¹</text>
+      `;
+
+      series.forEach((s) => {
+        const y1 = yOf(s.ds), y2 = yOf(s.fr);
+        const mx1 = X1 + (X2 - X1) * 0.42, mx2 = X1 + (X2 - X1) * 0.58;
+        html += `<path d="M ${X1} ${y1.toFixed(1)} C ${mx1.toFixed(1)} ${y1.toFixed(1)}, ${mx2.toFixed(1)} ${y2.toFixed(1)}, ${X2} ${y2.toFixed(1)}" fill="none" stroke="url(#${s.id})" stroke-width="${s.fr > 90 ? 3.4 : 2.8}"/>`;
+        html += `<circle cx="${X1}" cy="${y1.toFixed(1)}" r="5.5" fill="${s.color}"/>`;
+        html += `<circle cx="${X2}" cy="${y2.toFixed(1)}" r="${s.fr > 90 ? 6.5 : 5.5}" fill="${s.color}"/>`;
+
+        if (Math.abs(s.lLblY - y1) > 4) {
+          html += `<line x1="${X1 - 8}" y1="${y1.toFixed(1)}" x2="${X1 - 18}" y2="${s.lLblY}" stroke="${s.color}" stroke-opacity="0.45" stroke-width="1"/>`;
+        }
+        if (Math.abs(s.rLblY - y2) > 4) {
+          html += `<line x1="${X2 + 8}" y1="${y2.toFixed(1)}" x2="${X2 + 18}" y2="${s.rLblY}" stroke="${s.color}" stroke-opacity="0.45" stroke-width="1"/>`;
+        }
+        html += `<text x="${X1 - 21}" y="${s.lLblY + 4}" text-anchor="end" fill="${s.textCol}" font-size="11.5" font-weight="700">${s.name} ${s.ds.toFixed(1)}</text>`;
+        html += `<text x="${X2 + 21}" y="${s.rLblY + 4}" text-anchor="start" fill="${s.textCol}" font-size="11.5" font-weight="700">${s.fr.toFixed(1)} (${s.frRank})</text>`;
+      });
+
+      svg.innerHTML = html;
+    })();
+
+    // 3c. Below-the-Vanilla-Line Chart on DeepSeek-V4.1-Flash
+    (function renderVanillaBaseline() {
+      const svg = document.getElementById('vanilla-svg');
+      const rows = [
+        { name: 'React 19',   score: 69.3, delta: '+14.3', note: '4/4 PSP',           col: '#3fd0e8', zone: 'above' },
+        { name: 'SolidJS',    score: 67.4, delta: '+12.4', note: '4/4 PSP',           col: '#4f88c6', zone: 'above' },
+        { name: 'Effect UI',  score: 65.7, delta: '+10.7', note: '2/4 strict',        col: '#ffd23f', zone: 'above' },
+        { name: 'Vanilla JS', score: 55.0, delta: 'BASE',  note: 'zero framework',    col: '#a9a3b8', zone: 'base'  },
+        { name: 'Svelte 5',   score: 40.3, delta: '-14.7', note: 'PSP fail on clear', col: '#ff7a45', zone: 'below' },
+        { name: 'Octane',     score: 36.9, delta: '-18.1', note: 'perf + state drops',col: '#ff5f9e', zone: 'below' },
+        { name: 'Vue Vapor',  score: 35.0, delta: '-20.0', note: 'HostOps cap',       col: '#ff5f9e', zone: 'below' },
+        { name: 'Angular 22', score: 0.0,  delta: '-55.0', note: '0/4 PSP timeout',   col: '#dd0031', zone: 'below' }
+      ];
+      const L = 112, R = 640, TOP = 26, ROW_H = 28, BELOW_GAP = 24;
+      const xOf = (s) => L + (s / 80) * (R - L);
+      const xBase = xOf(55.0);
+      const yRow = (i) => TOP + i * ROW_H + (i >= 4 ? BELOW_GAP : 0);
+      const boxTop = TOP + 4 * ROW_H - 2;
+      const boxH = BELOW_GAP + 4 * ROW_H + 6;
+
+      let html = `
+        <!-- Highlight shaded zone for the 4 frameworks below Vanilla -->
+        <rect x="4" y="${boxTop}" width="912" height="${boxH}" rx="12" fill="rgba(255,95,158,0.06)" stroke="rgba(255,95,158,0.22)"/>
+        <text x="18" y="${boxTop + 16}" text-anchor="start" fill="#ff5f9e" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">BELOW VANILLA BASELINE (4 / 8 FRAMEWORKS)</text>
+
+        <!-- Vertical Vanilla baseline line at 55.0 -->
+        <line x1="${xBase.toFixed(1)}" y1="14" x2="${xBase.toFixed(1)}" y2="${boxTop + boxH - 2}" stroke="#a9a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="${xBase.toFixed(1)}" y="11" text-anchor="middle" fill="#ddd6ea" font-size="11" font-family="ui-monospace,monospace" font-weight="700">Vanilla = 55.0</text>
+      `;
+
+      rows.forEach((r, i) => {
+        const y = yRow(i);
+        const bw = Math.max(4, xOf(r.score) - L);
+        const nameCol = r.zone === 'below' ? '#ffb0cf' : r.zone === 'base' ? '#f6f3fb' : '#ddd6ea';
+        const deltaCol = r.zone === 'below' ? '#ff5f9e' : r.zone === 'base' ? '#a9a3b8' : '#3fd0e8';
+        html += `
+          <text x="${L - 12}" y="${y + 15}" text-anchor="end" fill="${nameCol}" font-size="12.5" font-weight="${r.zone === 'base' ? '700' : '600'}">${r.name}</text>
+          <rect x="${L}" y="${y + 4}" width="${bw.toFixed(1)}" height="14" rx="4" fill="${r.col}" fill-opacity="${r.zone === 'below' ? '0.82' : '0.9'}"/>
+          <text x="${(L + bw + 10).toFixed(1)}" y="${y + 15}" fill="#f6f3fb" font-size="12" font-family="ui-monospace,monospace" font-weight="700">${r.score.toFixed(1)}</text>
+          <text x="664" y="${y + 15}" fill="${deltaCol}" font-size="11.5" font-family="ui-monospace,monospace" font-weight="700">${r.delta}</text>
+          <text x="732" y="${y + 15}" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,monospace">${r.note}</text>
+        `;
+      });
+
+      svg.innerHTML = html;
+    })();
+
+    // 4. Four Curated Stories — Compact Interactive Carousel
+    const STORIES = [
+      {
+        key: 'clear',
+        title: 'Clear — Gesture Choreography & Spring Physics',
+        lead: 'In 2012, Evan You built a web recreation of Realmac\'s gesture-first Clear to-do app that went viral on Hacker News and became his breakout project. More than a decade later, almost no web rewrite has faithfully matched its continuous touch physics, inline creation flow, and spring choreography.',
+        mech: 'Tests continuous swipe-to-complete, 0.45 s long-press drag reorder, pull-to-create/clear, two-finger pinch insertion, inline touch keypad, 3.0 s virtual Undo, variable-height subtasks, and bulk multi-select across 19 checks.',
+        bars: [
+          ['Effect UI', 94.7, '18/19 · 1.96 ms/f', 'var(--y)'],
+          ['SolidJS',   94.7, '18/19 · 2.05 ms/f', '#4f88c6'],
+          ['Svelte 5',  84.2, '16/19 · PSP FAIL',  '#ff7a45'],
+          ['React 19',  15.8, '3/19 · crash',      'var(--p)']
+        ]
+      },
+      {
+        key: 'linear',
+        title: 'Pocket Linear — Complex Optimistic State & Sync',
+        lead: 'Linear became the modern reference point for local-first client state: instant optimistic writes, dense keyboard workflows, and offline resilience. We condensed those concurrency invariants onto a 480×272 Windows 98 Classic workbench where every mutation and rollback is verified frame by frame.',
+        mech: '60 issues windowed to 8 visible rows (<= 145 live nodes), 0 ms optimistic updates across 3 panes, selective concurrent rollback (LIN-2 503 while LIN-1/LIN-3 stay mutated), async race cancellation, offline queue + remote delta merge, Conflict modal, and strict modal hit-blocking.',
+        bars: [
+          ['Effect UI', 100,  '12/12 STRICT PASS', 'var(--y)'],
+          ['SolidJS',   91.7, '11/12 · 6.25 ms/f', '#4f88c6'],
+          ['Svelte 5',  91.7, '11/12 · 6.37 ms/f', '#ff7a45'],
+          ['React 19',  91.7, '11/12 · 7.55 ms/f', 'var(--c)']
+        ]
+      },
+      {
+        key: 'lody',
+        title: 'Lody — Brownfield AI Agent Orchestrator',
+        lead: 'Lody (LodyAI/Lody) is the open-source multi-agent orchestrator our own team uses every day. We see agent orchestrators as foundational software for the AI-native era—managing concurrent streams, approvals, diffs, and nested queues—so we distilled a real legacy React + Jotai slice directly into AX333 for agents to migrate into each framework.',
+        mech: 'Machine status strip, nested collapsible session tree, concurrent multi-session token streams, per-session tool output, permission approvals, auto-draining queued sends, 3.0 s Archive Undo, diff sidebar, and child sub-tabs—styled in Mac OS X Aqua.',
+        bars: [
+          ['Effect UI', 100,  '12/12 · 4.05 ms/f', 'var(--y)'],
+          ['SolidJS',   100,  '12/12 · 4.69 ms/f', '#4f88c6'],
+          ['React 19',  100,  '12/12 · 5.00 ms/f', 'var(--c)'],
+          ['Svelte 5',  83.3, '10/12 · 4.74 ms/f', '#ff7a45']
+        ]
+      },
+      {
+        key: 'affine',
+        title: 'AFFiNE Edgeless — Infinite Spatial Whiteboard',
+        lead: 'AFFiNE (toeverything/AFFiNE) is the open-source knowledge base and infinite spatial whiteboard from the PocketJS author\'s former startup. Spatial canvases push UI frameworks far past forms and lists—every camera transform, culled card, live connector, and reparented frame must stay synchronized at 60 fps.',
+        mech: '3 frames + 16 cards with mandatory viewport culling, live orthogonal connector routing, 2D drag, Hand pan, Fit/Zoom, Link tool, marquee rubber-band group drag, dynamic frame reparenting, multi-select Align + atomic Undo, z-order, and hardware camera buttons—in Mac OS X Aqua Studio.',
+        bars: [
+          ['SolidJS',   100, '12/12 · 476 ms boot',   '#4f88c6'],
+          ['Svelte 5',  100, '12/12 · 813 ms boot',   '#ff7a45'],
+          ['React 19',  100, '12/12 · 960 ms boot',   'var(--c)'],
+          ['Effect UI', 100, '12/12 · 6,780 ms boot', 'var(--y)']
+        ]
+      }
+    ];
+
+    let storyIdx = 0;
+    function showStory(nextIdx, remountDevice = true) {
+      storyIdx = (nextIdx + STORIES.length) % STORIES.length;
+      const s = STORIES[storyIdx];
+      document.querySelectorAll('[data-story-idx]').forEach((b) => {
+        b.classList.toggle('on', Number(b.getAttribute('data-story-idx')) === storyIdx);
+      });
+      if (remountDevice) {
+        mountLiveConsole(document.getElementById('story-hw'), s.key, { eager: true });
+      }
+      document.getElementById('story-hint').innerHTML = `<i class="live-dot"></i>${APPS[s.key].hint}`;
+      document.getElementById('story-copy').innerHTML = `
+        <h3>${s.title}</h3>
+        <p class="story-lead">${s.lead}</p>
+        <p class="story-mech">${s.mech}</p>
+        <div class="story-bars">
+          <div class="sb-head">Frontier<sup class="fn">1</sup> Head-to-Head on ${s.key}</div>
+          ${s.bars.map(([fw, pct, label, col]) =>
+            `<div class="fwbar" style="margin-top:9px;grid-template-columns:76px 1fr 124px;font-size:13.5px">
+              <span>${fw}</span><i><b style="width:${pct}%;background:${col}"></b></i><em>${label}</em>
+            </div>`).join('')}
+        </div>`;
+    }
+    showStory(0, false);
+    document.querySelectorAll('[data-story-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => showStory(Number(btn.getAttribute('data-story-idx')), true));
+    });
+    document.getElementById('story-prev').addEventListener('click', () => showStory(storyIdx - 1, true));
+    document.getElementById('story-next').addEventListener('click', () => showStory(storyIdx + 1, true));
+
+    // 5. Replay animation for the 60-Run Histogram
+    document.getElementById('replay-hist').addEventListener('click', () => {
+      const bars = [...document.querySelectorAll('#flake-hist-svg .hist-bar')];
+      bars.forEach((b) => { b.style.transitionDelay = '0ms'; b.classList.add('zero'); });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          bars.forEach((b, i) => {
+            b.style.transitionDelay = `${(i % 22) * 28}ms`;
+            b.classList.remove('zero');
+          });
+        });
+      });
+    });
+
+    // 6. Audience Role Lens Tabs
+    document.querySelectorAll('[data-lens]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-lens');
+        document.querySelectorAll('[data-lens]').forEach((b) => b.classList.toggle('on', b === btn));
+        document.querySelectorAll('[data-lens-pane]').forEach((p) => p.classList.toggle('on', p.getAttribute('data-lens-pane') === key));
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ax333.pocketjs.dev/sitemap.xml
