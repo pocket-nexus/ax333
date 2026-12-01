@@ -587,47 +587,6 @@ table.ax-tbl td.fw-name i {
   overflow-x: auto;
 }
 
-/* Orthogonality mini-matrix */
-.ortho-box {
-  margin-top: 24px;
-  background: var(--card);
-  border-radius: 20px;
-  padding: 24px 28px;
-  box-shadow: 0 0 0 1px var(--line);
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 28px;
-  align-items: center;
-}
-.ortho-tbl {
-  width: 100%;
-  border-collapse: collapse;
-  font: 13px var(--mono);
-}
-.ortho-tbl th,
-.ortho-tbl td {
-  padding: 8px 10px;
-  text-align: center;
-  border: 1px solid var(--line);
-}
-.ortho-tbl th {
-  color: var(--muted);
-  background: var(--bg2);
-}
-.ortho-tbl td.diag {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--muted);
-}
-.ortho-tbl td.low {
-  background: rgba(63, 208, 232, 0.12);
-  color: var(--c);
-  font-weight: 700;
-}
-.ortho-tbl td.mid {
-  background: rgba(255, 210, 63, 0.10);
-  color: var(--y);
-}
-
 /* Workbench Explorer (Option C) */
 .wb-shell {
   margin-top: 44px;
@@ -864,7 +823,6 @@ table.ax-tbl td.fw-name i {
   .tasks-grid,
   .flip-grid,
   .lens-body,
-  .ortho-box,
   .wb-split,
   .idx-grid {
     grid-template-columns: 1fr;

@@ -1280,8 +1280,7 @@ sup.fn {
 
 /* Workbench table row hover & translucent panel polish */
 .wb-shell,
-.lens-wrap,
-.ortho-box {
+.lens-wrap {
   background: rgba(23, 21, 31, 0.88);
   backdrop-filter: blur(8px);
 }
@@ -1360,8 +1359,7 @@ table.ax-tbl tbody tr:hover {
 .charts-duo > *,
 .carousel-stage > *,
 .engine-grid > *,
-.lens-body > *,
-.ortho-box > * {
+.lens-body > * {
   min-width: 0;
 }
 .tbl-scroll {
@@ -1422,9 +1420,6 @@ table.ax-tbl tbody tr:hover {
   .carousel-stage {
     padding: 20px 16px;
     gap: 22px;
-  }
-  .ortho-box {
-    padding: 22px 18px;
   }
   .lens-body {
     padding: 22px 18px;

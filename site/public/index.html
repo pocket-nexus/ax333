@@ -471,23 +471,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Dynamic Pearson Orthogonality Heatmap SVG -->
-      <div class="ortho-box" style="margin-top:20px">
-        <div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <h3 style="font:700 24px/1.18 var(--disp);">Task correlation diverges by domain (Pairwise Pearson r).</h3>
-            <div class="seg" style="padding:3px">
-              <button class="on" data-pearson-model="frontier" style="padding:5px 10px;font-size:12px">Frontier<sup class="fn">1</sup></button>
-              <button data-pearson-model="deepseek" style="padding:5px 10px;font-size:12px">DeepSeek</button>
-            </div>
-          </div>
-          <p id="pearson-desc" style="color:var(--ink-2);font-size:15px;margin-top:10px;">
-            Measured across all 7 frameworks. High values show shared UI-tree demands; low or negative values show why single-app benchmarks miss cross-domain failures.
-          </p>
-        </div>
-        <svg id="pearson-svg" viewBox="0 0 340 200" aria-label="4 by 4 Pearson correlation heatmap"></svg>
-      </div>
     </div></section>
 
     <!-- 6. WHY POCKETJS ENABLES HIGH-SPEED ZERO-FLAKE AX BENCHMARKS -->
@@ -950,7 +933,7 @@
       });
     });
 
-    // 2. Data-driven analytics (ranked cards, token board, slopes, baseline, Pearson, fingerprint)
+    // 2. Data-driven analytics (ranked cards, token board, slopes, baseline, fingerprint)
     let storyIdx = 0;
     const analytics = await initAX333Analytics();
 
