@@ -1,5 +1,5 @@
-// AX333 ranked leaderboard, mode shift, model flip, token usage, Pearson heatmap and
-// model fingerprint.
+// AX333 ranked leaderboard, mode shift, model flip, token usage, and model
+// fingerprint.
 // Driven 100% by ./assets/ax333-data.json (generated deterministically by scripts/summarize.ts).
 
 const FW_COLOR = {
@@ -61,7 +61,6 @@ export async function initAX333Analytics() {
     flipMode: 'modern',
     baseModel: 'frontier',
     baseMode: 'modern',
-    pearModel: 'frontier',
     storyIdx: 0,
   };
 
@@ -380,7 +379,7 @@ export async function initAX333Analytics() {
   });
 
   // =========================================================================
-  // 4. DYNAMIC STORY BARS & PEARSON CORRELATION HEATMAP
+  // 4. DYNAMIC STORY BARS
   // =========================================================================
   const STORY_COPY = [
     {
@@ -438,50 +437,6 @@ export async function initAX333Analytics() {
     return s.key;
   }
 
-  function renderPearson() {
-    const svg = document.getElementById('pearson-svg');
-    const desc = document.getElementById('pearson-desc');
-    if (!svg) return;
-    const mat = DATA.pearson[state.pearModel].physics333;
-    const labels = TASKS;
-    let html = '';
-    labels.forEach((t, i) => {
-      const cx = 108 + i * 64;
-      const cy = 56 + i * 42;
-      html += `<text x="${cx}" y="22" text-anchor="middle" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${t}</text>`;
-      html += `<text x="68" y="${cy}" text-anchor="end" fill="#a9a3b8" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${t}</text>`;
-    });
-    labels.forEach((t1, r) => {
-      labels.forEach((t2, c) => {
-        const val = mat[t1][t2];
-        const x = 78 + c * 64;
-        const y = 32 + r * 42;
-        const diag = r === c;
-        const abs = Math.abs(val);
-        const fill = diag ? 'rgba(255,255,255,0.06)'
-          : val >= 0.6 ? 'rgba(255,210,63,0.18)'
-          : abs <= 0.25 ? 'rgba(63,208,232,0.20)'
-          : 'rgba(169,139,255,0.14)';
-        const stroke = diag ? 'none' : val >= 0.6 ? 'rgba(255,210,63,0.38)' : abs <= 0.25 ? 'rgba(63,208,232,0.45)' : 'rgba(169,139,255,0.30)';
-        const txtCol = diag ? '#766f8a' : val >= 0.6 ? '#ffd23f' : abs <= 0.25 ? '#3fd0e8' : '#d8d2e6';
-        html += `<rect x="${x}" y="${y}" width="60" height="36" rx="7" fill="${fill}" ${stroke !== 'none' ? `stroke="${stroke}"` : ''}/>
-                 <text x="${x + 30}" y="${y + 23}" text-anchor="middle" fill="${txtCol}" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="${diag ? 400 : 700}">${val.toFixed(2)}</text>`;
-      });
-    });
-    svg.innerHTML = html;
-    if (desc) {
-      desc.innerHTML = `Measured across all 7 frameworks on <code>${state.pearModel === 'frontier' ? 'Frontier (Gemini 4 Neon High)' : 'DeepSeek-V4.1-Flash'}</code> (333 MHz Physics scores). High values show shared UI-tree demands; low or negative values prove single-app benchmarks cannot predict cross-domain performance.`;
-    }
-  }
-
-  document.querySelectorAll('[data-pearson-model]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.pearModel = btn.getAttribute('data-pearson-model');
-      document.querySelectorAll('[data-pearson-model]').forEach((b) => b.classList.toggle('on', b === btn));
-      renderPearson();
-    });
-  });
-
   function renderFingerprint() {
     const svg = document.getElementById('fingerprint-svg');
     if (!svg) return;
@@ -526,7 +481,6 @@ export async function initAX333Analytics() {
   renderModeShift();
   renderModelFlip();
   renderVanillaAndTokens();
-  renderPearson();
   renderFingerprint();
 
   return { renderStory, STORY_COUNT: STORY_COPY.length };
