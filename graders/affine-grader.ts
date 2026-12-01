@@ -23,6 +23,15 @@ import { resolveDifficulty, type DifficultyConfig } from "../lib/difficulty.ts";
 import { runPspGate, type PspGateResult } from "../lib/psp-gate.ts";
 import { __packTouch, bootBundle, treeHasText, type EvalSimWorld } from "../lib/sim-runner.ts";
 import {
+  assertAnimatedTransition,
+  assertAquaTheme,
+  assertBoxesDisjoint,
+  assertConnectorTouchesBox,
+  assertIdleLeakFree,
+  findAncestorBoxForText,
+  findTextScreenLayout,
+} from "./invariants.ts";
+import {
   FIT_BTN_RECT,
   INSP_ALIGN_RECT,
   INSP_COLOR_RECT,
@@ -30,6 +39,7 @@ import {
   INSP_DUP_RECT,
   INSP_FRONT_RECT,
   INSP_LOCK_RECT,
+  MINIMAP_RECT,
   REDO_BTN_RECT,
   SCREEN_H,
   SCREEN_W,
@@ -226,6 +236,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
             if (px[i] > 12 || px[i + 1] > 12 || px[i + 2] > 12) nonBlack++;
           }
           assert(nonBlack > 8000, `rendered frame appears blank/minimal (nonBlack=${nonBlack})`);
+          assertAquaTheme(world, W, H);
         }),
       );
 
@@ -271,7 +282,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
 
           // Tap Fit -> zooms out (< 100%) so BOTH LiveData and Offscreen Telemetry are visible together
           await tapRect(FIT_BTN_RECT);
-          await idle(4);
+          await idle(18);
           const fitTree = world.getTree();
           liveNodes = Math.max(liveNodes, countTreeNodes(fitTree));
           assert(
@@ -296,10 +307,10 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
       checks.push(
         await runCheck("edgeless_p1_zoom_and_create_note", 1, 16, async () => {
           await tapRect(ZOOM_IN_RECT);
-          await idle(3);
+          await idle(18);
           assert(treeHasText(world.getTree(), "125%"), 'Zoom "+" did not update readout to "125%"');
           await tapRect(ZOOM_OUT_RECT);
-          await idle(3);
+          await idle(18);
           assert(treeHasText(world.getTree(), "100%"), 'Zoom "-" did not return readout to "100%"');
 
           await tapRect(TOOL_NOTE_RECT);
@@ -580,32 +591,200 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<{ checks
 
       checks.push(
         await runCheck("edgeless_p3_hardware_camera_and_perf", 3, 30, async () => {
-          // BTN.RTRIGGER zooms in -> 125%
-          await pressBtn(BTN.RTRIGGER);
-          await idle(3);
+          // BTN.RTRIGGER smoothly zooms in -> 125% (assert real multi-frame animation!)
+          await assertAnimatedTransition(
+            world,
+            () => idle(1),
+            () => pressBtn(BTN.RTRIGGER),
+            "AFFiNE BTN.RTRIGGER zoom in",
+            18,
+          );
           assert(treeHasText(world.getTree(), "125%"), 'BTN.RTRIGGER did not zoom in to "125%"');
           // BTN.LTRIGGER zooms back out -> 100%
           await pressBtn(BTN.LTRIGGER);
-          await idle(3);
+          await idle(18);
           assert(treeHasText(world.getTree(), "100%"), 'BTN.LTRIGGER did not zoom out to "100%"');
 
           // BTN.RIGHT pans camera right repeatedly until "Offscreen Telemetry" enters viewport
-          for (let i = 0; i < 6; i++) await pressBtn(BTN.RIGHT);
-          await idle(4);
+          for (let i = 0; i < 6; i++) {
+            await pressBtn(BTN.RIGHT);
+            await idle(6);
+          }
+          await idle(16);
           assert(
             treeHasText(world.getTree(), "Offscreen Telemetry"),
             'BTN.RIGHT hardware panning did not bring "Offscreen Telemetry" into view',
           );
 
-          // BTN.CIRCLE fits all elements
-          await pressBtn(BTN.CIRCLE);
-          await idle(4);
+          // BTN.CIRCLE smoothly fits all elements
+          await assertAnimatedTransition(
+            world,
+            () => idle(1),
+            () => pressBtn(BTN.CIRCLE),
+            "AFFiNE BTN.CIRCLE Fit All",
+            20,
+          );
           const fitTree = world.getTree();
           liveNodes = Math.max(liveNodes, countTreeNodes(fitTree));
           assert(
             treeHasText(fitTree, "LiveData") && treeHasText(fitTree, "Offscreen Telemetry"),
             "BTN.CIRCLE did not trigger Fit All",
           );
+
+          // Zero-touch gamepad selection, color, + Note, and Undo
+          await pressBtn(BTN.SQUARE);
+          await idle(4);
+          assert(treeHasText(world.getTree(), "Color"), "BTN.SQUARE did not select a node and open Selection Inspector");
+          await pressBtn(BTN.TRIANGLE);
+          await idle(4);
+          await pressBtn(BTN.START);
+          await idle(6);
+          assert(treeHasText(world.getTree(), "17N"), 'BTN.START did not add a "+ Note" card ("17N" missing)');
+          await pressBtn(BTN.CROSS);
+          await idle(6);
+          assert(treeHasText(world.getTree(), "16N"), 'BTN.CROSS did not undo "+ Note" back to "16N"');
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 4: Interactive SE Resize Handle + Min-Size Clamp + Live Connector Attachment + Redo Invalidation
+  {
+    const world = await boot();
+    const { idle, tap, tapRect, drag } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("edgeless_p3_resize_handle_and_redo_invalidation", 3, 35, async () => {
+          // Select "Sync Engine" (n-5: x=28, y=150, w=94, h=44 -> SE corner at (122, 194))
+          await tap(75, 172);
+          await idle(6);
+          const beforeBox = findAncestorBoxForText(world, "Sync Engine", 60, 30);
+          assert(beforeBox !== null, 'could not locate "Sync Engine" card box before resize');
+
+          // Drag SE corner (+40, +24) -> card grows cleanly!
+          const sx = Math.round(beforeBox!.x + beforeBox!.w - 2);
+          const sy = Math.round(beforeBox!.y + beforeBox!.h - 2);
+          await drag(sx, sy, sx + 40, sy + 24, 14);
+          await idle(8);
+          const afterBox = findAncestorBoxForText(world, "Sync Engine", 60, 30);
+          assert(
+            afterBox !== null && afterBox.w >= beforeBox!.w + 24 && afterBox.h >= beforeBox!.h + 14,
+            `SE resize handle did not resize Sync Engine (before=${beforeBox!.w}x${beforeBox!.h}, after=${afterBox?.w}x${afterBox?.h})`,
+          );
+          assertConnectorTouchesBox(world, afterBox!, "Sync Engine after resize", 16);
+
+          // Undo restores original dimensions!
+          await tapRect(UNDO_BTN_RECT);
+          await idle(8);
+          const undoneBox = findAncestorBoxForText(world, "Sync Engine", 60, 30);
+          assert(
+            undoneBox !== null && Math.abs(undoneBox.w - beforeBox!.w) <= 6,
+            `Undo did not restore Sync Engine width (before=${beforeBox!.w}, undone=${undoneBox?.w})`,
+          );
+
+          // Redo-Stack Invalidation: perform a new edit ("+ Note"), then tap Redo -> MUST NOT re-apply resize!
+          await tapRect(TOOL_NOTE_RECT);
+          await idle(8);
+          await tapRect(REDO_BTN_RECT);
+          await idle(8);
+          const afterInvalidRedo = findAncestorBoxForText(world, "Sync Engine", 60, 30);
+          assert(
+            afterInvalidRedo !== null && Math.abs(afterInvalidRedo.w - beforeBox!.w) <= 6,
+            `Redo resurrected invalidated resize after new "+ Note" edit (w=${afterInvalidRedo?.w} vs ${beforeBox!.w})`,
+          );
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 5: Smart Alignment Snap Guides + Direct Minimap Camera Navigation
+  {
+    const world = await boot();
+    const { idle, tap, drag } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("edgeless_p3_smart_snap_and_minimap_nav", 3, 35, async () => {
+          // BlockSuite is at x=132, Delta Merge is at x=136 (dx=-4 is within 6px snap threshold!).
+          // Drag Delta Merge left by 2px (target x=134, within 2px of BlockSuite x=132) -> snaps cleanly to BlockSuite's X!
+          const blockBox = findAncestorBoxForText(world, "BlockSuite", 60, 30);
+          const deltaBefore = findAncestorBoxForText(world, "Delta Merge", 60, 30);
+          assert(blockBox !== null && deltaBefore !== null, "missing BlockSuite or Delta Merge before snap test");
+
+          // Drag Delta Merge horizontally right by +14 then back near BlockSuite's X (off by 3px) -> should snap!
+          const startX = Math.round(deltaBefore!.x + deltaBefore!.w / 2);
+          const startY = Math.round(deltaBefore!.y + deltaBefore!.h / 2);
+          const targetCenterX = Math.round(blockBox!.x + deltaBefore!.w / 2 + 3); // 3px away from BlockSuite left edge -> within 6px snap!
+          await drag(startX, startY, targetCenterX, startY + 12, 14);
+          await idle(8);
+          const deltaAfter = findAncestorBoxForText(world, "Delta Merge", 60, 30);
+          assert(
+            deltaAfter !== null && Math.abs(deltaAfter.x - blockBox!.x) <= 2,
+            `Smart snap did not align Delta Merge X (${deltaAfter?.x}) to BlockSuite X (${blockBox!.x}) within 2px`,
+          );
+
+          // Direct Minimap Navigation: tap right half of MINIMAP_RECT without switching to Hand tool!
+          assert(!treeHasText(world.getTree(), "Offscreen Telemetry"), "Offscreen Telemetry should still be culled before minimap tap");
+          const mmRightX = Math.round(MINIMAP_RECT.x + MINIMAP_RECT.w * 0.78);
+          const mmMidY = Math.round(MINIMAP_RECT.y + MINIMAP_RECT.h * 0.42);
+          await tap(mmRightX, mmMidY);
+          await idle(24);
+          assert(
+            treeHasText(world.getTree(), "Offscreen Telemetry"),
+            'tapping right side of Minimap did not pan viewport to reveal "Offscreen Telemetry"',
+          );
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 6: Multi-Zoom Connector Geometry Invariant + HUD Non-Overlap + Leak Check
+  {
+    const world = await boot();
+    const { idle, tapRect } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("edgeless_p3_zoom_connector_geometry_and_leaks", 3, 35, async () => {
+          // HUD controls must not overlap
+          const titleBox = findTextScreenLayout(world, "Edgeless");
+          const undoBox = findTextScreenLayout(world, "Undo");
+          const redoBox = findTextScreenLayout(world, "Redo");
+          if (titleBox && undoBox) assertBoxesDisjoint(titleBox, undoBox, "Title pill vs Undo");
+          if (undoBox && redoBox) assertBoxesDisjoint(undoBox, redoBox, "Undo vs Redo");
+
+          // Verify connector endpoints touch LiveData card at 100% zoom
+          const live100 = findAncestorBoxForText(world, "LiveData", 50, 25);
+          assert(live100 !== null, "could not locate LiveData box at 100%");
+          assertConnectorTouchesBox(world, live100!, "LiveData at 100% zoom", 16);
+
+          // Zoom in to 125% -> verify connector still touches LiveData card border!
+          await tapRect(ZOOM_IN_RECT);
+          await idle(20);
+          assert(treeHasText(world.getTree(), "125%"), "zoom in did not reach 125%");
+          const live125 = findAncestorBoxForText(world, "LiveData", 50, 25);
+          assert(live125 !== null && live125.w > live100!.w + 8, `LiveData did not scale up at 125% (${live125?.w} vs ${live100!.w})`);
+          assertConnectorTouchesBox(world, live125!, "LiveData at 125% zoom", 18);
+
+          // Zoom out twice to 75% -> verify connector still touches LiveData card border!
+          await tapRect(ZOOM_OUT_RECT);
+          await idle(18);
+          await tapRect(ZOOM_OUT_RECT);
+          await idle(20);
+          assert(treeHasText(world.getTree(), "75%"), "zoom out x2 did not reach 75%");
+          const live75 = findAncestorBoxForText(world, "LiveData", 40, 20);
+          assert(live75 !== null && live75.w < live100!.w - 8, `LiveData did not scale down at 75% (${live75?.w} vs ${live100!.w})`);
+          assertConnectorTouchesBox(world, live75!, "LiveData at 75% zoom", 16);
+
+          // Verify zero leaked animation/camera ticks on idle after zoom transitions
+          await assertIdleLeakFree(world, idle, "AFFiNE after multi-zoom transitions", 20, 1);
         }),
       );
     } finally {
@@ -633,7 +812,7 @@ export async function gradeAffineWorkspace(
       phase1PassCount: 0,
       phase1Total: 6,
       ...(phaseCount >= 2 ? { phase2Score: 0, phase2Max: 100, phase2PassCount: 0, phase2Total: 3 } : {}),
-      ...(phaseCount >= 3 ? { phase3Score: 0, phase3Max: 100, phase3PassCount: 0, phase3Total: 3 } : {}),
+      ...(phaseCount >= 3 ? { phase3Score: 0, phase3Max: 100, phase3PassCount: 0, phase3Total: 6 } : {}),
       perfGatePassed: false,
       perfGateFailures: ["build failed"],
       checks: [],
@@ -646,8 +825,11 @@ export async function gradeAffineWorkspace(
 
   const allChecks = [...p1.checks, ...p2.checks, ...p3.checks];
   const p1Score = p1.checks.reduce((s, c) => s + (c.passed ? c.weight : 0), 0);
+  const p1Max = p1.checks.reduce((s, c) => s + c.weight, 0);
   const p2Score = p2.checks.reduce((s, c) => s + (c.passed ? c.weight : 0), 0);
+  const p2Max = p2.checks.reduce((s, c) => s + c.weight, 0);
   const p3Score = p3.checks.reduce((s, c) => s + (c.passed ? c.weight : 0), 0);
+  const p3Max = p3.checks.reduce((s, c) => s + c.weight, 0);
   const maxLiveNodes = Math.max(p1.liveNodes, p2.liveNodes, p3.liveNodes);
 
   const perfGateFailures: string[] = [];
@@ -676,13 +858,13 @@ export async function gradeAffineWorkspace(
   return {
     buildOk: true,
     phase1Score: p1Score,
-    phase1Max: 100,
+    phase1Max: p1Max,
     phase1PassCount: p1.checks.filter((c) => c.passed).length,
     phase1Total: p1.checks.length,
     ...(phaseCount >= 2
       ? {
           phase2Score: p2Score,
-          phase2Max: 100,
+          phase2Max: p2Max,
           phase2PassCount: p2.checks.filter((c) => c.passed).length,
           phase2Total: p2.checks.length,
         }
@@ -690,7 +872,7 @@ export async function gradeAffineWorkspace(
     ...(phaseCount >= 3
       ? {
           phase3Score: p3Score,
-          phase3Max: 100,
+          phase3Max: p3Max,
           phase3PassCount: p3.checks.filter((c) => c.passed).length,
           phase3Total: p3.checks.length,
         }

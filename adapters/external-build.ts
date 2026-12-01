@@ -121,10 +121,14 @@ function scanLiterals(files: string[], extraChars: string, extraClasses: readonl
     }
   }
 
-  // Match double-quoted, single-quoted, and backtick template chunks,
-  // plus `class="..."` / `class='...'` attributes inside multiline templates (Angular, etc.).
-  const literalRe = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\$]|\\.)*`/g;
-  const attrClassRe = /\bclass(?:Name)?\s*=\s*(?:"([^"\n]{1,300})"|'([^'\n]{1,300})')/g;
+  // Run independent single-line passes for double-quoted, single-quoted, and
+  // interpolation-free template literals, plus HTML/JSX class attributes.
+  // Keeping passes separate and single-line prevents a template `${...}` or
+  // apostrophe in a comment from desynchronizing and swallowing subsequent lines.
+  const doubleRe = /"((?:[^"\\\n\r]|\\.)*)"/g;
+  const singleRe = /'((?:[^'\\\n\r]|\\.)*)'/g;
+  const backtickRe = /`((?:[^`\\\n\r$]|\\.)*)`/g;
+  const attrClassRe = /\bclass(?:Name)?\s*=\s*(?:"([^"\n\r]{1,300})"|'([^'\n\r]{1,300})')/g;
 
   for (const file of files) {
     const src = readFileSync(file, "utf8");
@@ -133,11 +137,13 @@ function scanLiterals(files: string[], extraChars: string, extraClasses: readonl
       if (cp !== undefined && cp >= 0x20 && cp <= 0xffff) codepoints.add(cp);
     }
     let m: RegExpExecArray | null;
-    literalRe.lastIndex = 0;
-    while ((m = literalRe.exec(src)) !== null) {
-      const raw = m[0].slice(1, -1).trim();
-      if (!raw || raw.length > 300 || raw.includes("\n")) continue;
-      classSet.add(raw);
+    for (const re of [doubleRe, singleRe, backtickRe]) {
+      re.lastIndex = 0;
+      while ((m = re.exec(src)) !== null) {
+        const raw = (m[1] ?? "").trim();
+        if (!raw || raw.length > 300) continue;
+        classSet.add(raw);
+      }
     }
     attrClassRe.lastIndex = 0;
     while ((m = attrClassRe.exec(src)) !== null) {

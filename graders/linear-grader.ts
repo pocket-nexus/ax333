@@ -20,6 +20,15 @@ import { resolveDifficulty, type DifficultyConfig } from "../lib/difficulty.ts";
 import { runPspGate, type PspGateResult } from "../lib/psp-gate.ts";
 import { __packTouch, bootBundle, treeHasText, type EvalSimWorld } from "../lib/sim-runner.ts";
 import {
+  assertAnimatedTransition,
+  assertBoxesDisjoint,
+  assertIdleLeakFree,
+  assertWin98Theme,
+  findTextScreenLayout,
+} from "./invariants.ts";
+import {
+  BLOCKER_FORCE_RECT,
+  BLOCKER_JUMP_RECT,
   BULK_URGENT_RECT,
   CONFLICT_KEEP_MINE_RECT,
   CONFLICT_USE_SERVER_RECT,
@@ -31,11 +40,13 @@ import {
   OFFLINE_BTN_RECT,
   PALETTE_BTN_RECT,
   PALETTE_ITEM_RECT,
+  PRIO_FILTER_RECT,
   REDO_BTN_RECT,
   RETRY_BTN_RECT,
   SCREEN_H,
   SCREEN_W,
   SELECT_BTN_RECT,
+  SORT_BTN_RECT,
   UNDO_BTN_RECT,
   VIEW_BTN_RECTS,
 } from "../tasks/linear/metrics-ref.ts";
@@ -175,6 +186,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
             if (px[i] > 10 || px[i + 1] > 10 || px[i + 2] > 10) nonBlack++;
           }
           assert(nonBlack > 4000, `rendered frame looks blank (nonBlack=${nonBlack})`);
+          assertWin98Theme(world, W, H);
         }),
       );
 
@@ -201,15 +213,26 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
           );
         }),
       );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // Journey A2 (isolated fresh boot): Concurrent selective rollback on LIN-2 (row 1) + LIN-3 (row 2)
+  {
+    const world = await boot();
+    const { idle, tapRect } = makeDriver(world);
+    try {
+      await idle(6);
 
       checks.push(
         await runCheck("lin_p1_concurrent_rollback_retry", 1, 22, async () => {
-          // Freshly mutate LIN-2 (now row 0 in Inbox, fails first with 503) AND LIN-3 (row 1, succeeds) CONCURRENTLY!
-          // Select LIN-2 (row 0), click "Cycle Priority" (high -> urgent)
-          await tapRect(LIST_ROW_RECT(0));
-          await tapRect(DETAIL_CYCLE_PRIO_RECT);
-          // Immediately (within 5 frames, BEFORE 21-frame settle!) select LIN-3 (row 1) and click "Assign Me" (Unassigned -> Alice)
+          // Mutate LIN-2 (row 1 in fresh Inbox, fails first with 503) AND LIN-3 (row 2, succeeds) CONCURRENTLY!
+          // Select LIN-2 (row 1), click "Cycle Priority" (high -> urgent)
           await tapRect(LIST_ROW_RECT(1));
+          await tapRect(DETAIL_CYCLE_PRIO_RECT);
+          // Immediately (within 5 frames, BEFORE 21-frame settle!) select LIN-3 (row 2) and click "Assign Me" (Unassigned -> Alice)
+          await tapRect(LIST_ROW_RECT(2));
           await tapRect(DETAIL_ASSIGN_RECT);
 
           // Wait 30 frames (0.5s) for BOTH concurrent mutations to settle
@@ -220,8 +243,8 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
           // Error banner with Retry MUST appear for LIN-2!
           assert(treeHasText(tree, "Retry"), `expected "Retry" banner after LIN-2 503 failure, texts=${JSON.stringify(collectTexts(tree).slice(-10))}`);
 
-          // Re-select LIN-2 (row 0) and confirm priority rolled back to "high" (NOT stuck at "urgent")
-          await tapRect(LIST_ROW_RECT(0));
+          // Re-select LIN-2 (row 1) and confirm priority rolled back to "high" (NOT stuck at "urgent")
+          await tapRect(LIST_ROW_RECT(1));
           await idle(3);
           tree = world.getTree();
           assert(treeHasText(tree, "high") || treeHasText(tree, "P1"), "LIN-2 priority did not roll back to 'high'/'P1' after 503 failure");
@@ -452,7 +475,7 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
     try {
       await idle(6);
       checks.push(
-        await runCheck("lin_p3_deep_scroll_window", 3, 35, async () => {
+        await runCheck("lin_p3_deep_scroll_window", 3, 25, async () => {
           await tapRect(VIEW_BTN_RECTS.backlog);
           await idle(12);
           // Navigate down to the bottom of Backlog (28 items -> reach LIN-60)
@@ -481,7 +504,7 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
     try {
       await idle(6);
       checks.push(
-        await runCheck("lin_p3_undo_offline_compound", 3, 35, async () => {
+        await runCheck("lin_p3_undo_offline_compound", 3, 25, async () => {
           await tapRect(OFFLINE_BTN_RECT);
           await idle(4);
           // Mutate LIN-1 (urgent -> low) and LIN-2 (high -> urgent, will 503 on reconnect!)
@@ -524,7 +547,7 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
     try {
       await idle(6);
       checks.push(
-        await runCheck("lin_p3_modal_block_and_keep_mine", 3, 30, async () => {
+        await runCheck("lin_p3_modal_block_and_keep_mine", 3, 25, async () => {
           // Trigger LIN-4 conflict modal (row 3: priority=medium -> cycle to high; server has urgent)
           await tapRect(LIST_ROW_RECT(3));
           await tapRect(DETAIL_CYCLE_PRIO_RECT);
@@ -546,6 +569,201 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
           tree = world.getTree();
           assert(!treeHasText(tree, "Keep Mine"), "Conflict modal did not close after Keep Mine");
           assert(treeHasText(tree, "high") || treeHasText(tree, "P1"), "Keep Mine did not preserve local priority 'high'/'P1'");
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 4: Zero-touch gamepad a11y (Conflict modal zero-deadlock + Palette nav + Views + Smooth motion)
+  {
+    const world = await boot();
+    const { idle, pressBtn } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("lin_p3_gamepad_a11y_and_motion", 3, 25, async () => {
+          // Navigate purely with BTN.DOWN to LIN-4 (row 3), asserting smooth animation on navigation
+          await assertAnimatedTransition(
+            world,
+            () => idle(1),
+            () => pressBtn(BTN.DOWN),
+            "Linear BTN.DOWN selection transition",
+            14,
+          );
+          await pressBtn(BTN.DOWN);
+          await pressBtn(BTN.DOWN);
+          assert(treeHasText(world.getTree(), "LIN-4"), "BTN.DOWN x3 did not select LIN-4");
+
+          // Trigger LIN-4 conflict purely with BTN.TRIANGLE (Cycle Priority)
+          await pressBtn(BTN.TRIANGLE);
+          await idle(30);
+          assert(
+            treeHasText(world.getTree(), "Conflict") && treeHasText(world.getTree(), "Keep Mine"),
+            "BTN.TRIANGLE on LIN-4 did not trigger Conflict modal",
+          );
+
+          // Resolve Conflict modal PURELY via hardware buttons (ZERO deadlock!)
+          await pressBtn(BTN.RIGHT);
+          await pressBtn(BTN.LEFT);
+          await pressBtn(BTN.CIRCLE);
+          await idle(30);
+          assert(
+            !treeHasText(world.getTree(), "Keep Mine"),
+            "Conflict modal deadlocked gamepad-only user (BTN.CIRCLE could not resolve LIN-4 conflict)",
+          );
+
+          // Open Command Palette via BTN.START, navigate to "Go to Backlog" (index 2) via BTN.DOWN x2, execute via BTN.CIRCLE
+          await pressBtn(BTN.START);
+          await idle(8);
+          assert(treeHasText(world.getTree(), "Go to Backlog"), "BTN.START did not open Command Palette");
+          await pressBtn(BTN.DOWN);
+          await pressBtn(BTN.DOWN);
+          await pressBtn(BTN.CIRCLE);
+          await idle(12);
+          let tree = world.getTree();
+          assert(!treeHasText(tree, "Go to Backlog"), "BTN.CIRCLE did not execute and close Command Palette");
+          assert(treeHasText(tree, "LIN-9") || treeHasText(tree, "LIN-10") || treeHasText(tree, "LIN-33"), "Command Palette 'Go to Backlog' via gamepad did not switch to Backlog view");
+
+          // Switch views via BTN.LTRIGGER/RTRIGGER & cycle filter via BTN.SELECT
+          await pressBtn(BTN.LTRIGGER);
+          await idle(8);
+          await pressBtn(BTN.SELECT);
+          await idle(12);
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 5: Field-Level 3-Way Auto-Merge on LIN-6 (disjoint priority vs assignee edits -> NO modal!)
+  {
+    const world = await boot();
+    const { idle, tapRect } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("lin_p3_three_way_automerge", 3, 30, async () => {
+          await tapRect(VIEW_BTN_RECTS.active);
+          await idle(12);
+          await tapRect(LIST_ROW_RECT(0)); // LIN-6 ("Windowed list overscan", priority=high, assignee=Bob)
+          await idle(4);
+          assert(treeHasText(world.getTree(), "LIN-6"), "Active view row 0 did not select LIN-6");
+          // Mutate priority (high -> urgent); server concurrently changes assignee -> "ServerEve"
+          await tapRect(DETAIL_CYCLE_PRIO_RECT);
+          await idle(60); // wait for initial conflict (0.35s) + silent forceOverwrite re-dispatch (0.35s)
+          const tree = world.getTree();
+          assert(!treeHasText(tree, "Keep Mine"), "disjoint 3-way edit on LIN-6 wrongly opened Conflict modal instead of auto-merging");
+          assert(treeHasText(tree, "ServerEve"), "3-way auto-merge lost server's non-conflicting assignee 'ServerEve'");
+          assert(treeHasText(tree, "urgent") || treeHasText(tree, "P0"), "3-way auto-merge lost local priority 'urgent'/'P0'");
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 6: Blocker Dependency Guard (LIN-3 blocked by LIN-1 -> Jump to Blocker + Resolve + Unblock)
+  {
+    const world = await boot();
+    const { idle, tapRect } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("lin_p3_blocker_dependency_guard", 3, 35, async () => {
+          await tapRect(LIST_ROW_RECT(2)); // LIN-3 (blockedBy: ["LIN-1"])
+          await idle(4);
+          assert(treeHasText(world.getTree(), "Blocked by LIN-1"), 'LIN-3 detail pane missing "Blocked by LIN-1" indicator');
+
+          // Try marking LIN-3 Done via Command Palette -> MUST open Blocker Guard instead of marking Done
+          await tapRect(PALETTE_BTN_RECT);
+          await idle(8);
+          await tapRect(PALETTE_ITEM_RECT(0)); // "Mark Done"
+          await idle(8);
+          let tree = world.getTree();
+          assert(treeHasText(tree, "Jump to Blocker") && treeHasText(tree, "Force Done"), "attempting to mark blocked LIN-3 Done did not open Blocker Guard");
+
+          // Click "Jump to Blocker" -> dismisses guard and selects LIN-1
+          await tapRect(BLOCKER_JUMP_RECT);
+          await idle(12);
+          tree = world.getTree();
+          assert(!treeHasText(tree, "Jump to Blocker"), "Blocker Guard did not close after Jump to Blocker");
+          assert(treeHasText(tree, "Fix SSO token refresh"), "Jump to Blocker did not select LIN-1");
+
+          // Mark LIN-1 Done via Command Palette -> LIN-3 becomes unblocked!
+          await tapRect(PALETTE_BTN_RECT);
+          await idle(8);
+          await tapRect(PALETTE_ITEM_RECT(0)); // Mark LIN-1 Done
+          await idle(12);
+
+          // Select LIN-3 (now row 1 in Inbox since LIN-1 moved to Backlog/Done) -> "Blocked by LIN-1" gone!
+          await tapRect(LIST_ROW_RECT(1));
+          await idle(6);
+          tree = world.getTree();
+          assert(treeHasText(tree, "OAuth PKCE redirect race"), "could not re-select LIN-3 after completing LIN-1");
+          assert(!treeHasText(tree, "Blocked by LIN-1"), "LIN-3 still displayed Blocked by LIN-1 after LIN-1 was marked Done");
+
+          // Now Mark Done on LIN-3 succeeds directly WITHOUT opening Blocker Guard!
+          await tapRect(PALETTE_BTN_RECT);
+          await idle(8);
+          await tapRect(PALETTE_ITEM_RECT(0));
+          await idle(10);
+          assert(!treeHasText(world.getTree(), "Jump to Blocker"), "unblocked LIN-3 wrongly triggered Blocker Guard");
+          assert(!treeHasText(world.getTree(), "LIN-3"), "unblocked LIN-3 did not move out of Inbox after Mark Done");
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 7: Multi-Facet Filter + Sort + Focus Anchoring on Filter Ejection + Leak & Geometry Check
+  {
+    const world = await boot();
+    const { idle, tapRect } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("lin_p3_multifacet_sort_focus_and_leaks", 3, 35, async () => {
+          // Verify sidebar controls exist and do not overlap
+          assert(treeHasText(world.getTree(), "Prio: All") && treeHasText(world.getTree(), "Sort: ID"), 'missing "Prio: All" or "Sort: ID" sidebar controls');
+          const prioBox = findTextScreenLayout(world, "Prio: All");
+          const sortBox = findTextScreenLayout(world, "Sort: ID");
+          if (prioBox && sortBox) assertBoxesDisjoint(prioBox, sortBox, "Prio Filter vs Sort button");
+
+          // Enable Prio: P0/P1 + Sort: Prio -> LIN-4 (medium/P2) hidden, LIN-1 (urgent/P0) at top!
+          await tapRect(PRIO_FILTER_RECT);
+          await idle(6);
+          await tapRect(SORT_BTN_RECT);
+          await idle(6);
+          let tree = world.getTree();
+          assert(treeHasText(tree, "P0/P1") && treeHasText(tree, "Sort: Prio"), "Prio filter or Sort toggle did not update labels");
+          assert(!treeHasText(tree, "LIN-4"), "medium-priority LIN-4 leaked into P0/P1 filter");
+          assert(treeHasText(tree, "LIN-1"), "urgent LIN-1 missing under P0/P1 filter");
+
+          // Select LIN-1 and cycle priority (urgent -> low) -> ejects LIN-1 from P0/P1 filter -> focus advances to next visible issue!
+          await tapRect(LIST_ROW_RECT(0));
+          await idle(4);
+          await tapRect(DETAIL_CYCLE_PRIO_RECT);
+          await idle(8);
+          tree = world.getTree();
+          const hasExactLin1 = collectTexts(tree).some(
+            (t) => /\bLIN-1\b/.test(t) && !t.includes("Blocked by LIN-1"),
+          );
+          assert(!hasExactLin1, "LIN-1 (now low) stayed visible in P0/P1 filter");
+          assert(treeHasText(tree, "Zero-copy glyph cache") || treeHasText(tree, "OAuth PKCE redirect race"), "focus did not advance to remaining visible issue after filter ejection");
+
+          // Rapid filter switching + leak check
+          for (let i = 0; i < 3; i++) {
+            await tapRect(FILTER_RECTS.auth);
+            await idle(2);
+            await tapRect(FILTER_RECTS.perf);
+            await idle(2);
+          }
+          await idle(45);
+          await assertIdleLeakFree(world, idle, "Linear after rapid filter races + multi-facet sort", 20, 1);
         }),
       );
     } finally {
@@ -579,7 +797,7 @@ export async function gradeLinearWorkspace(
         ? { phase2Score: 0, phase2Max: 100, phase2PassCount: 0, phase2Total: 3 }
         : {}),
       ...(includePhase3
-        ? { phase3Score: 0, phase3Max: 100, phase3PassCount: 0, phase3Total: 3 }
+        ? { phase3Score: 0, phase3Max: 100, phase3PassCount: 0, phase3Total: 7 }
         : {}),
       perfGatePassed: false,
       perfGateFailures: ["build failed"],

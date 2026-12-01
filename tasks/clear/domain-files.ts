@@ -5,7 +5,12 @@
 // touch keypad hit geometry guarantees the benchmark measures UI framework
 // authoring ergonomics rather than arithmetic or coordinate memorization.
 
-export const MODEL_TS = `// Pure data model for Pocket Clear (framework-agnostic).
+export const MODEL_TS = `// Pure seed data types for Pocket Clear (framework-agnostic).
+// NOTE: State mutations (ordering, insert/remove, reorder, undo/redo command stack,
+// subtask progress, priority filtering, cross-list moves) are intentionally left for
+// you to implement cleanly in your framework!
+
+export type Priority = "high" | "normal";
 
 export interface Subtask {
   id: number;
@@ -17,6 +22,7 @@ export interface Todo {
   id: number;
   text: string;
   done: boolean;
+  priority: Priority;
   subtasks: Subtask[];
 }
 
@@ -30,126 +36,27 @@ export const MAX_TODOS = 24;
 
 let nextId = 1;
 
-export function makeTodo(text: string, done = false): Todo {
-  return { id: nextId++, text, done, subtasks: [] };
+export function allocateId(): number {
+  return nextId++;
 }
 
-export function addSubtask(todo: Todo, text?: string): Subtask {
-  const n = todo.subtasks.length + 1;
-  const sub: Subtask = { id: nextId++, text: text ?? \`Step \${n}\`, done: false };
-  todo.subtasks.push(sub);
-  return sub;
+export function makeTodo(text: string, done = false, priority: Priority = "normal"): Todo {
+  return { id: nextId++, text, done, priority, subtasks: [] };
 }
 
-export function toggleSubtask(todo: Todo, subId: number): void {
-  const sub = todo.subtasks.find((s) => s.id === subId);
-  if (sub) sub.done = !sub.done;
-}
-
-export function subtaskProgress(todo: Todo): string {
-  const done = todo.subtasks.filter((s) => s.done).length;
-  return \`\${done}/\${todo.subtasks.length}\`;
-}
-
-export function makeList(title: string, texts: readonly string[]): TodoList {
-  return { id: nextId++, title, todos: texts.map((text) => makeTodo(text)) };
-}
-
-/** Display order: pending items first, then completed items in completion order. */
-export function ordered(list: TodoList): Todo[] {
-  const pending: Todo[] = [];
-  const done: Todo[] = [];
-  for (const todo of list.todos) (todo.done ? done : pending).push(todo);
-  return pending.concat(done);
-}
-
-export function pendingCount(list: TodoList): number {
-  let count = 0;
-  for (const todo of list.todos) if (!todo.done) count += 1;
-  return count;
-}
-
-/** Insert a new pending todo at \`index\` within the pending stack. */
-export function insertTodo(list: TodoList, index: number, text: string): Todo | null {
-  if (list.todos.length >= MAX_TODOS) return null;
-  const todo = makeTodo(text);
-  let seen = 0;
-  for (let i = 0; i < list.todos.length; i += 1) {
-    if (list.todos[i].done) continue;
-    if (seen === index) {
-      list.todos.splice(i, 0, todo);
-      return todo;
-    }
-    seen += 1;
-  }
-  list.todos.push(todo);
-  return todo;
-}
-
-/** Remove \`todo\` and return its display index in \`ordered(list)\` before removal, or -1. */
-export function removeTodo(list: TodoList, todo: Todo): number {
-  const displayIdx = ordered(list).indexOf(todo);
-  const i = list.todos.indexOf(todo);
-  if (i >= 0) list.todos.splice(i, 1);
-  return displayIdx;
-}
-
-/** Restore a previously deleted todo at \`displayIndex\` (used for Undo). */
-export function restoreTodoAt(list: TodoList, todo: Todo, displayIndex: number): void {
-  if (list.todos.includes(todo)) return;
-  if (todo.done) {
-    list.todos.push(todo);
-    return;
-  }
-  let seen = 0;
-  for (let i = 0; i < list.todos.length; i += 1) {
-    if (list.todos[i].done) continue;
-    if (seen === displayIndex) {
-      list.todos.splice(i, 0, todo);
-      return;
-    }
-    seen += 1;
-  }
-  list.todos.push(todo);
-}
-
-/** Toggle completion: done items move to the end of the done pile. */
-export function setDone(list: TodoList, todo: Todo, done: boolean): void {
-  const i = list.todos.indexOf(todo);
-  if (i >= 0) list.todos.splice(i, 1);
-  todo.done = done;
-  list.todos.push(todo);
-}
-
-/** Move a pending todo from pending index \`from\` to \`to\`. */
-export function movePending(list: TodoList, from: number, to: number): void {
-  const pending = ordered(list).filter((t) => !t.done);
-  if (from < 0 || from >= pending.length || to < 0 || to >= pending.length || from === to) return;
-  const [todo] = pending.splice(from, 1);
-  pending.splice(to, 0, todo);
-  const done = list.todos.filter((t) => t.done);
-  list.todos = pending.concat(done);
-}
-
-export function clearDone(list: TodoList): number {
-  const before = list.todos.length;
-  list.todos = list.todos.filter((t) => !t.done);
-  return before - list.todos.length;
-}
-
-/** Insert a new list at \`index\`. */
-export function addList(lists: TodoList[], index: number, title: string): TodoList {
-  const list = makeList(title, []);
-  const clamped = Math.max(0, Math.min(lists.length, index));
-  lists.splice(clamped, 0, list);
-  return list;
-}
-
-/** Remove list at \`index\`. */
-export function removeList(lists: TodoList[], index: number): TodoList | null {
-  if (index < 0 || index >= lists.length) return null;
-  const [removed] = lists.splice(index, 1);
-  return removed ?? null;
+export function makeList(
+  title: string,
+  items: ReadonlyArray<string | { text: string; priority?: Priority }>,
+): TodoList {
+  return {
+    id: nextId++,
+    title,
+    todos: items.map((item) =>
+      typeof item === "string"
+        ? makeTodo(item, false, "normal")
+        : makeTodo(item.text, false, item.priority ?? "normal"),
+    ),
+  };
 }
 
 export function seedLists(): TodoList[] {
@@ -166,15 +73,15 @@ export function seedLists(): TodoList[] {
       "Pinch two rows apart to insert",
     ]),
     makeList("Personal", [
-      "Walk the dog",
-      "Buy groceries",
-      "Read a book",
-      "Call Mom",
+      { text: "Walk the dog", priority: "high" },
+      { text: "Buy groceries", priority: "normal" },
+      { text: "Read a book", priority: "high" },
+      { text: "Call Mom", priority: "normal" },
     ]),
     makeList("Work", [
-      "Ship benchmark",
-      "Review PR",
-      "Write report",
+      { text: "Ship benchmark", priority: "high" },
+      { text: "Review PR", priority: "normal" },
+      { text: "Write report", priority: "normal" },
     ]),
     makeList("Ideas", []),
   ];
@@ -293,9 +200,11 @@ export const SWITCH_MS = 260;
 export const KB_H = 160;
 
 /** Phase 2 & Phase 3 UI control rects (screen coordinates). */
-export const FILTER_BTN_RECT = { x: 236, y: 8, w: 76, h: 32 } as const;
+export const FILTER_BTN_RECT = { x: 172, y: 8, w: 76, h: 32 } as const;
+export const PRIORITY_FILTER_RECT = { x: 8, y: 376, w: 96, h: 32 } as const;
 export const UNDO_BANNER_RECT = { x: 16, y: 424, w: 288, h: 44 } as const;
 export const SELECT_BTN_RECT = { x: 8, y: 8, w: 76, h: 32 } as const;
+export const BULK_MOVE_RECT = { x: 16, y: 376, w: 288, h: 40 } as const;
 export const BULK_DONE_RECT = { x: 16, y: 424, w: 136, h: 44 } as const;
 export const BULK_DELETE_RECT = { x: 168, y: 424, w: 136, h: 44 } as const;
 export const SUBTASK_ROW_H = 44;

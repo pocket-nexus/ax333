@@ -2,7 +2,7 @@
 // PocketJS's native tree (`@pocketjs/framework/native-tree`), with zero DOM.
 
 import Reconciler from "react-reconciler";
-import { DefaultEventPriority } from "react-reconciler/constants";
+import { DiscreteEventPriority } from "react-reconciler/constants";
 import {
   applyProps,
   createElement,
@@ -42,8 +42,6 @@ function syncNodeRef(node: NodeMirror, nextRef: unknown): void {
     if (fn) fn(node);
   }
 }
-
-let currentUpdatePriority: number = DefaultEventPriority;
 
 const hostConfig: Record<string, any> = {
   supportsMutation: true,
@@ -190,15 +188,16 @@ const hostConfig: Record<string, any> = {
     syncNodeRef(node, undefined);
   },
 
-  // React 19 reconciler priority & transition hooks
-  setCurrentUpdatePriority(newPriority: number) {
-    currentUpdatePriority = newPriority;
-  },
+  // React 19 reconciler priority & transition hooks:
+  // PocketJS drives a deterministic synchronous 60Hz frame loop (no browser
+  // MessageChannel Scheduler), so keep all updates — including setState()
+  // triggered inside useEffect() — on DiscreteEventPriority (SyncLane).
+  setCurrentUpdatePriority(_newPriority: number) {},
   getCurrentUpdatePriority() {
-    return currentUpdatePriority;
+    return DiscreteEventPriority;
   },
   resolveUpdatePriority() {
-    return currentUpdatePriority || DefaultEventPriority;
+    return DiscreteEventPriority;
   },
   maySuspendCommit() {
     return false;

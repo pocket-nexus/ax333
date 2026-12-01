@@ -23,8 +23,13 @@ export const VIEW_BTN_RECTS = {
   backlog: { x: 6, y: 96, w: 96, h: 28 },
 } as const;
 
+export const PRIO_FILTER_RECT = { x: 6, y: 134, w: 96, h: 28 } as const;
+export const SORT_BTN_RECT = { x: 6, y: 168, w: 96, h: 28 } as const;
 export const OFFLINE_BTN_RECT = { x: 6, y: 204, w: 96, h: 28 } as const;
 export const PALETTE_BTN_RECT = { x: 6, y: 236, w: 96, h: 28 } as const;
+
+export const BLOCKER_JUMP_RECT = { x: 114, y: 204, w: 120, h: 28 } as const;
+export const BLOCKER_FORCE_RECT = { x: 246, y: 204, w: 120, h: 28 } as const;
 
 export const FILTER_RECTS = {
   all: { x: 114, y: 4, w: 48, h: 24 },
@@ -74,6 +79,8 @@ export interface Issue {
   assignee: string;
   tag: "auth" | "perf" | "ui";
   version: number;
+  /** Optional IDs of issues that block this issue from being marked "done". */
+  blockedBy?: readonly string[];
 }
 
 export interface IssuePatch {
@@ -173,6 +180,7 @@ export function seedIssues(): Issue[] {
       assignee: base[4],
       tag: base[1],
       version: 1,
+      ...(i === 2 ? { blockedBy: ["LIN-1"] } : {}),
     });
   }
   return out;
@@ -185,7 +193,9 @@ export type ScheduleFn = (seconds: number, cb: () => void) => () => void;
  *
  * Built-in deterministic test hooks:
  *   - \`LIN-2\`: first mutation fails with "503 Unavailable"; subsequent retry succeeds!
- *   - \`LIN-4\`: first non-forced mutation triggers a server conflict (server sets priority="urgent", version=2)!
+ *   - \`LIN-4\`: first non-forced mutation triggers a same-field server conflict (server sets priority="urgent", version=2)!
+ *   - \`LIN-6\`: first non-forced mutation triggers a NON-overlapping server conflict (server sets assignee="ServerEve", version=2) for 3-way auto-merge!
+ *   - \`LIN-3\`: seeded with \`blockedBy: ["LIN-1"]\` for dependency guard!
  *   - \`fetchView(view, filter)\`: "auth" takes 0.60s while "perf" takes 0.15s (tests stale response cancellation!).
  *   - Going offline queues mutations locally; reconnecting flushes queue AND emits a remote delta updating LIN-5!
  */
@@ -193,6 +203,7 @@ export class LinearSyncClient {
   private server = new Map<string, Issue>();
   private lin2FailedOnce = false;
   private lin4ConflictedOnce = false;
+  private lin6ConflictedOnce = false;
   private offline = false;
   private queue: QueuedMutation[] = [];
   private nextOpId = 1;
@@ -303,6 +314,24 @@ export class LinearSyncClient {
           ...current,
           priority: "urgent",
           assignee: "Carol",
+          version: current.version + 1,
+        };
+        this.server.set(op.issueId, remote);
+        onSettled({
+          ok: false,
+          issueId: op.issueId,
+          error: "Conflict",
+          conflictServerIssue: { ...remote },
+        });
+        return;
+      }
+
+      // Deterministic non-overlapping field conflict on LIN-6 (server changes assignee only -> 3-way auto-merge!)
+      if (op.issueId === "LIN-6" && !this.lin6ConflictedOnce && !op.forceOverwrite) {
+        this.lin6ConflictedOnce = true;
+        const remote: Issue = {
+          ...current,
+          assignee: "ServerEve",
           version: current.version + 1,
         };
         this.server.set(op.issueId, remote);

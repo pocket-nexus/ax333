@@ -81,6 +81,16 @@ export function Image(props: PocketImageProps) {
   return React.createElement("image" as any, props);
 }
 
+function drainReconciler(): void {
+  const rec = pocketReconciler as any;
+  for (let i = 0; i < 6; i++) {
+    rec.flushSyncWork();
+    const ranPassive = Boolean(rec.flushPassiveEffects());
+    rec.flushSyncWork();
+    if (!ranPassive) break;
+  }
+}
+
 export function mount(element: React.ReactElement | (() => React.ReactElement), opts: AdapterMountOptions = {}): () => void {
   return mountAdapter(
     (appRoot) => {
@@ -100,14 +110,12 @@ export function mount(element: React.ReactElement | (() => React.ReactElement), 
       (pocketReconciler as any).flushSyncFromReconciler(() => {
         (pocketReconciler as any).updateContainerSync(tree, container, null, null);
       });
-      (pocketReconciler as any).flushSyncWork();
-      (pocketReconciler as any).flushPassiveEffects();
+      drainReconciler();
       return () => {
         (pocketReconciler as any).flushSyncFromReconciler(() => {
           (pocketReconciler as any).updateContainerSync(null, container, null, null);
         });
-        (pocketReconciler as any).flushSyncWork();
-        (pocketReconciler as any).flushPassiveEffects();
+        drainReconciler();
       };
     },
     {
@@ -115,8 +123,7 @@ export function mount(element: React.ReactElement | (() => React.ReactElement), 
       framework: "React 19",
       flush(run) {
         (pocketReconciler as any).flushSyncFromReconciler(run);
-        (pocketReconciler as any).flushSyncWork();
-        (pocketReconciler as any).flushPassiveEffects();
+        drainReconciler();
       },
     },
   );

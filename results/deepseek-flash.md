@@ -1,56 +1,90 @@
-# AX333 `deepseek-flash` Benchmark Results
+# AX333 DeepSeek-V4.1-Flash Benchmark Results
 
-- **Model**: `deepseek-flash` (DeepSeek-V4.1-Flash, constant across all 32 trials)
-- **Harness**: `@earendil-works/pi-coding-agent@1.7.0` (`--no-extensions --no-skills --no-mcp --no-context-files`)
-- **Difficulty**: `preset=hard` (`phases=3`, `maxTurns=32/phase`, `perf=strict(idle<=1, active<=45, nodes<=145)`, `psp=60fps`, `scaffold=minimal`, `dualModality=true`, `POCKETJS_MINIFY=1`)
+- **Model**: `deepseek-flash`
+- **Run ID**: `ax333-final-deepseek`
+- **Harness**: `pi` (`@earendil-works/pi-coding-agent`, isolated 3-phase turns)
+- **Matrix**: 7 frameworks × 4 blinded 3-phase tasks (`clear`, `linear`, `lody`, `affine` pure Edgeless) = 28 trials
+- **Difficulty**: `preset=hard`, `idleOps<=1/f`, `activeOps<=25/f`, `liveNodes<=145`, `POCKETJS_MINIFY=1`
+- **PSP 333MHz Measurement**: Executed in **PPSSPPHeadless** (333MHz MIPS R4000 / QuickJS) under a 10-button interactive input sequence (60fps target: `avg_work_us <= 16.67ms`, `max_work_us <= 45.00ms`, `arena_bump_bytes <= 8MB`).
+- **Scoring Modes**:
+  - **Modern Hardware (PSP OFF)**: `modernPct = perfPass ? rawPct : rawPct * 0.5` (functional correctness + host perf hygiene, zero 333MHz penalty).
+  - **333MHz Physics (PSP ON)**: `physics333Pct = modernPct * min(1, 16.67/avg_ms) * min(1, 45/peak_ms) * min(1, 8MB/arena)` (`0` if app fails to boot or times out in PPSSPPHeadless).
 
-## 1. Master Leaderboard (4 Tasks × 8 Frameworks = 32 Trials)
+## 1. Modern Hardware Leaderboard (PSP Gate OFF)
 
-| Rank | Framework | AX333 Avg | `clear` (19) | `linear` (12) | `lody` (12) | `affine` (12) | Strict Pass | PSP 60fps |
-|---:|---|---:|---:|---:|---:|---:|:---:|:---:|
-| 1 | **React 19** (`react`) | **69.3** | **76.8** (18/19) | 85.1 (10/12) | **88.8** (11/12) | 26.4 (4/12) | 0/4 | **4/4** |
-| 2 | **SolidJS** (`solid`) | **67.4** | 66.1 (16/19) | 89.9 (11/12) | 78.4 (11/12) | 35.1 (6/12) | 0/4 | **4/4** |
-| 3 | **Effect UI** (`effect-ui`) | **65.7** | 74.9 (18/19) | **94.5 (12/12)** | 7.1 (0/12) | **86.1 (12/12)** | **2/4** | **4/4** |
-| 4 | **Vanilla** (`vanilla`) | **55.0** | 2.7 (crash) | 63.5 (8/12) | 77.9 (11/12) | 75.9 (11/12) | 0/4 | **4/4** |
-| 5 | **Svelte 5** (`svelte`) | **40.3** | 0.0 (5/19, PSP) | 10.9 (2/12) | 79.1 (11/12) | 71.3 (10/12) | 0/4 | 3/4 |
-| 6 | **Octane** (`octane`) | **36.9** | 42.8 (**19/19**, Perf) | 11.2 (2/12) | 9.3 (1/12) | 84.3 (**12/12**) | 1/4 | **4/4** |
-| 7 | **Vue Vapor** (`vue-vapor`) | **35.0** | 43.6 (18/19, Perf) | 24.7 (6/12, Perf) | 38.8 (11/12, Perf) | 32.9 (10/12, Perf) | 0/4 | **4/4** |
-| 8 | **Angular 22** (`angular`) | **0.0** | 0.0 (15/19, PSP) | 0.0 (11/12, PSP) | 0.0 (11/12, PSP) | 0.0 (**12/12**, PSP) | 0/4 | **0/4** |
+| # | Framework | Modern Avg | Raw Avg | clear | linear | lody | affine | Checks | Perf Gate |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|:---:|
+| 1 | **Svelte 5** (`svelte`) | **80.8** | 80.8 | 84.7 (17/22) | 100.0 (16/16) | 38.5 (7/16) | 100.0 (15/15) | 55/69 | 4/4 |
+| 2 | **React 19** (`react`) | **80.3** | 92.8 | 88.6 (19/22) | 91.3 (15/16) | 91.4 (15/16) | 50.0 (15/15 PERF↓) | 64/69 | 3/4 |
+| 3 | **Effect UI** (`effect-ui`) | **77.5** | 77.5 | 67.7 (15/22) | 91.3 (15/16) | 70.4 (12/16) | 80.7 (12/15) | 54/69 | 4/4 |
+| 4 | **Vanilla** (`vanilla`) | **76.2** | 76.2 | 100.0 (22/22) | 91.3 (15/16) | 85.2 (14/16) | 28.4 (6/15) | 57/69 | 4/4 |
+| 5 | **Angular 22** (`angular`) | **67.6** | 73.1 | 86.4 (20/22) | 91.3 (15/16) | 70.4 (12/16) | 22.2 (8/15 PERF↓) | 55/69 | 3/4 |
+| 6 | **Vue Vapor** (`vue-vapor`) | **62.1** | 67.7 | 61.5 (14/22) | 85.8 (14/16) | 79.0 (13/16) | 22.2 (8/15 PERF↓) | 49/69 | 3/4 |
+| 7 | **SolidJS** (`solid`) | **51.9** | 75.1 | 46.9 (21/22 PERF↓) | 100.0 (16/16) | 15.1 (3/16) | 45.7 (14/15 PERF↓) | 54/69 | 2/4 |
 
-## 2. Pairwise Task Orthogonality (Pearson Correlation Across 8 Frameworks)
+## 2. 333MHz Physics Leaderboard (PSP Gate ON)
 
-```text
-          clear   linear   lody   affine
-clear     1.00     0.72    0.03    0.03
-linear    0.72     1.00    0.39    0.15
-lody      0.03     0.39    1.00   -0.03
-affine    0.03     0.15   -0.03    1.00
-```
+| # | Framework | 333MHz Avg | clear | linear | lody | affine | PSP 60fps | Mean Eval | Mean Work/f | Worst Peak/f | Mean Arena |
+|---:|---|---:|---:|---:|---:|---:|:---:|---:|---:|---:|---:|
+| 1 | **Vanilla** (`vanilla`) | **76.2** | 100.0 (22/22) | 91.3 (15/16) | 85.2 (14/16) | 28.4 (6/15) | 4/4 | 431 ms (4/4) | 7.19 ms | 32.70 ms | 0.20 MB |
+| 2 | **Svelte 5** (`svelte`) | **62.6** | 84.7 (17/22) | 100.0 (16/16) | 38.5 (7/16) | 27.2 (15/15 PSP↓) | 3/4 | 863 ms (4/4) | 14.74 ms | 67.82 ms | 0.37 MB |
+| 3 | **Vue Vapor** (`vue-vapor`) | **56.9** | 61.5 (14/22) | 85.8 (14/16) | 79.0 (13/16) | 1.3 (8/15 PSP↓) | 3/4 | 1185 ms (4/4) | 22.03 ms | 179.28 ms | 0.53 MB |
+| 4 | **React 19** (`react`) | **56.8** | 88.6 (19/22) | 68.0 (15/16 PSP↓) | 61.9 (15/16 PSP↓) | 8.7 (15/15 PSP↓) | 1/4 | 989 ms (4/4) | 20.85 ms | 78.18 ms | 0.48 MB |
+| 5 | **Effect UI** (`effect-ui`) | **55.8** | 67.7 (15/22) | 90.9 (15/16 PSP↓) | 59.1 (12/16 PSP↓) | 5.4 (12/15 PSP↓) | 1/4 | 6828 ms (4/4) | 28.88 ms | 126.23 ms | 1.05 MB |
+| 6 | **SolidJS** (`solid`) | **46.9** | 46.9 (21/22 PERF↓) | 100.0 (16/16) | 15.1 (3/16) | 25.8 (14/15 PSP↓) | 3/4 | 540 ms (4/4) | 11.30 ms | 49.47 ms | 0.23 MB |
+| 7 | **Angular 22** (`angular`) | **0.0** | 0.0 (20/22 PSP↓) | 0.0 (15/16 PSP↓) | 0.0 (12/16 PSP↓) | 0.0 (8/15 PSP↓) | 0/4 | — (0/4) | — | — | — |
 
-## 3. Task 4 (`affine` — AFFiNE Edgeless Canvas) DeepSeek Telemetry
+## 3. Token Efficiency Leaderboard (Lower Cost per Point Is Better)
 
-| Framework | Composite | Checks | Strict Pass | Live Nodes | Idle / Drag Ops | JS Bundle | PSP Cold Eval | PSP Work/f | PSP Arena |
-|---|---:|---:|:---:|---:|---:|---:|---:|---:|---:|
-| **Effect UI** | **86.1** | 12/12 | PASS | 136 | 0 / 17.1 | 629 KB | 6768 ms | 5.0 ms | 1.04 MB |
-| **Octane** | **84.3** | 12/12 | PASS | 137 | 0 / 22.4 | 209 KB | 1073 ms | 4.9 ms | 0.41 MB |
-| **Vanilla** | **75.9** | 11/12 | FAIL | 111 | 0 / 6.3 | 86 KB | 393 ms | 6.4 ms | 0.18 MB |
-| **Svelte 5** | **71.3** | 10/12 | FAIL | 131 | 0 / 6.4 | 159 KB | 819 ms | 5.1 ms | 0.33 MB |
-| **SolidJS** | **35.1** | 6/12 | FAIL | 114 | 0 / 14.8 | 104 KB | 506 ms | 4.4 ms | 0.22 MB |
-| **Vue Vapor** | **32.9** | 10/12 | FAIL (Perf) | 266 | 0 / 21.9 | 210 KB | 1162 ms | 5.2 ms | 0.51 MB |
-| **React 19** | **26.4** | 4/12 | FAIL | 136 | 0 / 0.0 | 233 KB | 1023 ms | 9.6 ms | 0.48 MB |
-| **Angular 22** | **0.0** | 12/12 | FAIL (PSP) | 122 | 0 / 12.9 | 1028 KB | Boot timeout | — | — |
+| # | Framework | Output | Uncached In | Cache Read | Total Tokens | kTok / Modern Pt | kTok / 333MHz Pt | kOut / Check |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | **React 19** (`react`) | 0.58M | 0.33M | 48.34M | **49.25M** | **613k** | 867k | 9.1k |
+| 2 | **Svelte 5** (`svelte`) | 0.70M | 0.23M | 50.50M | **51.43M** | **636k** | 822k | 12.7k |
+| 3 | **Effect UI** (`effect-ui`) | 0.60M | 0.37M | 52.61M | **53.58M** | **691k** | 960k | 11.1k |
+| 4 | **Vanilla** (`vanilla`) | 0.69M | 0.32M | 58.25M | **59.26M** | **778k** | 778k | 12.0k |
+| 5 | **Angular 22** (`angular`) | 0.64M | 0.35M | 55.54M | **56.53M** | **836k** | ∞ | 11.7k |
+| 6 | **SolidJS** (`solid`) | 0.66M | 0.34M | 53.33M | **54.34M** | **1047k** | 1159k | 12.3k |
+| 7 | **Vue Vapor** (`vue-vapor`) | 0.82M | 0.44M | 71.59M | **72.84M** | **1173k** | 1280k | 16.7k |
+| — | **Total (28 trials)** | **4.69M** | **2.38M** | **390.16M** (98.2%) | **397.23M** | — | — | — |
 
-## 4. Controlled PSP 333MHz 25-Row Stress Microbenchmark (`verify:psp --rows=25`)
+## 4. Pairwise Task Correlation (Pearson r across 7 frameworks, 333MHz Physics Scores)
 
-Identical 480×272 list updating 25 visible rows per frame (unminified, `PPSSPPHeadless --graphics=software`):
+| | clear | linear | lody | affine |
+|---|---:|---:|---:|---:|
+| clear | 1.00 | 0.75 | 0.79 | 0.53 |
+| linear | 0.75 | 1.00 | 0.52 | 0.62 |
+| lody | 0.79 | 0.52 | 1.00 | 0.05 |
+| affine | 0.53 | 0.62 | 0.05 | 1.00 |
 
-| Framework | Bundle | Cold Eval | JS/Frame | Total Work/Frame | Arena | 60fps Gate |
-|---|---:|---:|---:|---:|---:|:---:|
-| **Vanilla** | 136 KB | 345 ms | 2.91 ms | 6.26 ms | 0.16 MB | PASS |
-| **SolidJS** | 188 KB | 445 ms | 2.41 ms | 6.78 ms | 0.20 MB | PASS |
-| **Vue Vapor** | 352 KB | 1031 ms | 2.64 ms | 7.20 ms | 0.48 MB | PASS |
-| **Svelte 5** | 326 KB | 841 ms | 2.84 ms | 7.25 ms | 0.32 MB | PASS |
-| **Octane** | 409 KB | 1028 ms | 13.24 ms | 16.05 ms (max 163.7 ms) | 0.39 MB | PASS (GC spike) |
-| **Effect UI** | 1368 KB | 10389 ms | 2.26 ms | 26.79 ms | 1.02 MB | FAIL (> 16.67 ms) |
-| **React 19** | 588 KB | 1155 ms | 24.86 ms | 29.30 ms | 0.44 MB | FAIL (> 16.67 ms) |
-| **Angular 22** | 2330 KB (1001 KB min) | — | — | — | — | FAIL (boot timeout) |
+## 5. Per-Task Telemetry Breakdown
+
+| Task | Framework | Checks | Perf Gate | PSP 60fps | Cold Eval | Avg Work/f | Peak Work/f | Arena | Failure Detail |
+|---|---|---:|:---:|:---:|---:|---:|---:|---:|---|
+| `clear` | SolidJS | 21/22 | FAIL | PASS | 487 ms | 2.78 ms | 22.76 ms | 0.23 MB | liveNodes=151 > 145 |
+| `clear` | Vue Vapor | 14/22 | PASS | PASS | 1210 ms | 2.23 ms | 24.68 ms | 0.56 MB | — |
+| `clear` | Svelte 5 | 17/22 | PASS | PASS | 789 ms | 2.17 ms | 22.28 ms | 0.37 MB | — |
+| `clear` | Effect UI | 15/22 | PASS | PASS | 6817 ms | 4.67 ms | 31.34 ms | 1.07 MB | — |
+| `clear` | Vanilla | 22/22 | PASS | PASS | 400 ms | 2.16 ms | 22.30 ms | 0.24 MB | — |
+| `clear` | React 19 | 19/22 | PASS | PASS | 955 ms | 5.07 ms | 28.77 ms | 0.50 MB | — |
+| `clear` | Angular 22 | 20/22 | PASS | FAIL | — | — | — | — | PocketJS-bench.jsonl was empty |
+| `linear` | SolidJS | 16/16 | PASS | PASS | 590 ms | 7.25 ms | 27.54 ms | 0.22 MB | — |
+| `linear` | Vue Vapor | 14/16 | PASS | PASS | 1242 ms | 6.32 ms | 27.47 ms | 0.52 MB | — |
+| `linear` | Svelte 5 | 16/16 | PASS | PASS | 909 ms | 6.93 ms | 38.05 ms | 0.37 MB | — |
+| `linear` | Effect UI | 15/16 | PASS | FAIL | 6897 ms | 10.16 ms | 45.17 ms | 1.04 MB | max_work_us=45168 > 45000us (interactive frame hitch) |
+| `linear` | Vanilla | 15/16 | PASS | PASS | 479 ms | 6.50 ms | 27.70 ms | 0.19 MB | — |
+| `linear` | React 19 | 15/16 | PASS | FAIL | 1034 ms | 10.25 ms | 60.38 ms | 0.47 MB | max_work_us=60379 > 45000us (interactive frame hitch) |
+| `linear` | Angular 22 | 15/16 | PASS | FAIL | — | — | — | — | PocketJS-bench.jsonl was empty |
+| `lody` | SolidJS | 3/16 | PASS | PASS | 516 ms | 8.30 ms | 27.94 ms | 0.22 MB | — |
+| `lody` | Vue Vapor | 13/16 | PASS | PASS | 1166 ms | 9.20 ms | 30.60 ms | 0.52 MB | — |
+| `lody` | Svelte 5 | 7/16 | PASS | PASS | 872 ms | 9.16 ms | 41.55 ms | 0.37 MB | — |
+| `lody` | Effect UI | 12/16 | PASS | FAIL | 6762 ms | 11.91 ms | 53.55 ms | 1.04 MB | max_work_us=53546 > 45000us (interactive frame hitch) |
+| `lody` | Vanilla | 14/16 | PASS | PASS | 426 ms | 8.94 ms | 30.40 ms | 0.19 MB | — |
+| `lody` | React 19 | 15/16 | PASS | FAIL | 964 ms | 12.70 ms | 66.44 ms | 0.47 MB | max_work_us=66435 > 45000us (interactive frame hitch) |
+| `lody` | Angular 22 | 12/16 | PASS | FAIL | — | — | — | — | PocketJS-bench.jsonl was empty |
+| `affine` | SolidJS | 14/15 | FAIL | FAIL | 568 ms | 26.85 ms | 49.47 ms | 0.23 MB | avg_work_us=26851 > 16667us (missed 60fps); max_work_us=49467 > 45000us (interactive frame hitch) |
+| `affine` | Vue Vapor | 8/15 | FAIL | FAIL | 1122 ms | 70.38 ms | 179.28 ms | 0.51 MB | avg_work_us=70380 > 16667us (missed 60fps); max_work_us=179277 > 45000us (interactive frame hitch) |
+| `affine` | Svelte 5 | 15/15 | PASS | FAIL | 881 ms | 40.71 ms | 67.82 ms | 0.38 MB | avg_work_us=40708 > 16667us (missed 60fps); max_work_us=67823 > 45000us (interactive frame hitch) |
+| `affine` | Effect UI | 12/15 | PASS | FAIL | 6836 ms | 88.76 ms | 126.23 ms | 1.04 MB | avg_work_us=88764 > 16667us (missed 60fps); max_work_us=126233 > 45000us (interactive frame hitch) |
+| `affine` | Vanilla | 6/15 | PASS | PASS | 420 ms | 11.14 ms | 32.70 ms | 0.20 MB | — |
+| `affine` | React 19 | 15/15 | FAIL | FAIL | 1004 ms | 55.39 ms | 78.18 ms | 0.47 MB | avg_work_us=55394 > 16667us (missed 60fps); max_work_us=78177 > 45000us (interactive frame hitch) |
+| `affine` | Angular 22 | 8/15 | FAIL | FAIL | — | — | — | — | PocketJS-bench.jsonl was empty |

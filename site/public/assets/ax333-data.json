@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T10:31:56.303Z",
+  "generatedAt": "2026-12-01T14:26:35.031Z",
   "tasks": [
     "clear",
     "linear",
@@ -532,6 +532,138 @@
       }
     },
     {
+      "fw": "react",
+      "label": "React 19",
+      "rawAvg": 97.2,
+      "modernAvg": 84.7,
+      "physics333Avg": 62.6,
+      "checksPassed": 67,
+      "checksTotal": 69,
+      "perfPassCount": 3,
+      "pspCount": 1,
+      "telemetryCount": 4,
+      "meanEvalMs": 1015,
+      "meanAvgWorkMs": 13.74,
+      "worstPeakWorkMs": 89.28,
+      "meanArenaMb": 0.48,
+      "meanJsKb": 245,
+      "tokens": {
+        "uncachedIn": 903411,
+        "cacheRead": 10556006,
+        "output": 472009,
+        "total": 11931426,
+        "calls": 123
+      },
+      "avgTokensPerTask": 2982857,
+      "avgOutPerTask": 118002,
+      "kTokPerModernPt": 141,
+      "kTokPer333Pt": 191,
+      "kOutPerCheck": 7,
+      "cells": {
+        "clear": {
+          "task": "clear",
+          "buildOk": true,
+          "passed": 20,
+          "total": 22,
+          "rawPct": 88.9,
+          "modernPct": 88.9,
+          "physics333Pct": 88.9,
+          "perfPass": true,
+          "pspPass": true,
+          "perfFailures": [],
+          "evalMs": 974,
+          "avgWorkMs": 3.73,
+          "maxWorkMs": 22.19,
+          "arenaMb": 0.49,
+          "jsKb": 255,
+          "tokens": {
+            "uncachedIn": 240771,
+            "cacheRead": 3922632,
+            "output": 144265,
+            "total": 4307668,
+            "calls": 44
+          }
+        },
+        "linear": {
+          "task": "linear",
+          "buildOk": true,
+          "passed": 16,
+          "total": 16,
+          "rawPct": 100,
+          "modernPct": 100,
+          "physics333Pct": 69.4,
+          "perfPass": true,
+          "pspPass": false,
+          "pspFailReason": "max_work_us=64835 > 45000us (interactive frame hitch)",
+          "perfFailures": [],
+          "evalMs": 1061,
+          "avgWorkMs": 11.56,
+          "maxWorkMs": 64.83,
+          "arenaMb": 0.47,
+          "jsKb": 245,
+          "tokens": {
+            "uncachedIn": 255038,
+            "cacheRead": 2278354,
+            "output": 116793,
+            "total": 2650185,
+            "calls": 29
+          }
+        },
+        "lody": {
+          "task": "lody",
+          "buildOk": true,
+          "passed": 16,
+          "total": 16,
+          "rawPct": 100,
+          "modernPct": 100,
+          "physics333Pct": 76.6,
+          "perfPass": true,
+          "pspPass": false,
+          "pspFailReason": "max_work_us=58711 > 45000us (interactive frame hitch)",
+          "perfFailures": [],
+          "evalMs": 976,
+          "avgWorkMs": 12.35,
+          "maxWorkMs": 58.71,
+          "arenaMb": 0.47,
+          "jsKb": 236,
+          "tokens": {
+            "uncachedIn": 157163,
+            "cacheRead": 1914810,
+            "output": 94018,
+            "total": 2165991,
+            "calls": 24
+          }
+        },
+        "affine": {
+          "task": "affine",
+          "buildOk": true,
+          "passed": 15,
+          "total": 15,
+          "rawPct": 100,
+          "modernPct": 50,
+          "physics333Pct": 15.4,
+          "perfPass": false,
+          "pspPass": false,
+          "pspFailReason": "avg_work_us=27323 > 16667us (missed 60fps); max_work_us=89285 > 45000us (interactive frame hitch)",
+          "perfFailures": [
+            "liveNodes=146 > 145"
+          ],
+          "evalMs": 1050,
+          "avgWorkMs": 27.32,
+          "maxWorkMs": 89.28,
+          "arenaMb": 0.49,
+          "jsKb": 244,
+          "tokens": {
+            "uncachedIn": 250439,
+            "cacheRead": 2440210,
+            "output": 116933,
+            "total": 2807582,
+            "calls": 26
+          }
+        }
+      }
+    },
+    {
       "fw": "effect-ui",
       "label": "Effect UI",
       "rawAvg": 100,
@@ -658,138 +790,6 @@
             "output": 122156,
             "total": 5282870,
             "calls": 41
-          }
-        }
-      }
-    },
-    {
-      "fw": "react",
-      "label": "React 19",
-      "rawAvg": 78.6,
-      "modernAvg": 66.1,
-      "physics333Avg": 44,
-      "checksPassed": 51,
-      "checksTotal": 69,
-      "perfPassCount": 3,
-      "pspCount": 1,
-      "telemetryCount": 4,
-      "meanEvalMs": 1014,
-      "meanAvgWorkMs": 13.73,
-      "worstPeakWorkMs": 89.28,
-      "meanArenaMb": 0.48,
-      "meanJsKb": 245,
-      "tokens": {
-        "uncachedIn": 903411,
-        "cacheRead": 10556006,
-        "output": 472009,
-        "total": 11931426,
-        "calls": 123
-      },
-      "avgTokensPerTask": 2982857,
-      "avgOutPerTask": 118002,
-      "kTokPerModernPt": 181,
-      "kTokPer333Pt": 271,
-      "kOutPerCheck": 9.3,
-      "cells": {
-        "clear": {
-          "task": "clear",
-          "buildOk": true,
-          "passed": 4,
-          "total": 22,
-          "rawPct": 14.6,
-          "modernPct": 14.6,
-          "physics333Pct": 14.6,
-          "perfPass": true,
-          "pspPass": true,
-          "perfFailures": [],
-          "evalMs": 971,
-          "avgWorkMs": 3.69,
-          "maxWorkMs": 22.19,
-          "arenaMb": 0.49,
-          "jsKb": 254,
-          "tokens": {
-            "uncachedIn": 240771,
-            "cacheRead": 3922632,
-            "output": 144265,
-            "total": 4307668,
-            "calls": 44
-          }
-        },
-        "linear": {
-          "task": "linear",
-          "buildOk": true,
-          "passed": 16,
-          "total": 16,
-          "rawPct": 100,
-          "modernPct": 100,
-          "physics333Pct": 69.4,
-          "perfPass": true,
-          "pspPass": false,
-          "pspFailReason": "max_work_us=64835 > 45000us (interactive frame hitch)",
-          "perfFailures": [],
-          "evalMs": 1061,
-          "avgWorkMs": 11.56,
-          "maxWorkMs": 64.83,
-          "arenaMb": 0.47,
-          "jsKb": 245,
-          "tokens": {
-            "uncachedIn": 255038,
-            "cacheRead": 2278354,
-            "output": 116793,
-            "total": 2650185,
-            "calls": 29
-          }
-        },
-        "lody": {
-          "task": "lody",
-          "buildOk": true,
-          "passed": 16,
-          "total": 16,
-          "rawPct": 100,
-          "modernPct": 100,
-          "physics333Pct": 76.6,
-          "perfPass": true,
-          "pspPass": false,
-          "pspFailReason": "max_work_us=58711 > 45000us (interactive frame hitch)",
-          "perfFailures": [],
-          "evalMs": 976,
-          "avgWorkMs": 12.35,
-          "maxWorkMs": 58.71,
-          "arenaMb": 0.47,
-          "jsKb": 236,
-          "tokens": {
-            "uncachedIn": 157163,
-            "cacheRead": 1914810,
-            "output": 94018,
-            "total": 2165991,
-            "calls": 24
-          }
-        },
-        "affine": {
-          "task": "affine",
-          "buildOk": true,
-          "passed": 15,
-          "total": 15,
-          "rawPct": 100,
-          "modernPct": 50,
-          "physics333Pct": 15.4,
-          "perfPass": false,
-          "pspPass": false,
-          "pspFailReason": "avg_work_us=27323 > 16667us (missed 60fps); max_work_us=89285 > 45000us (interactive frame hitch)",
-          "perfFailures": [
-            "liveNodes=146 > 145"
-          ],
-          "evalMs": 1050,
-          "avgWorkMs": 27.32,
-          "maxWorkMs": 89.28,
-          "arenaMb": 0.49,
-          "jsKb": 244,
-          "tokens": {
-            "uncachedIn": 250439,
-            "cacheRead": 2440210,
-            "output": 116933,
-            "total": 2807582,
-            "calls": 26
           }
         }
       }
@@ -1850,8 +1850,8 @@
         "clear": {
           "clear": 1,
           "linear": 0,
-          "lody": -0.32,
-          "affine": 0.32
+          "lody": -0.23,
+          "affine": 0.17
         },
         "linear": {
           "clear": 0,
@@ -1860,13 +1860,13 @@
           "affine": 0
         },
         "lody": {
-          "clear": -0.32,
+          "clear": -0.23,
           "linear": 0,
           "lody": 1,
           "affine": 0.24
         },
         "affine": {
-          "clear": 0.32,
+          "clear": 0.17,
           "linear": 0,
           "lody": 0.24,
           "affine": 1
@@ -1875,24 +1875,24 @@
       "physics333": {
         "clear": {
           "clear": 1,
-          "linear": 0.75,
-          "lody": 0.7,
-          "affine": 0.94
+          "linear": 0.66,
+          "lody": 0.71,
+          "affine": 0.73
         },
         "linear": {
-          "clear": 0.75,
+          "clear": 0.66,
           "linear": 1,
           "lody": 0.98,
           "affine": 0.81
         },
         "lody": {
-          "clear": 0.7,
+          "clear": 0.71,
           "linear": 0.98,
           "lody": 1,
           "affine": 0.76
         },
         "affine": {
-          "clear": 0.94,
+          "clear": 0.73,
           "linear": 0.81,
           "lody": 0.76,
           "affine": 1

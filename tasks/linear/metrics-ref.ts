@@ -14,8 +14,13 @@ export const VIEW_BTN_RECTS = {
   backlog: { x: 6, y: 96, w: 96, h: 28 },
 } as const;
 
+export const PRIO_FILTER_RECT = { x: 6, y: 134, w: 96, h: 28 } as const;
+export const SORT_BTN_RECT = { x: 6, y: 168, w: 96, h: 28 } as const;
 export const OFFLINE_BTN_RECT = { x: 6, y: 204, w: 96, h: 28 } as const;
 export const PALETTE_BTN_RECT = { x: 6, y: 236, w: 96, h: 28 } as const;
+
+export const BLOCKER_JUMP_RECT = { x: 114, y: 204, w: 120, h: 28 } as const;
+export const BLOCKER_FORCE_RECT = { x: 246, y: 204, w: 120, h: 28 } as const;
 
 export const FILTER_RECTS = {
   all: { x: 114, y: 4, w: 48, h: 24 },

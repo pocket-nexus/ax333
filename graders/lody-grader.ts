@@ -20,13 +20,24 @@ import { resolveDifficulty, type DifficultyConfig } from "../lib/difficulty.ts";
 import { runPspGate, type PspGateResult } from "../lib/psp-gate.ts";
 import { __packTouch, bootBundle, treeHasText, type EvalSimWorld } from "../lib/sim-runner.ts";
 import {
+  assertAnimatedTransition,
+  assertAquaTheme,
+  assertBoxesDisjoint,
+  assertIdleLeakFree,
+  countTextOccurrences,
+  findTextScreenLayout,
+} from "./invariants.ts";
+import {
   APPROVE_ALL_RECT,
   APPROVE_BTN_RECT,
   ARCHIVE_BTN_RECT,
+  DIFF_ACCEPT_RECT,
+  DIFF_REJECT_RECT,
   DIFF_TAB_BTN_RECT,
   MACHINE_FILTER_RECT,
   NEW_TAB_BTN_RECT,
   ORGANIZE_BTN_RECT,
+  PIN_SPLIT_BTN_RECT,
   QUEUE_TURN_RECT,
   SCREEN_H,
   SCREEN_W,
@@ -163,6 +174,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
             if (px[i] > 10 || px[i + 1] > 10 || px[i + 2] > 10) nonBlack++;
           }
           assert(nonBlack > 4000, `rendered frame appears blank (nonBlack=${nonBlack})`);
+          assertAquaTheme(world, W, H);
         }),
       );
 
@@ -197,7 +209,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
           await idle(4);
           assert(treeHasText(world.getTree(), "18/18 auth tests passed"), "tapping tool card did not expand tool output");
           await tapRect(TOOL_TOGGLE_RECT);
-          await idle(4);
+          await idle(18);
           assert(!treeHasText(world.getTree(), "18/18 auth tests passed"), "second tap did not collapse tool output");
         }),
       );
@@ -206,7 +218,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
         await runCheck("lody_p1_approval_flow", 1, 18, async () => {
           assert(treeHasText(world.getTree(), "deploy_staging"), 'missing pending approval "deploy_staging"');
           await tapRect(APPROVE_BTN_RECT);
-          await idle(6);
+          await idle(18);
           const tree = world.getTree();
           assert(!treeHasText(tree, "Approval: deploy_staging"), "approval card stayed visible after Approve");
           assert(treeHasText(tree, "Approved: deploy_staging"), 'transcript missing "Approved: deploy_staging" confirmation');
@@ -232,7 +244,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
           tree = world.getTree();
           assert(treeHasText(tree, "Queued (1)"), 'tapping "Queue Turn" did not show "Queued (1)"');
           await tapRect(WITHDRAW_BTN_RECT);
-          await idle(4);
+          await idle(18);
           assert(!treeHasText(world.getTree(), "Queued (1)"), 'tapping "Withdraw" did not remove queued message');
         }),
       );
@@ -244,7 +256,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
           await idle(4);
           assert(treeHasText(world.getTree(), "src/auth.ts"), 'tapping "Diff" did not reveal diff file "src/auth.ts"');
           await tapRect(DIFF_TAB_BTN_RECT);
-          await idle(4);
+          await idle(18);
           assert(!treeHasText(world.getTree(), "src/auth.ts"), 'second "Diff" tap did not hide Diff panel');
 
           // Press BTN.DOWN -> moves active session from sess-1 to sess-1a ("Auth sub-tab")
@@ -318,7 +330,7 @@ async function runPhase2Suite(jsPath: string, pakPath: string): Promise<CheckRes
 
           // Tap Undo Archive -> restores "Refactor auth" and hides toast
           await tapRect(UNDO_ARCHIVE_RECT);
-          await idle(6);
+          await idle(18);
           tree = world.getTree();
           assert(treeHasText(tree, "Refactor auth"), 'tapping "Undo Archive" did not restore session');
           assert(!treeHasText(tree, "Undo Archive"), '"Undo Archive" toast stayed visible after undo');
@@ -346,7 +358,7 @@ async function runPhase2Suite(jsPath: string, pakPath: string): Promise<CheckRes
         await runCheck("lody_p2_approve_all", 2, 35, async () => {
           assert(treeHasText(world.getTree(), "Approve All (2)"), 'missing "Approve All (2)" button');
           await tapRect(APPROVE_ALL_RECT);
-          await idle(6);
+          await idle(18);
           const tree = world.getTree();
           assert(!treeHasText(tree, "Approve All"), '"Approve All" button stayed visible after approving all');
           assert(!treeHasText(tree, "[ASK]"), 'sidebar still shows "[ASK]" badge after Approve All');
@@ -378,7 +390,7 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
     try {
       await idle(6);
       checks.push(
-        await runCheck("lody_p3_concurrent_streams", 3, 35, async () => {
+        await runCheck("lody_p3_concurrent_streams", 3, 25, async () => {
           // Expand tool card in sess-1
           await tapRect(TOOL_TOGGLE_RECT);
           await idle(3);
@@ -415,7 +427,7 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
     try {
       await idle(6);
       checks.push(
-        await runCheck("lody_p3_queue_auto_drain", 3, 35, async () => {
+        await runCheck("lody_p3_queue_auto_drain", 3, 25, async () => {
           // Start active stream on sess-1 -> immediately queue "Follow-up lint" -> do NOT withdraw!
           await tapRect(SEND_TURN_RECT);
           await idle(4);
@@ -441,7 +453,7 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
     try {
       await idle(6);
       checks.push(
-        await runCheck("lody_p3_spawn_subtab_composition", 3, 30, async () => {
+        await runCheck("lody_p3_spawn_subtab_composition", 3, 25, async () => {
           assert(treeHasText(world.getTree(), "+ Tab"), 'missing "+ Tab" button in chat header');
           await tapRect(NEW_TAB_BTN_RECT);
           await idle(4);
@@ -466,6 +478,220 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
           await pressBtn(BTN.DOWN);
           await idle(4);
           assert(treeHasText(world.getTree(), "restart_gpu_pool") || treeHasText(world.getTree(), "Lower batch size"), "BTN.DOWN did not skip collapsed children to reach sess-2");
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 4: Zero-touch gamepad a11y + smooth motion (tool toggle, Diff animation, Approve, Send Turn, collapse, +Tab)
+  {
+    const world = await boot();
+    const { idle, pressBtn } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("lody_p3_gamepad_a11y_and_motion", 3, 25, async () => {
+          // Toggle Tool Call card via BTN.TRIANGLE
+          await pressBtn(BTN.TRIANGLE);
+          await idle(6);
+          assert(
+            treeHasText(world.getTree(), "18/18 auth tests passed"),
+            "BTN.TRIANGLE did not expand Tool Call card output",
+          );
+          await pressBtn(BTN.TRIANGLE);
+          await idle(4);
+
+          // Toggle Right Diff panel via BTN.SQUARE with smooth native animation
+          await assertAnimatedTransition(
+            world,
+            () => idle(1),
+            () => pressBtn(BTN.SQUARE),
+            "Lody BTN.SQUARE Diff panel transition",
+            16,
+          );
+          assert(treeHasText(world.getTree(), "src/auth.ts"), "BTN.SQUARE did not open Right Diff panel");
+          await pressBtn(BTN.SQUARE);
+          await idle(8);
+
+          // Approve pending approval on sess-1 purely via BTN.CIRCLE
+          await pressBtn(BTN.CIRCLE);
+          await idle(6);
+          assert(
+            treeHasText(world.getTree(), "Approved:"),
+            "BTN.CIRCLE did not approve pending approval on sess-1",
+          );
+
+          // Second BTN.CIRCLE triggers Send Turn -> streams reply
+          await pressBtn(BTN.CIRCLE);
+          await idle(36);
+          assert(
+            treeHasText(world.getTree(), "Check failing test"),
+            "BTN.CIRCLE on idle session did not trigger Send Turn",
+          );
+
+          // BTN.START spawns child sub-tab ("Sub-tab 1") & BTN.LEFT collapses children
+          await pressBtn(BTN.START);
+          await idle(4);
+          assert(treeHasText(world.getTree(), "Sub-tab 1"), "BTN.START did not spawn child Sub-tab 1");
+          await pressBtn(BTN.LEFT);
+          await idle(4);
+          assert(
+            !treeHasText(world.getTree(), "Auth sub-tab") && !treeHasText(world.getTree(), "Sub-tab 1"),
+            "BTN.LEFT did not collapse child rows on parent session",
+          );
+          await pressBtn(BTN.DOWN);
+          await idle(4);
+          assert(
+            treeHasText(world.getTree(), "restart_gpu_pool") || treeHasText(world.getTree(), "Lower batch size"),
+            "BTN.DOWN after BTN.LEFT collapse did not skip children to sess-2",
+          );
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 5: Cascading Tree Archive/Undo + Rapid Double-Tap Approve Idempotency
+  {
+    const world = await boot();
+    const { idle, tap, tapRect } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("lody_p3_cascading_archive_undo_and_idempotency", 3, 35, async () => {
+          // Spawn a second child under sess-1 -> now sess-1 has "Auth sub-tab" AND "Sub-tab 1"
+          await tapRect(NEW_TAB_BTN_RECT);
+          await idle(6);
+          assert(treeHasText(world.getTree(), "Sub-tab 1"), "failed to spawn Sub-tab 1 before cascading archive");
+          // Explicitly re-select parent sess-1 (row 0) in case "+ Tab" auto-focused the child tab
+          const r0 = SESSION_ROW_RECT(0);
+          await tap(r0.x + 80, Math.round(r0.y + r0.h / 2));
+          await idle(6);
+
+          // Archive parent sess-1 -> MUST cascade-archive Auth sub-tab AND Sub-tab 1 (no orphaned children!)
+          await tapRect(ARCHIVE_BTN_RECT);
+          await idle(12);
+          let tree = world.getTree();
+          assert(!treeHasText(tree, "Refactor auth"), "parent sess-1 still visible after Archive");
+          assert(
+            !treeHasText(tree, "Auth sub-tab") && !treeHasText(tree, "Sub-tab 1"),
+            "archiving parent sess-1 left orphaned child tabs in sidebar",
+          );
+          assert(treeHasText(tree, "Undo Archive"), "cascading Archive did not show Undo Archive toast");
+
+          // Undo Archive -> restores parent AND both children atomically!
+          await tapRect(UNDO_ARCHIVE_RECT);
+          await idle(18);
+          tree = world.getTree();
+          assert(
+            treeHasText(tree, "Refactor auth") && treeHasText(tree, "Auth sub-tab") && treeHasText(tree, "Sub-tab 1"),
+            "Undo Archive did not atomically restore parent + all child tabs",
+          );
+
+          // Double-tap Approve rapidly (back-to-back) -> "Approved: deploy_staging" must appear EXACTLY once!
+          await tapRect(APPROVE_BTN_RECT);
+          await tapRect(APPROVE_BTN_RECT);
+          await idle(18);
+          const count = countTextOccurrences(world, "Approved: deploy_staging");
+          assert(count === 1, `rapid double-tap Approve was not idempotent (expected 1 confirmation, got ${count})`);
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 6: Interactive Diff Hunk Accept/Reject + Workspace Reflow Geometry Invariant
+  {
+    const world = await boot();
+    const { idle, tapRect } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("lody_p3_interactive_diff_hunks_and_reflow", 3, 35, async () => {
+          await tapRect(DIFF_TAB_BTN_RECT);
+          await idle(8);
+          let tree = world.getTree();
+          assert(treeHasText(tree, "Diff (2)") && treeHasText(tree, "src/auth.ts"), "Diff panel did not open with 2 files");
+          assert(treeHasText(tree, "+61 -15") || (treeHasText(tree, "+61") && treeHasText(tree, "-15")), 'Diff header missing aggregate "+61 -15" delta');
+
+          // Geometry reflow check: Diff file box must sit in right panel (x >= 344) and NOT overlap Approve button
+          const diffBox = findTextScreenLayout(world, "src/auth.ts");
+          const approveBox = findTextScreenLayout(world, "Approve");
+          assert(diffBox !== null && diffBox.x >= 344, `Diff file box not inside right panel (x=${diffBox?.x})`);
+          if (diffBox && approveBox) assertBoxesDisjoint(approveBox, diffBox, "Approve button vs Diff panel");
+
+          // Accept first file (src/auth.ts) -> Diff (1), +19 -4, transcript shows "Accepted: src/auth.ts"
+          await tapRect(DIFF_ACCEPT_RECT(0));
+          await idle(8);
+          tree = world.getTree();
+          assert(treeHasText(tree, "Diff (1)"), 'Accepting src/auth.ts did not update header to "Diff (1)"');
+          assert(treeHasText(tree, "+19 -4") || (treeHasText(tree, "+19") && treeHasText(tree, "-4")), 'Accepting src/auth.ts did not update remaining delta to "+19 -4"');
+          assert(treeHasText(tree, "Accepted: src/auth.ts"), 'transcript missing "Accepted: src/auth.ts"');
+
+          // Reject remaining file (src/token.ts) -> Diff (0), transcript shows "Rejected: src/token.ts"
+          await tapRect(DIFF_REJECT_RECT(0));
+          await idle(8);
+          tree = world.getTree();
+          assert(treeHasText(tree, "Diff (0)"), 'Rejecting src/token.ts did not update header to "Diff (0)"');
+          assert(treeHasText(tree, "Rejected: src/token.ts"), 'transcript missing "Rejected: src/token.ts"');
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 7: Split Pin Dual-Session View + Rapid Switching Leak Check
+  {
+    const world = await boot();
+    const { idle, tap, tapRect, pressBtn } = makeDriver(world);
+    try {
+      await idle(6);
+      checks.push(
+        await runCheck("lody_p3_split_pin_dual_stream_and_leaks", 3, 35, async () => {
+          assert(treeHasText(world.getTree(), "Pin"), 'missing "Pin" split-view button in header');
+          // Pin sess-1 ("Refactor auth"), then select sess-3 ("Eval harness", row 3)
+          await tapRect(PIN_SPLIT_BTN_RECT);
+          await idle(6);
+          assert(treeHasText(world.getTree(), "Unpin"), 'tapping "Pin" did not toggle button to "Unpin"');
+
+          const r3 = SESSION_ROW_RECT(3); // sess-3 ("Eval harness")
+          await tap(r3.x + 80, Math.round(r3.y + r3.h / 2));
+          await idle(8);
+
+          // Start streaming on sess-3 while sess-1 remains pinned side-by-side!
+          await tapRect(SEND_TURN_RECT);
+          await idle(36);
+          const tree = world.getTree();
+          assert(
+            treeHasText(tree, "Updated auth middleware") && (treeHasText(tree, "Done!") || treeHasText(tree, "Check failing test")),
+            "Split Pin view did not render pinned sess-1 and active sess-3 live messages simultaneously",
+          );
+          const leftBox = findTextScreenLayout(world, "Updated auth middleware");
+          const rightBox =
+            findTextScreenLayout(world, "Done!") ??
+            findTextScreenLayout(world, "Check failing test");
+          if (leftBox && rightBox) {
+            assert(
+              leftBox.x < rightBox.x - 40,
+              `Split panes not laid out side-by-side (leftX=${leftBox.x}, rightX=${rightBox.x})`,
+            );
+            assertBoxesDisjoint(leftBox, rightBox, "Split left pane vs right pane");
+          }
+
+          // Unpin & rapidly switch sessions 5 times -> verify zero leaked timers/HostOps
+          await tapRect(PIN_SPLIT_BTN_RECT);
+          await idle(6);
+          assert(treeHasText(world.getTree(), "Pin"), 'tapping "Unpin" did not return to "Pin"');
+          for (let i = 0; i < 3; i++) {
+            await pressBtn(BTN.DOWN);
+            await pressBtn(BTN.UP);
+          }
+          await assertIdleLeakFree(world, idle, "Lody after split-pin + rapid session switches", 20, 1);
         }),
       );
     } finally {
@@ -499,7 +725,7 @@ export async function gradeLodyWorkspace(
         ? { phase2Score: 0, phase2Max: 100, phase2PassCount: 0, phase2Total: 3 }
         : {}),
       ...(includePhase3
-        ? { phase3Score: 0, phase3Max: 100, phase3PassCount: 0, phase3Total: 3 }
+        ? { phase3Score: 0, phase3Max: 100, phase3PassCount: 0, phase3Total: 7 }
         : {}),
       perfGatePassed: false,
       perfGateFailures: ["build failed"],

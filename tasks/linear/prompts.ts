@@ -18,7 +18,7 @@ Start by reading \`FRAMEWORK_GUIDE.md\` and the shared domain modules already pr
 ## Functional & Architectural Requirements (Phase 1)
 
 ### 1. Three-Pane Windows 98 Classic Workbench (\`480x272\`, Windowed List)
-- Style the app in authentic **Windows 98 Classic** using the \`WIN98\` tokens from \`src/domain/theme.ts\` (\`#c0c0c0\` chrome, \`#000080 -> #1084d0\` navy titlebars, raised 3D beveled buttons, sunken white ListView well, cream \`#ffffe1\` pending/error wells, zero \`rounded*\` on beveled elements, zero overflow).
+- **Theme Compliance (Graded!)**: Style the app in authentic **Windows 98 Classic** using the \`WIN98\` tokens from \`src/domain/theme.ts\` (\`#c0c0c0\` chrome, \`#000080 -> #1084d0\` navy titlebars, raised 3D \`bevel-*\` buttons, sunken white ListView well, cream \`#ffffe1\` pending/error wells, zero \`rounded*\` on beveled elements, zero overflow). Do NOT fall back to dark-mode Tailwind classes!
 - **Left Sidebar** (\`w: 108\`):
   - Three view tabs at \`VIEW_BTN_RECTS.inbox\`, \`VIEW_BTN_RECTS.active\`, \`VIEW_BTN_RECTS.backlog\` showing tab name + live count (e.g. \`"Inbox (11)"\`, \`"Active (22)"\`, \`"Backlog (27)"\`). Counts MUST update at **0ms** when any issue changes status!
   - Sync queue badge showing \`"Pending: " + pendingCount\` (starts at \`"Pending: 0"\`).
@@ -26,8 +26,9 @@ Start by reading \`FRAMEWORK_GUIDE.md\` and the shared domain modules already pr
 - **Top Filter Bar** (\`x: 108..480, y: 0..32\`):
   - Three filter buttons at \`FILTER_RECTS.all\` (\`"All"\`), \`FILTER_RECTS.auth\` (\`"Auth"\`), \`FILTER_RECTS.perf\` (\`"Perf"\`).
 - **Windowed Issue List** (\`x: 108..312, y: 32..244\`):
-  - There are **60 issues** in total. You MUST window the rendered list to at most \`VISIBLE_ROWS = 8\` rows (computed from \`scrollOffset\` / \`selectedIndex\`) so total live native nodes stay lean (\`<= 150\` nodes for the entire app!).
-  - Render each visible row at \`LIST_ROW_RECT(i)\` displaying \`issue.id\`, \`statusCode(issue.status)\`, \`priorityCode(issue.priority)\`, and \`issue.title\`.
+  - There are **60 issues** in total. You MUST window the rendered list to at most \`VISIBLE_ROWS = 8\` rows (prefer reusing 8 fixed row slots in place so switching view tabs never tears down & remounts 8 rows in one frame!) so total live native nodes stay lean (\`<= 145\` nodes for the entire app!).
+  - Filter visible list items dynamically with \`matchesView(issue, activeView) && matchesFilter(issue, activeFilter)\` so changing an issue's status immediately moves it out of \`"inbox"\` into \`"active"\` at 0ms!
+  - Render each visible row at \`LIST_ROW_RECT(i)\` displaying \`issue.id\`, \`statusCode(issue.status)\`, \`priorityCode(issue.priority)\`, and \`issue.title\` (with padding on the wrapping \`<View>\`, NOT on leaf \`<Text>\`).
   - Tapping a visible row selects that issue in the right detail pane.
 - **Right Detail Pane** (\`x: 312..480, y: 32..244\`):
   - Displays selected issue's \`id\`, \`title\`, \`status\`, \`priority\`, \`assignee\`, and sync status (\`"Synced"\` / \`"Saving..."\` / \`"Failed"\`).
@@ -52,9 +53,16 @@ Start by reading \`FRAMEWORK_GUIDE.md\` and the shared domain modules already pr
 - When toggled \`"Offline"\`, optimistic mutations STILL apply immediately (0ms) to the UI, and \`syncClient.mutateIssue(...)\` queues them so \`"Pending: N"\` increments live.
 - When toggled back \`"Online"\`, the queue flushes (\`"Pending: 0"\`), local mutations commit cleanly, AND \`syncClient.onRemoteDelta\` delivers a remote update to \`LIN-5\` (\`assignee: "RemoteBob"\`, \`priority: "urgent"\`) which MUST merge into the live store without losing any local edits!
 
-### 5. Hardware Button Dual-Modality & Performance Budget
-- Support \`BTN.DOWN\` / \`BTN.UP\` (moving selected issue index and scrolling the 8-row window to keep selection visible!) and \`BTN.CIRCLE\` (triggering \`"Next Status"\` on the selected issue) via edge-detected \`onFrame(buttons)\` / \`useFrame(buttons)\`.
-- Keep **idle frames at 0 HostOps** and total live nodes \`<= 150\` so it passes real Sony PSP 333MHz 60fps emulation!
+### 5. Full Gamepad Accessibility (Zero-Touch Parity), Smooth Motion & Performance Budget
+- Support full hardware button control via edge-detected \`onFrame(buttons)\` / \`useFrame(buttons)\`:
+  - \`BTN.DOWN\` / \`BTN.UP\`: move selected issue index (keeping selection visible in the 8-row window) with **smooth native animation** (\`animate()\` on a selection indicator/detail transition or kinetic \`createScroller\`, NOT \`immediate: true\`!).
+  - \`BTN.CIRCLE\`: trigger \`"Next Status"\` on the selected issue.
+  - \`BTN.TRIANGLE\`: trigger \`"Cycle Priority"\` on the selected issue.
+  - \`BTN.SQUARE\`: trigger \`"Assign Me"\` on the selected issue.
+  - \`BTN.LTRIGGER\` / \`BTN.RTRIGGER\`: switch active View tab (\`inbox\` <-> \`active\` <-> \`backlog\`).
+  - \`BTN.SELECT\`: cycle Filter (\`all\` -> \`auth\` -> \`perf\` -> \`all\`).
+  - \`BTN.CROSS\`: when a \`"Retry"\` error banner is visible, trigger Retry!
+- Keep **idle frames at 0 HostOps**, active interaction ops \`<= 25/f\`, interactive frame peaks \`<= 45 ms\`, and total live nodes \`<= 145\` so it passes real Sony PSP 333MHz 60fps emulation!
 
 Run \`bun run check\`, \`bun run build\`, and \`bun run sim\` to verify everything compiles and runs cleanly.`;
 
@@ -64,20 +72,21 @@ Check \`src/domain/linear-metrics.ts\` for \`PALETTE_BTN_RECT\`, \`PALETTE_ITEM_
 
 ## Phase 2 Requirements
 
-### 1. Command Palette (\`Cmd+K\` / \`BTN.START\`)
+### 1. Command Palette (\`Cmd+K\` / \`BTN.START\`, Full Gamepad Support)
 - Render a \`"Cmd+K"\` button in the sidebar at \`PALETTE_BTN_RECT\` (\`x: 6, y: 236, w: 96, h: 28\`).
-- Tapping \`"Cmd+K"\` (or pressing \`BTN.START\`) opens a high-priority Command Palette modal overlay displaying 4 executable actions at \`PALETTE_ITEM_RECT(0..3)\`:
+- Tapping \`"Cmd+K"\` (or pressing \`BTN.START\`) opens a high-priority Command Palette modal overlay (with smooth \`animate()\` entrance!) displaying 4 executable actions at \`PALETTE_ITEM_RECT(0..3)\`:
   - \`0\`: \`"Mark Done"\` — sets the currently selected issue's status to \`"done"\` optimistically via \`mutateIssue\` and closes the palette.
   - \`1\`: \`"Set Urgent"\` — sets the currently selected issue's priority to \`"urgent"\` optimistically via \`mutateIssue\` and closes the palette.
   - \`2\`: \`"Go to Backlog"\` — switches active view tab to \`"backlog"\` and closes the palette.
   - \`3\`: \`"Toggle Offline"\` — toggles offline/online state and closes the palette.
-- Tapping any item (or pressing \`BTN.CROSS\` to dismiss) closes the palette cleanly.
+- **Gamepad a11y (Graded!)**: While Command Palette is open, \`BTN.UP\` / \`BTN.DOWN\` moves a highlighted palette cursor (\`0..3\`), \`BTN.CIRCLE\` executes the focused action & closes the palette, and \`BTN.CROSS\` or \`BTN.START\` dismisses the palette cleanly.
 
-### 2. Optimistic Conflict Resolution Modal (\`LIN-4\`)
+### 2. Optimistic Conflict Resolution Modal (\`LIN-4\`, Zero Gamepad Deadlock!)
 - Remember \`LinearSyncClient\` returns \`{ ok: false, error: "Conflict", conflictServerIssue }\` on the first non-forced mutation of \`LIN-4\`.
-- When a mutation settles with \`conflictServerIssue\`, open a high-priority Conflict Resolution modal displaying \`"Conflict"\`, the conflicting issue id (\`"LIN-4"\`), and two buttons:
+- When a mutation settles with \`conflictServerIssue\`, open a high-priority Conflict Resolution modal (with smooth \`animate()\` entrance!) displaying \`"Conflict"\`, the conflicting issue id (\`"LIN-4"\`), and two buttons:
   - \`CONFLICT_KEEP_MINE_RECT\`: \`"Keep Mine"\` — re-dispatches the local patch with \`{ forceOverwrite: true }\`, keeps the local optimistic state, and closes the modal.
   - \`CONFLICT_USE_SERVER_RECT\`: \`"Use Server"\` — adopts \`conflictServerIssue\` into the live store and closes the modal.
+- **CRITICAL — Zero Gamepad Deadlock (Graded!)**: While the Conflict Modal is open, hardware buttons MUST resolve it without touch: \`BTN.LEFT\` / \`BTN.RIGHT\` toggles focus between \`"Keep Mine"\` (default) and \`"Use Server"\`, \`BTN.CIRCLE\` confirms the focused button, and \`BTN.CROSS\` selects \`"Use Server"\` and closes the modal. NEVER return early and swallow all buttons!
 
 ### 3. Multi-Select Bulk Triage with Partial Failure Rollback
 - Render a \`"Select"\` toggle button in the top bar at \`SELECT_BTN_RECT\` (\`x: 344, y: 4, w: 62, h: 24\`).
@@ -92,7 +101,7 @@ Run \`bun run check\`, \`bun run build\`, and \`bun run sim\`.`;
 
 export const LINEAR_PHASE3_PROMPT = `Now execute **Phase 3 (Compound Concurrency, Deep Windowing & Modal Isolation)** on top of your Phase 1 + Phase 2 Pocket Linear app without breaking ANY prior checks or performance/PSP budgets!
 
-Check \`src/domain/linear-metrics.ts\` for \`UNDO_BTN_RECT\` (\`x: 282, y: 4, w: 58, h: 24\`) and \`REDO_BTN_RECT\` (\`x: 410, y: 4, w: 62, h: 24\`).
+Check \`src/domain/linear-metrics.ts\` for \`UNDO_BTN_RECT\` (\`x: 282, y: 4, w: 58, h: 24\`), \`REDO_BTN_RECT\` (\`x: 410, y: 4, w: 62, h: 24\`), \`PRIO_FILTER_RECT\` (\`x: 6, y: 134, w: 96, h: 28\`), \`SORT_BTN_RECT\` (\`x: 6, y: 168, w: 96, h: 28\`), \`BLOCKER_JUMP_RECT\` (\`x: 114, y: 204, w: 120, h: 28\`), and \`BLOCKER_FORCE_RECT\` (\`x: 246, y: 204, w: 120, h: 28\`).
 
 ## Phase 3 Requirements
 
@@ -107,8 +116,25 @@ Check \`src/domain/linear-metrics.ts\` for \`UNDO_BTN_RECT\` (\`x: 282, y: 4, w:
 - Tapping \`"Undo"\` dispatches an optimistic mutation restoring \`prevPatch\` and pushes the entry to Redo; tapping \`"Redo"\` re-applies \`nextPatch\`.
 - **Compound Offline Race**: If the user goes Offline, mutates \`LIN-1\` AND \`LIN-2\`, and reconnects: \`LIN-1\` commits, \`LIN-2\` fails 503 and rolls back (exposing \`"Retry"\`), AND \`LIN-5\` remote delta (\`"RemoteBob"\`) merges cleanly — then tapping \`"Undo"\` reverts \`LIN-1\` cleanly without losing \`LIN-5\`'s remote delta!
 
-### 3. Strict Modal Hit-Blocking & "Keep Mine" Force-Overwrite
-- Whenever the Conflict Modal OR Command Palette is open, register a full-screen (\`0, 0, 480, 272\`) modal backdrop gesture BEFORE the modal's own buttons (and AFTER all background workspace gestures) so tapping behind the modal at \`LIST_ROW_RECT(0)\` or \`DETAIL_NEXT_STATUS_RECT\` NEVER leaks through to change selection or mutate an issue!
-- Verify \`"Keep Mine"\` (\`CONFLICT_KEEP_MINE_RECT\`) on \`LIN-4\` re-dispatches the local optimistic patch with \`{ forceOverwrite: true }\` so the local value commits on the server and survives!
+### 3. Strict Modal Hit-Blocking & Field-Level 3-Way Auto-Merge vs Same-Field Conflict
+- Whenever the Conflict Modal, Blocker Guard, OR Command Palette is open, register a full-screen (\`0, 0, 480, 272\`) modal backdrop gesture BEFORE the modal's own buttons (and AFTER all background workspace gestures) so tapping behind the modal at \`LIST_ROW_RECT(0)\` or \`DETAIL_NEXT_STATUS_RECT\` NEVER leaks through to change selection or mutate an issue!
+- **3-Way Field-Level Auto-Merge**: When ANY mutation returns \`conflictServerIssue\`, compare the fields changed by your local \`patch\` against the fields changed between your pre-mutation \`base\` snapshot and \`conflictServerIssue\`:
+  - If the changed fields are **disjoint** (e.g. on \`LIN-6\`, local changed \`priority\` while server changed \`assignee: "ServerEve"\`), **auto-merge silently** WITHOUT opening the Conflict Modal: apply \`{ ...conflictServerIssue, ...localPatch }\` into the live store and re-dispatch with \`{ forceOverwrite: true }\` so BOTH server's \`"ServerEve"\` AND local's \`priority\` persist!
+  - If any changed field **overlaps** (e.g. \`LIN-4\`, where both local and server changed \`priority\`), open the Conflict Modal as in Phase 2, and ensure \`"Keep Mine"\` (\`CONFLICT_KEEP_MINE_RECT\`) re-dispatches with \`{ forceOverwrite: true }\`.
+
+### 4. Blocker Dependency Guard (\`blockedBy\`)
+- \`LIN-3\` is seeded with \`blockedBy: ["LIN-1"]\`.
+- In the right detail pane, whenever the selected issue has any blocker ID whose current status is NOT \`"done"\`, display \`"Blocked by " + blockerId\` (e.g. \`"Blocked by LIN-1"\`).
+- Attempting to set a blocked issue's status to \`"done"\` (via Command Palette \`"Mark Done"\`, \`"Next Status"\`, or Bulk Done) MUST open a high-priority **Blocker Guard** modal showing \`"Blocked by LIN-1"\` and two buttons (plus gamepad parity: \`BTN.LEFT\`/\`RIGHT\` + \`BTN.CIRCLE\` confirm, \`BTN.CROSS\` dismiss):
+  - \`BLOCKER_JUMP_RECT\`: \`"Jump to Blocker"\` — closes the guard, switches to the view containing the open blocker (resetting conflicting filters if needed), selects it, and scrolls it into view!
+  - \`BLOCKER_FORCE_RECT\`: \`"Force Done"\` — overrides the guard and optimistically marks the issue \`"done"\`!
+- Once \`LIN-1\`'s status becomes \`"done"\`, \`LIN-3\` is immediately unblocked (\`"Blocked by LIN-1"\` disappears) and can be marked \`"done"\` directly without triggering the guard!
+
+### 5. Multi-Facet Filter (\`Prio: All\` / \`Prio: P0/P1\`), Live Sort (\`Sort: ID\` / \`Sort: Prio\`) & Focus Anchoring
+- In the left sidebar (between Backlog and Offline), render:
+  - \`PRIO_FILTER_RECT\` (\`x: 6, y: 134, w: 96, h: 28\`): toggles between \`"Prio: All"\` (default) and \`"Prio: P0/P1"\` (keeps only \`urgent\` / \`high\` issues, composing with View + Tag filter!).
+  - \`SORT_BTN_RECT\` (\`x: 6, y: 168, w: 96, h: 28\`): toggles between \`"Sort: ID"\` (default numeric ID order) and \`"Sort: Prio"\` (\`urgent -> high -> medium -> low\`, ties by ID).
+- **Focus Anchoring on Filter Ejection**: If mutating the currently selected issue causes it to leave the active view/filter (e.g. changing \`LIN-1\` from \`urgent\` to \`low\` while \`"Prio: P0/P1"\` is active), automatically advance selection to the next remaining visible issue in the filtered list so the detail pane never shows an orphaned/stale issue!
+- Keep **idle frames at 0 HostOps** (even after repeated rapid \`Auth -> Perf -> All\` switches — cancel stale timers cleanly with zero leaks) and \`liveNodes <= 145\`.
 
 Run \`bun run check\`, \`bun run build\`, and \`bun run sim\` and confirm zero idle HostOps and bounded live nodes.`;

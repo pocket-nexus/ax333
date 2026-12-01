@@ -45,6 +45,10 @@ export const CAMERA_STEP_PX = 40;
 export const ZOOM_STEP = 0.25;
 export const MIN_ZOOM = 0.25;
 export const MAX_ZOOM = 2.0;
+export const MIN_NODE_W = 60;
+export const MIN_NODE_H = 36;
+export const SNAP_THRESHOLD_PX = 6;
+export const RESIZE_HANDLE_SIZE = 10;
 
 export function hitRect(x: number, y: number, r: Rect): boolean {
   return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;

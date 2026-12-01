@@ -15,9 +15,17 @@ export const ORGANIZE_BTN_RECT = { x: 4, y: 4, w: 68, h: 20 } as const;
 export const MACHINE_FILTER_RECT = { x: 76, y: 4, w: 68, h: 20 } as const;
 export const APPROVE_ALL_RECT = { x: 4, y: 246, w: 140, h: 22 } as const;
 
+export const PIN_SPLIT_BTN_RECT = { x: 262, y: 4, w: 46, h: 20 } as const;
+export const NEW_TAB_BTN_RECT = { x: 312, y: 4, w: 52, h: 20 } as const;
 export const DIFF_TAB_BTN_RECT = { x: 368, y: 4, w: 50, h: 20 } as const;
 export const ARCHIVE_BTN_RECT = { x: 422, y: 4, w: 54, h: 20 } as const;
-export const NEW_TAB_BTN_RECT = { x: 312, y: 4, w: 52, h: 20 } as const;
+
+export function DIFF_ACCEPT_RECT(index: number) {
+  return { x: 356, y: 74 + index * 46, w: 54, h: 20 };
+}
+export function DIFF_REJECT_RECT(index: number) {
+  return { x: 416, y: 74 + index * 46, w: 54, h: 20 };
+}
 
 export const TOOL_TOGGLE_RECT = { x: 156, y: 92, w: 184, h: 22 } as const;
 export const APPROVE_BTN_RECT = { x: 156, y: 158, w: 84, h: 24 } as const;

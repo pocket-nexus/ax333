@@ -10,10 +10,19 @@ import { resolveDifficulty, type DifficultyConfig } from "../lib/difficulty.ts";
 import { runPspGate, type PspGateResult } from "../lib/psp-gate.ts";
 import { __packTouch, bootBundle, treeHasText, type EvalSimWorld } from "../lib/sim-runner.ts";
 import {
+  assertAnimatedTransition,
+  assertBoxesDisjoint,
+  assertIdleLeakFree,
+  assertInsideViewport,
+  findTextScreenLayout,
+} from "./invariants.ts";
+import {
   BULK_DELETE_RECT,
   BULK_DONE_RECT,
+  BULK_MOVE_RECT,
   FILTER_BTN_RECT,
   KB_H,
+  PRIORITY_FILTER_RECT,
   ROW_H,
   SCREEN_H,
   SCREEN_W,
@@ -239,13 +248,23 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
           assert(row0.nonBlack > 1000, `list row 0 appears blank (nonBlack=${row0.nonBlack})`);
           assert(row0.b > row0.r + 20, `list row 0 should be blue-tinted, got rgb(${row0.r.toFixed(0)},${row0.g.toFixed(0)},${row0.b.toFixed(0)})`);
           assert(row1.b > row1.r + 20, `list row 1 should be blue-tinted, got rgb(${row1.r.toFixed(0)},${row1.g.toFixed(0)},${row1.b.toFixed(0)})`);
+          const titleBox = findTextScreenLayout(world, "How to Use");
+          assert(
+            titleBox !== null && titleBox.x >= 8,
+            `list title "How to Use" lacks left padding (x=${titleBox?.x ?? "null"}, expected >= 8; put pl-3 on wrapping <View>, not leaf <Text>)`,
+          );
         }),
       );
 
       checks.push(
         await runCheck("p1_open_list", 1, 8, async () => {
-          await tap(160, rowCenterY(0));
-          await idle(25);
+          await assertAnimatedTransition(
+            world,
+            () => idle(1),
+            () => tap(160, rowCenterY(0)),
+            "open list transition",
+            25,
+          );
           const tree = world.getTree();
           liveNodes = Math.max(liveNodes, countTreeNodes(tree));
           assert(treeHasText(tree, "Swipe right to complete"), 'opening list 0 did not show "Swipe right to complete"');
@@ -260,6 +279,11 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
           const row0 = avgBandRgb(px, 8, ROW_H - 8);
           assert(row0.nonBlack > 1000, `todo row 0 appears blank`);
           assert(row0.r > row0.b + 40, `todo row 0 should be warm red/orange, got rgb(${row0.r.toFixed(0)},${row0.g.toFixed(0)},${row0.b.toFixed(0)})`);
+          const todoBox = findTextScreenLayout(world, "Swipe right to complete");
+          assert(
+            todoBox !== null && todoBox.x >= 8,
+            `todo text lacks left padding (x=${todoBox?.x ?? "null"}, expected >= 8; put pl-3 on wrapping <View>, not leaf <Text>)`,
+          );
         }),
       );
 
@@ -702,7 +726,7 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
     }
   }
 
-  // Check 3: Hardware button dual-modality (BTN.DOWN, BTN.CIRCLE, BTN.CROSS)
+  // Check 3: Full zero-touch hardware button a11y + smooth transition + PSP 480x272 responsive check
   {
     const world = await boot();
     const { idle, pressBtn } = makeDriver(world);
@@ -711,21 +735,282 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
 
       checks.push(
         await runCheck("p3_buttons_nav", 3, 30, async () => {
-          // Focus list 1 ("Personal") via BTN.DOWN then open via BTN.CIRCLE
+          // Focus list 1 ("Personal") via BTN.DOWN then open via BTN.CIRCLE with smooth animation
           await pressBtn(BTN.DOWN);
-          await pressBtn(BTN.CIRCLE);
-          await idle(25);
+          await assertAnimatedTransition(
+            world,
+            () => idle(1),
+            () => pressBtn(BTN.CIRCLE),
+            "BTN.CIRCLE open list",
+            22,
+          );
           assert(treeHasText(world.getTree(), "Walk the dog"), "BTN.DOWN + BTN.CIRCLE on Lists screen did not open Personal list");
 
           // Complete row 0 ("Walk the dog") via BTN.CIRCLE
           await pressBtn(BTN.CIRCLE);
           await idle(20);
+
+          // Toggle All -> Active filter purely via BTN.SQUARE (hides completed "Walk the dog")
+          await pressBtn(BTN.SQUARE);
+          await idle(8);
+          assert(!treeHasText(world.getTree(), "Walk the dog"), "BTN.SQUARE filter toggle did not hide completed item");
+          assert(treeHasText(world.getTree(), "Active"), 'BTN.SQUARE did not switch filter label to "Active"');
+          await pressBtn(BTN.SQUARE);
+          await idle(8);
+
+          // Expand subtasks purely via BTN.TRIANGLE and add subtask via BTN.RTRIGGER
+          await pressBtn(BTN.TRIANGLE);
+          await idle(8);
+          assert(treeHasText(world.getTree(), "Add Subtask"), 'BTN.TRIANGLE did not expand "+ Add Subtask" drawer');
+          await pressBtn(BTN.RTRIGGER);
+          await idle(8);
+          assert(treeHasText(world.getTree(), "0/1"), 'BTN.RTRIGGER did not add subtask ("0/1" missing)');
+          await pressBtn(BTN.TRIANGLE);
+          await idle(8);
+
+          // Delete focused todo via BTN.LTRIGGER -> Undo toast -> restore via BTN.LTRIGGER
+          await pressBtn(BTN.LTRIGGER);
+          await idle(10);
+          assert(treeHasText(world.getTree(), "Undo"), "BTN.LTRIGGER delete did not show Undo toast");
+          await pressBtn(BTN.LTRIGGER);
+          await idle(10);
+          assert(!treeHasText(world.getTree(), "Undo") && treeHasText(world.getTree(), "Buy groceries"), "BTN.LTRIGGER did not undo deleted todo");
+
           // Return to Lists via BTN.CROSS -> pending count for Personal should now be "3"
           await pressBtn(BTN.CROSS);
           await idle(25);
           const tree = world.getTree();
           assert(treeHasText(tree, "How to Use") && treeHasText(tree, "Personal"), "BTN.CROSS did not return from Todos to Lists screen");
           assert(treeHasText(tree, "3"), `expected updated pending count "3" after BTN.CIRCLE completion, texts=${JSON.stringify(collectTexts(tree).slice(0, 12))}`);
+
+          // Verify responsive hostViewport() adaptation on 480x272 Sony PSP landscape!
+          const pspWorld = await bootBundle({
+            jsPath,
+            pakPath,
+            hz: 60,
+            viewport: { width: 480, height: 272, rasterDensity: 1 },
+          });
+          try {
+            const pspDriver = makeDriver(pspWorld);
+            await pspDriver.idle(8);
+            await pspDriver.pressBtn(BTN.DOWN);
+            await pspDriver.pressBtn(BTN.CIRCLE);
+            await pspDriver.idle(20);
+            await pspDriver.pressBtn(BTN.LTRIGGER);
+            await pspDriver.idle(10);
+            const undoBox = findTextScreenLayout(pspWorld, "Undo");
+            assert(
+              undoBox !== null && undoBox.y >= 0 && undoBox.y < 272,
+              `Clear bottom overlay clipped off 480x272 PSP screen (Undo y=${undoBox?.y ?? "null"}); use hostViewport() instead of hardcoded 480px height`,
+            );
+          } finally {
+            pspWorld.dispose();
+          }
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 4: Priority Filter Composed With Multi-Select Cross-List Move + Undo
+  {
+    const world = await boot();
+    const { idle, tap, pressBtn } = makeDriver(world);
+    try {
+      await idle(6);
+      await tap(160, rowCenterY(1)); // Open "Personal" (Walk the dog [high], Buy groceries [normal], Read a book [high], Call Mom [normal])
+      await idle(25);
+      const px = Math.round(PRIORITY_FILTER_RECT.x + PRIORITY_FILTER_RECT.w / 2);
+      const py = Math.round(PRIORITY_FILTER_RECT.y + PRIORITY_FILTER_RECT.h / 2);
+      const sx = Math.round(SELECT_BTN_RECT.x + SELECT_BTN_RECT.w / 2);
+      const sy = Math.round(SELECT_BTN_RECT.y + SELECT_BTN_RECT.h / 2);
+      const mx = Math.round(BULK_MOVE_RECT.x + BULK_MOVE_RECT.w / 2);
+      const my = Math.round(BULK_MOVE_RECT.y + BULK_MOVE_RECT.h / 2);
+      const ux = Math.round(UNDO_BANNER_RECT.x + UNDO_BANNER_RECT.w / 2);
+      const uy = Math.round(UNDO_BANNER_RECT.y + UNDO_BANNER_RECT.h / 2);
+
+      checks.push(
+        await runCheck("p3_priority_filter_and_cross_list_move", 3, 35, async () => {
+          assert(treeHasText(world.getTree(), "Any Prio"), 'missing "Any Prio" priority filter pill');
+          // Verify non-overlap between top controls
+          const selBox = findTextScreenLayout(world, "Select");
+          const fltBox = findTextScreenLayout(world, "All");
+          const prioBox = findTextScreenLayout(world, "Any Prio");
+          if (selBox && fltBox) assertBoxesDisjoint(selBox, fltBox, "Select vs All button");
+          if (prioBox) assertInsideViewport(prioBox, W, H, "Any Prio button");
+
+          // Filter to High (!) -> hides normal items non-destructively
+          await tap(px, py);
+          await idle(8);
+          let tree = world.getTree();
+          assert(treeHasText(tree, "High"), 'tapping priority filter did not switch to "High (!)"');
+          assert(treeHasText(tree, "Walk the dog") && treeHasText(tree, "Read a book"), "high-priority todos missing under High filter");
+          assert(!treeHasText(tree, "Buy groceries") && !treeHasText(tree, "Call Mom"), "normal-priority todos leaked into High (!) filter");
+
+          // Enter Select mode WHILE filtered, select row 0 ("Walk the dog"), Move -> next list ("Work")
+          await tap(sx, sy);
+          await idle(6);
+          await tap(140, rowCenterY(0));
+          await idle(6);
+          assert(treeHasText(world.getTree(), "Move (1)"), 'missing "Move (1)" cross-list bulk button');
+          await tap(mx, my);
+          await idle(12);
+          tree = world.getTree();
+          assert(!treeHasText(tree, "Walk the dog"), '"Walk the dog" stayed in Personal after cross-list Move');
+          assert(treeHasText(tree, "Undo"), "cross-list Move did not show Undo toast");
+
+          // Go back to Lists -> Personal count is 3, Work count is 4; open Work -> contains "Walk the dog"
+          await pressBtn(BTN.CROSS);
+          await idle(25);
+          tree = world.getTree();
+          assert(treeHasText(tree, "Work") && treeHasText(tree, "4"), "Work list count did not increment to 4 after cross-list Move");
+          await tap(160, rowCenterY(2)); // Open "Work"
+          await idle(25);
+          assert(treeHasText(world.getTree(), "Walk the dog"), 'moved todo "Walk the dog" missing inside destination list "Work"');
+
+          // Return to Personal, move "Read a book", then Undo -> restores "Read a book" back to Personal!
+          await pressBtn(BTN.CROSS);
+          await idle(25);
+          await tap(160, rowCenterY(1)); // Open "Personal"
+          await idle(25);
+          await tap(sx, sy);
+          await idle(6);
+          await tap(140, rowCenterY(1)); // Select "Read a book" (now row 1 after Walk the dog moved)
+          await idle(6);
+          await tap(mx, my);
+          await idle(10);
+          assert(!treeHasText(world.getTree(), "Read a book"), "second Move did not remove Read a book");
+          await tap(ux, uy); // Undo cross-list move!
+          await idle(10);
+          assert(treeHasText(world.getTree(), "Read a book"), "Undo did not reverse cross-list Move");
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 5: Variable-Height Long-Press Reorder (With Expanded Subtasks) & Mid-Drag Cancel
+  {
+    const world = await boot();
+    const { step, idle, tap, tapKey } = makeDriver(world);
+    try {
+      await idle(6);
+      await tap(160, rowCenterY(1)); // Open "Personal"
+      await idle(25);
+      const badgeX = SUBTASK_BADGE_X + 28;
+      checks.push(
+        await runCheck("p3_variable_height_reorder_and_cancel", 3, 35, async () => {
+          // Expand row 0 ("Walk the dog") and add 2 subtasks -> row 0 now occupies ROW_H + 3 * SUBTASK_ROW_H = 194px
+          await tap(badgeX, rowCenterY(0));
+          await idle(8);
+          await tap(160, ROW_H + Math.round(SUBTASK_ROW_H / 2)); // + Add Subtask -> Step 1
+          await idle(6);
+          await tap(160, ROW_H + SUBTASK_ROW_H + Math.round(SUBTASK_ROW_H / 2)); // + Add Subtask -> Step 2
+          await idle(8);
+          assert(treeHasText(world.getTree(), "0/2"), 'expected "0/2" badge after adding 2 subtasks');
+
+          // Row 0 ("Walk the dog") + 2 subtasks + "+ Add Subtask" occupies ROW_H + 3 * SUBTASK_ROW_H = 194px.
+          // Therefore "Buy groceries" sits at y = 194..256 (center y = 225). Long-press drag it above row 0 (y = 20)!
+          const startY = ROW_H + 3 * SUBTASK_ROW_H + Math.round(ROW_H / 2); // 225
+          // Hold 32 frames (> 0.45s LONG_PRESS_SEC) on "Buy groceries"
+          for (let f = 0; f < 32; f++) await step([__packTouch(0, 140, startY)]);
+          // Drag up above "Walk the dog" (y = 20)
+          for (let f = 1; f <= 16; f++) {
+            const y = Math.round(startY + (20 - startY) * (f / 16));
+            await step([__packTouch(0, 140, y)]);
+          }
+          await step();
+          await idle(20);
+
+          // Verify "Buy groceries" is now row 0 by tapping row 0 (y = 31) to open its inline editor ("Buy groceries|")!
+          await tap(140, rowCenterY(0));
+          await idle(8);
+          assert(
+            treeHasText(world.getTree(), "Buy groceries|"),
+            'variable-height long-press reorder failed: row 0 editor did not open "Buy groceries|"',
+          );
+          // Commit editor without changing text (tap Done key)
+          await tapKey((k) => k.action === "return");
+          await idle(8);
+          assert(treeHasText(world.getTree(), "0/2"), 'reordering lost "0/2" subtasks on Walk the dog');
+
+          // Mid-drag cancel via BTN.CROSS: hold row 0 ("Buy groceries"), drag down, press BTN.CROSS -> order unchanged
+          const cancelStartY = rowCenterY(0);
+          for (let f = 0; f < 32; f++) await step([__packTouch(0, 140, cancelStartY)]);
+          for (let f = 1; f <= 10; f++) {
+            await step([__packTouch(0, 140, cancelStartY + f * 18)]);
+          }
+          await step([__packTouch(0, 140, cancelStartY + 180)], BTN.CROSS);
+          await step();
+          await idle(16);
+          await tap(140, rowCenterY(0));
+          await idle(8);
+          assert(
+            treeHasText(world.getTree(), "Buy groceries|"),
+            "BTN.CROSS mid-drag did not cancel reorder (row 0 is no longer Buy groceries)",
+          );
+        }),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
+  // P3 Check 6: Unbroken Compound Session (Clear Done Undo + Subtask Delete Undo + Leak Check)
+  {
+    const world = await boot();
+    const { idle, tap, glide } = makeDriver(world);
+    try {
+      await idle(6);
+      await tap(160, rowCenterY(1)); // Open "Personal"
+      await idle(25);
+      const badgeX = SUBTASK_BADGE_X + 28;
+      const ux = Math.round(UNDO_BANNER_RECT.x + UNDO_BANNER_RECT.w / 2);
+      const uy = Math.round(UNDO_BANNER_RECT.y + UNDO_BANNER_RECT.h / 2);
+      const fx = Math.round(FILTER_BTN_RECT.x + FILTER_BTN_RECT.w / 2);
+      const fy = Math.round(FILTER_BTN_RECT.y + FILTER_BTN_RECT.h / 2);
+
+      checks.push(
+        await runCheck("p3_compound_undo_idempotency_and_leaks", 3, 35, async () => {
+          // 1) Add subtask to row 0 ("Walk the dog" -> "0/1"), then collapse drawer
+          await tap(badgeX, rowCenterY(0));
+          await idle(6);
+          await tap(160, ROW_H + Math.round(SUBTASK_ROW_H / 2));
+          await idle(6);
+          await tap(badgeX, rowCenterY(0));
+          await idle(8);
+          assert(treeHasText(world.getTree(), "0/1"), 'expected "0/1" on Walk the dog');
+
+          // 2) Complete row 3 ("Call Mom"), pull up to Clear Done, then Undo Clear Done -> "Call Mom" restored!
+          await glide(40, rowCenterY(3), 260, rowCenterY(3), 12);
+          await idle(20);
+          await glide(160, 400, 160, 80, 16); // Pull up past bottom -> Clear Done
+          await idle(14);
+          assert(!treeHasText(world.getTree(), "Call Mom"), "Clear Done did not remove completed Call Mom");
+          assert(treeHasText(world.getTree(), "Undo"), "Clear Done did not show Undo toast");
+          await tap(ux, uy);
+          await idle(12);
+          assert(treeHasText(world.getTree(), "Call Mom"), "Undo after Clear Done did not restore Call Mom");
+
+          // 3) Swipe-left delete "Walk the dog" (carrying 0/1 subtask), tap Undo -> returns with "0/1" intact!
+          await glide(260, rowCenterY(0), 30, rowCenterY(0), 12);
+          await idle(10);
+          assert(!treeHasText(world.getTree(), "Walk the dog"), "swipe-left delete failed on Walk the dog");
+          await tap(ux, uy);
+          await idle(12);
+          assert(
+            treeHasText(world.getTree(), "Walk the dog") && treeHasText(world.getTree(), "0/1"),
+            'Undo delete lost "Walk the dog" or its "0/1" subtask tree',
+          );
+
+          // 4) Rapid filter toggle cycles -> zero leaked timers/HostOps on idle
+          for (let i = 0; i < 4; i++) {
+            await tap(fx, fy);
+            await idle(3);
+          }
+          await assertIdleLeakFree(world, idle, "Clear after compound undo + filter cycles", 20, 1);
         }),
       );
     } finally {
@@ -762,7 +1047,7 @@ export async function gradeWorkspace(
         ? { phase2Score: 0, phase2Max: 100, phase2PassCount: 0, phase2Total: 4 }
         : {}),
       ...(includePhase3
-        ? { phase3Score: 0, phase3Max: 100, phase3PassCount: 0, phase3Total: 3 }
+        ? { phase3Score: 0, phase3Max: 100, phase3PassCount: 0, phase3Total: 6 }
         : {}),
       perfGatePassed: false,
       perfGateFailures: ["build failed"],

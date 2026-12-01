@@ -54,12 +54,12 @@ export const DIFFICULTY_PRESETS: Record<DifficultyPreset, DifficultyConfig> = {
   },
   hard: {
     preset: "hard",
-    maxTurnsPerPhase: 32,
+    maxTurnsPerPhase: 40,
     phases: 3,
     perfGate: "strict",
     perfBudgets: {
       maxIdleOpsPerFrame: 1,
-      maxActiveOpsPerFrame: 45,
+      maxActiveOpsPerFrame: 25,
       maxLiveNodes: 145,
     },
     pspGate: "60fps",
@@ -68,13 +68,13 @@ export const DIFFICULTY_PRESETS: Record<DifficultyPreset, DifficultyConfig> = {
   },
   extreme: {
     preset: "extreme",
-    maxTurnsPerPhase: 22,
+    maxTurnsPerPhase: 14,
     phases: 3,
     perfGate: "strict",
     perfBudgets: {
       maxIdleOpsPerFrame: 0,
-      maxActiveOpsPerFrame: 25,
-      maxLiveNodes: 115,
+      maxActiveOpsPerFrame: 18,
+      maxLiveNodes: 125,
     },
     pspGate: "60fps",
     scaffolding: "minimal",

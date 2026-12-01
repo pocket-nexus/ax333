@@ -81,12 +81,13 @@ export class GfxViewportController {
 import React from "react";
 import { useLiveData } from "../infra/livedata.ts";
 import type { GfxViewportController } from "./gfx-controller.ts";
-import {
-  computeConnectorSegments,
-  isVisibleInViewport,
-  worldToScreen,
-  type EdgelessScene,
-} from "../../src/domain/edgeless-model.ts";
+import type { EdgelessCamera, EdgelessScene } from "../../src/domain/edgeless-model.ts";
+
+// Legacy reference sketch — implement exact projection, culling, hit-testing,
+// and orthogonal connector routing in your workspace's framework!
+function project(x: number, y: number, cam: EdgelessCamera) {
+  return { x: Math.round((x - cam.cx) * cam.zoom), y: Math.round((y - cam.cy) * cam.zoom) };
+}
 
 export function EdgelessCanvas({
   scene,
@@ -97,28 +98,19 @@ export function EdgelessCanvas({
 }) {
   const cam = useLiveData(gfx.camera$);
   const selectedIds = useLiveData(gfx.selectedIds$);
-  const visibleNodes = scene.nodes.filter((n) => isVisibleInViewport(n, cam, 480, 272));
 
   return (
     <div className="affine-edgeless-root">
-      {scene.frames
-        .filter((f) => isVisibleInViewport(f, cam, 480, 272))
-        .map((f) => {
-          const p = worldToScreen(f.x, f.y, cam);
-          return (
-            <div key={f.id} style={{ left: p.x, top: p.y, width: f.w * cam.zoom, height: f.h * cam.zoom }}>
-              <span>{f.title}</span>
-            </div>
-          );
-        })}
-      {scene.edges.map((e) => {
-        const segs = computeConnectorSegments(scene.nodes, e, cam);
-        return segs.map((s, idx) => (
-          <div key={e.id + "-" + idx} style={{ left: s.x, top: s.y, width: s.w, height: s.h }} />
-        ));
+      {scene.frames.map((f) => {
+        const p = project(f.x, f.y, cam);
+        return (
+          <div key={f.id} style={{ left: p.x, top: p.y, width: f.w * cam.zoom, height: f.h * cam.zoom }}>
+            <span>{f.title}</span>
+          </div>
+        );
       })}
-      {visibleNodes.map((n) => {
-        const p = worldToScreen(n.x, n.y, cam);
+      {scene.nodes.map((n) => {
+        const p = project(n.x, n.y, cam);
         return (
           <div key={n.id} data-selected={selectedIds.includes(n.id)} style={{ left: p.x, top: p.y }}>
             <span>{n.locked ? "[L] " : ""}{n.title}</span>

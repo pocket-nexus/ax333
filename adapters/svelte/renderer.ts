@@ -29,8 +29,19 @@ export interface PocketFragment {
 
 export type PocketNode = NodeMirror | PocketFragment;
 
+/** Track parent fragment for nodes still buffered inside a PocketFragment before mount. */
+const fragParent = new WeakMap<PocketNode, PocketFragment>();
+
 function isFragment(node: PocketNode | null | undefined): node is PocketFragment {
   return node != null && (node as PocketFragment).__pocketFragment === true;
+}
+
+function detachFromFragment(node: PocketNode): void {
+  const frag = fragParent.get(node);
+  if (!frag) return;
+  const idx = frag.children.indexOf(node);
+  if (idx >= 0) frag.children.splice(idx, 1);
+  fragParent.delete(node);
 }
 
 function normalizeTag(name: string): string {
@@ -42,6 +53,7 @@ function normalizeTag(name: string): string {
 }
 
 function removeFromParent(node: NodeMirror): void {
+  detachFromFragment(node);
   const parent = node.parent;
   if (parent) removeNode(parent, node);
 }
@@ -76,6 +88,7 @@ const renderer = createRenderer<{
   },
 
   getText(node) {
+    if (!node || isFragment(node)) return "";
     if (node.domNodeType === 8) return node.domData ?? "";
     return node.text ?? "";
   },
@@ -125,16 +138,25 @@ const renderer = createRenderer<{
   },
 
   getFirstChild(parent) {
+    if (!parent) return null;
     if (isFragment(parent)) return parent.children[0] ?? null;
     return nativeGetFirstChild(parent) ?? null;
   },
 
   getLastChild(parent) {
+    if (!parent) return null;
     if (isFragment(parent)) return parent.children[parent.children.length - 1] ?? null;
     return parent.children[parent.children.length - 1] ?? null;
   },
 
   getNextSibling(node) {
+    if (!node) return null;
+    const frag = fragParent.get(node);
+    if (frag) {
+      const idx = frag.children.indexOf(node);
+      return idx >= 0 ? (frag.children[idx + 1] ?? null) : null;
+    }
+    if (isFragment(node)) return null;
     return nativeGetNextSibling(node) ?? null;
   },
 
@@ -142,6 +164,11 @@ const renderer = createRenderer<{
     if (!parent || !node) return;
     if (isFragment(parent)) {
       const list = isFragment(node) ? node.children.splice(0) : [node];
+      for (const child of list) {
+        detachFromFragment(child);
+        if (!isFragment(child) && child.parent) removeNode(child.parent, child);
+        fragParent.set(child, parent);
+      }
       if (anchor) {
         const idx = parent.children.indexOf(anchor);
         if (idx >= 0) parent.children.splice(idx, 0, ...list);
@@ -155,6 +182,7 @@ const renderer = createRenderer<{
     if (isFragment(node)) {
       const items = node.children.splice(0);
       for (const child of items) {
+        fragParent.delete(child);
         if (isFragment(child)) {
           renderer.insert(parent, child, anchor);
         } else {
@@ -164,14 +192,28 @@ const renderer = createRenderer<{
       return;
     }
 
+    detachFromFragment(node);
     insertNode(parent, node, anchor);
   },
 
   remove(node) {
+    if (!node) return;
+    if (isFragment(node)) {
+      detachFromFragment(node);
+      for (const child of node.children.splice(0)) {
+        fragParent.delete(child);
+        if (!isFragment(child)) removeFromParent(child);
+      }
+      return;
+    }
     removeFromParent(node);
   },
 
   getParent(node) {
+    if (!node) return null;
+    const frag = fragParent.get(node);
+    if (frag) return frag;
+    if (isFragment(node)) return null;
     return nativeGetParentNode(node) ?? null;
   },
 
