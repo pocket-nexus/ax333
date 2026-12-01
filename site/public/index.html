@@ -786,6 +786,7 @@
                 <li><b>Clean RL / RLVR reward signal:</b> Virtual-clock input tapes produce byte-exact framebuffers, layout boxes, and HostOps in ~2 seconds with 0% flakiness.</li>
                 <li><b>Blinded 3-phase long-horizon edits:</b> Agents evolve their own Phase-1 architecture through Phase 2 and Phase 3—plus real brownfield migrations (<code>Lody</code>, <code>AFFiNE</code>).</li>
                 <li><b>Memorization vs. reasoning:</b> Contrasting high-frequency React against strict or low-resource frameworks (Effect UI, Octane, Svelte 5) isolates true generalization.</li>
+                <li><b>Private holdout suite:</b> Contamination-resistant offline evaluation is available for frontier labs—<a href="#private" style="color:var(--y);text-decoration:underline;text-underline-offset:3px">contact us</a>.</li>
               </ul>
             </div>
             <div class="lens-visual">
@@ -829,22 +830,35 @@
       </div>
     </div></section>
 
-    <!-- 8. OPEN ADAPTER + QUICKSTART -->
+    <!-- 8. OPEN ADAPTER + QUICKSTART + PRIVATE SUITE CTA -->
     <div class="wrap" id="adapter">
       <section class="start">
         <div>
           <h2>Run AX333—or add your framework.</h2>
-          <p class="intro">Every task, grader, and 333 MHz bench script is MIT-licensed. Plug any framework into <code>@pocketjs/framework/adapter</code> and benchmark it on identical checks.</p>
+          <p class="intro">Every public task, grader, and 333 MHz bench script is MIT-licensed. Plug any framework into <code>@pocketjs/framework/adapter</code> and benchmark it on identical checks.</p>
           <div class="ctas" style="justify-content:flex-start">
             <a class="btn pri" href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer"><svg class="gh-ico" aria-hidden="true"><use href="#ico-gh"/></svg>Open GitHub repo</a>
             <a class="btn" href="https://pocketjs.dev" target="_blank" rel="noreferrer">Explore PocketJS</a>
           </div>
         </div>
-        <pre><i>$</i> git clone https://github.com/pocket-nexus/ax333
-<i>$</i> cd ax333 &amp;&amp; bun install
-<i>$</i> bun run verify:starters
-<i>$</i> POCKETJS_MINIFY=1 bun run bench \
-    --task=all --difficulty=hard --concurrency=16</pre>
+        <div class="start-code">
+          <div class="start-code-bar">
+            <span>quickstart</span>
+            <button type="button" class="copy-btn" id="copy-quickstart" aria-label="Copy quickstart commands">Copy</button>
+          </div>
+          <pre id="quickstart-cmd"><code><span class="cmd">git clone https://github.com/pocket-nexus/ax333</span>
+<span class="cmd">cd ax333 &amp;&amp; bun install</span>
+<span class="cmd">bun run verify:starters</span>
+<span class="cmd">POCKETJS_MINIFY=1 bun run bench \</span>
+<span class="cmd-cont">  --task=all --difficulty=hard --concurrency=16</span></code></pre>
+        </div>
+        <div class="start-private" id="private">
+          <div class="start-private-copy">
+            <h3>Private holdout suite</h3>
+            <p>Evaluating a frontier model? We maintain a contamination-resistant offline suite alongside the open benchmark—available to frontier labs via <a class="start-private-mail" href="mailto:support@pocket.nexus?subject=AX333%20Private%20Evaluation%20Inquiry">support@pocket.nexus</a>.</p>
+          </div>
+          <a class="btn pri" href="mailto:support@pocket.nexus?subject=AX333%20Private%20Evaluation%20Inquiry">Contact us →</a>
+        </div>
       </section>
     </div>
   </main>
@@ -858,6 +872,7 @@
         <a href="#explorer">Results</a>
         <a href="#stories">Stories</a>
         <a href="#runtime">Runtime</a>
+        <a href="mailto:support@pocket.nexus?subject=AX333%20Private%20Evaluation%20Inquiry">Contact</a>
       </nav>
       <span class="legal">© 2026 AX333 · MIT · a <a href="https://pocket.nexus">Pocket Nexus</a> project · ¹ Frontier = Gemini 4 Neon High</span>
     </div>
@@ -1309,6 +1324,35 @@
         document.querySelectorAll('[data-lens-pane]').forEach((p) => p.classList.toggle('on', p.getAttribute('data-lens-pane') === key));
       });
     });
+
+    // 7. Quickstart Copy Button (copies clean commands without shell prompts)
+    const copyBtn = document.getElementById('copy-quickstart');
+    const cmdCode = document.querySelector('#quickstart-cmd code');
+    if (copyBtn && cmdCode) {
+      let copyTimer;
+      copyBtn.addEventListener('click', async () => {
+        const text = cmdCode.textContent.trim();
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        copyBtn.textContent = 'Copied ✓';
+        copyBtn.classList.add('copied');
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('copied');
+        }, 1800);
+      });
+    }
   </script>
 </body>
 </html>
