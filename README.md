@@ -90,6 +90,18 @@ POCKETJS_MINIFY=1 bun run bench -- --task=all --difficulty=hard --concurrency=16
 
 All generated workspaces, transcripts, and reports are written under ignored `.ax333-runs/<run-id>/`.
 
+### Re-grade a Finished Run
+
+When a grader changes, re-grade each trial's final bundle instead of running the agents again, then rebuild the results:
+
+```bash
+bun scripts/regrade.ts --run=.ax333-runs/ax333-final-frontier   # writes .ax333-runs/ax333-final-frontier-regraded
+bun scripts/regrade.ts --run=.ax333-runs/ax333-final-deepseek
+bun scripts/summarize.ts --frontier=.ax333-runs/ax333-final-frontier-regraded --deepseek=.ax333-runs/ax333-final-deepseek-regraded --frontier-log=<agent log> --write
+```
+
+The PSP gate results carry over from the original grades, since PPSSPP measured the same bundles.
+
 ## Adding Your Framework
 
 AX333 exposes PocketJS's framework-neutral native tree (`@pocketjs/framework/adapter` and `@pocketjs/framework/native-tree`) so any frontend framework can plug in and benchmark itself against the same tasks, model, and 333MHz hardware gate. See [CONTRIBUTING.md](./CONTRIBUTING.md).

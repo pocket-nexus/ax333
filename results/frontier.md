@@ -1,7 +1,7 @@
 # AX333 Frontier Benchmark Results
 
 - **Model**: `gemini-4-neon-high`
-- **Run ID**: `ax333-final-frontier`
+- **Run ID**: `ax333-final-frontier-regraded`
 - **Harness**: Antigravity workflow (`self` isolated 3-phase turns)
 - **Matrix**: 7 frameworks × 4 blinded 3-phase tasks (`clear`, `linear`, `lody`, `affine` pure Edgeless) = 28 trials
 - **Difficulty**: `preset=hard`, `idleOps<=1/f`, `activeOps<=25/f`, `liveNodes<=145`, `POCKETJS_MINIFY=1`
@@ -14,9 +14,9 @@
 
 | # | Framework | Modern Avg | Raw Avg | clear | linear | lody | affine | Checks | Perf Gate |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|:---:|
-| 1 | **Effect UI** (`effect-ui`) | **100.0** | 100.0 | 100.0 (22/22) | 100.0 (16/16) | 100.0 (16/16) | 100.0 (15/15) | 69/69 | 4/4 |
-| 2 | **Svelte 5** (`svelte`) | **89.9** | 89.9 | 59.8 (14/22) | 100.0 (16/16) | 100.0 (16/16) | 100.0 (15/15) | 61/69 | 4/4 |
-| 3 | **SolidJS** (`solid`) | **86.1** | 86.1 | 100.0 (22/22) | 100.0 (16/16) | 100.0 (16/16) | 44.4 (8/15) | 62/69 | 4/4 |
+| 1 | **SolidJS** (`solid`) | **100.0** | 100.0 | 100.0 (22/22) | 100.0 (16/16) | 100.0 (16/16) | 100.0 (15/15) | 69/69 | 4/4 |
+| 2 | **Effect UI** (`effect-ui`) | **100.0** | 100.0 | 100.0 (22/22) | 100.0 (16/16) | 100.0 (16/16) | 100.0 (15/15) | 69/69 | 4/4 |
+| 3 | **Svelte 5** (`svelte`) | **89.9** | 89.9 | 59.8 (14/22) | 100.0 (16/16) | 100.0 (16/16) | 100.0 (15/15) | 61/69 | 4/4 |
 | 4 | **React 19** (`react`) | **84.7** | 97.2 | 88.9 (20/22) | 100.0 (16/16) | 100.0 (16/16) | 50.0 (15/15 PERF↓) | 67/69 | 3/4 |
 | 5 | **Vanilla** (`vanilla`) | **81.1** | 93.6 | 87.4 (18/22) | 100.0 (16/16) | 86.9 (14/16) | 50.0 (15/15 PERF↓) | 63/69 | 3/4 |
 | 6 | **Vue Vapor** (`vue-vapor`) | **73.6** | 97.2 | 44.4 (20/22 PERF↓) | 100.0 (16/16) | 100.0 (16/16) | 50.0 (15/15 PERF↓) | 67/69 | 2/4 |
@@ -26,7 +26,7 @@
 
 | # | Framework | 333MHz Avg | clear | linear | lody | affine | PSP 60fps | Mean Eval | Mean Work/f | Worst Peak/f | Mean Arena |
 |---:|---|---:|---:|---:|---:|---:|:---:|---:|---:|---:|---:|
-| 1 | **SolidJS** (`solid`) | **86.1** | 100.0 (22/22) | 100.0 (16/16) | 100.0 (16/16) | 44.4 (8/15) | 4/4 | 561 ms (4/4) | 8.82 ms | 43.04 ms | 0.24 MB |
+| 1 | **SolidJS** (`solid`) | **100.0** | 100.0 (22/22) | 100.0 (16/16) | 100.0 (16/16) | 100.0 (15/15) | 4/4 | 561 ms (4/4) | 8.82 ms | 43.04 ms | 0.24 MB |
 | 2 | **Vanilla** (`vanilla`) | **81.1** | 87.4 (18/22) | 100.0 (16/16) | 86.9 (14/16) | 50.0 (15/15 PERF↓) | 4/4 | 509 ms (4/4) | 7.70 ms | 37.39 ms | 0.21 MB |
 | 3 | **Svelte 5** (`svelte`) | **71.3** | 59.8 (14/22) | 100.0 (16/16) | 100.0 (16/16) | 25.4 (15/15 PSP↓) | 3/4 | 888 ms (4/4) | 15.99 ms | 68.77 ms | 0.37 MB |
 | 4 | **Vue Vapor** (`vue-vapor`) | **69.2** | 44.4 (20/22 PERF↓) | 100.0 (16/16) | 100.0 (16/16) | 32.2 (15/15 PSP↓) | 3/4 | 1123 ms (4/4) | 10.37 ms | 55.61 ms | 0.53 MB |
@@ -39,7 +39,7 @@
 | # | Framework | Output | Uncached In | Cache Read | Total Tokens | kTok / Modern Pt | kTok / 333MHz Pt | kOut / Check |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
 | 1 | **React 19** (`react`) | 0.47M | 0.90M | 10.56M | **11.93M** | **141k** | 191k | 7.0k |
-| 2 | **SolidJS** (`solid`) | 0.44M | 0.88M | 12.99M | **14.31M** | **166k** | 166k | 7.2k |
+| 2 | **SolidJS** (`solid`) | 0.44M | 0.88M | 12.99M | **14.31M** | **143k** | 143k | 6.4k |
 | 3 | **Svelte 5** (`svelte`) | 0.50M | 1.03M | 15.05M | **16.58M** | **184k** | 232k | 8.2k |
 | 4 | **Vanilla** (`vanilla`) | 0.53M | 0.92M | 14.33M | **15.78M** | **195k** | 195k | 8.4k |
 | 5 | **Angular 22** (`angular`) | 0.48M | 0.86M | 11.54M | **12.89M** | **206k** | ∞ | 10.3k |
@@ -51,10 +51,10 @@
 
 | | clear | linear | lody | affine |
 |---|---:|---:|---:|---:|
-| clear | 1.00 | 0.66 | 0.71 | 0.73 |
-| linear | 0.66 | 1.00 | 0.98 | 0.81 |
-| lody | 0.71 | 0.98 | 1.00 | 0.76 |
-| affine | 0.73 | 0.81 | 0.76 | 1.00 |
+| clear | 1.00 | 0.66 | 0.71 | 0.71 |
+| linear | 0.66 | 1.00 | 0.98 | 0.58 |
+| lody | 0.71 | 0.98 | 1.00 | 0.58 |
+| affine | 0.71 | 0.58 | 0.58 | 1.00 |
 
 ## 5. Per-Task Telemetry Breakdown
 
@@ -81,7 +81,7 @@
 | `lody` | Vanilla | 14/16 | PASS | PASS | 512 ms | 7.39 ms | 28.27 ms | 0.18 MB | — |
 | `lody` | React 19 | 16/16 | PASS | FAIL | 976 ms | 12.35 ms | 58.71 ms | 0.47 MB | max_work_us=58711 > 45000us (interactive frame hitch) |
 | `lody` | Angular 22 | 16/16 | PASS | FAIL | — | — | — | — | PocketJS-bench.jsonl was empty |
-| `affine` | SolidJS | 8/15 | PASS | PASS | 586 ms | 16.18 ms | 43.04 ms | 0.25 MB | — |
+| `affine` | SolidJS | 15/15 | PASS | PASS | 586 ms | 16.18 ms | 43.04 ms | 0.25 MB | — |
 | `affine` | Vue Vapor | 15/15 | FAIL | FAIL | 1177 ms | 20.96 ms | 55.61 ms | 0.53 MB | avg_work_us=20956 > 16667us (missed 60fps); max_work_us=55609 > 45000us (interactive frame hitch) |
 | `affine` | Svelte 5 | 15/15 | PASS | FAIL | 909 ms | 42.97 ms | 68.77 ms | 0.37 MB | avg_work_us=42971 > 16667us (missed 60fps); max_work_us=68770 > 45000us (interactive frame hitch) |
 | `affine` | Effect UI | 15/15 | PASS | FAIL | 6845 ms | 50.36 ms | 74.07 ms | 1.05 MB | avg_work_us=50362 > 16667us (missed 60fps); max_work_us=74074 > 45000us (interactive frame hitch) |
