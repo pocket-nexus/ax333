@@ -25,6 +25,9 @@ const WASM_PATH = join(REPO_ROOT, "platforms/web/pocketjs.wasm");
 
 let cachedWasmBytes: ArrayBuffer | null = null;
 
+/** Spec prop ids of translateX and translateY (contracts/spec/spec.ts); translateY is +1. */
+const TRANSLATE_X = 128;
+
 export { treeHasText, fnv1a, __packTouch };
 
 export interface EvalSimWorld {
@@ -34,7 +37,8 @@ export interface EvalSimWorld {
   ticksPerFrame: number;
   hz: number;
   getTree: () => unknown;
-  /** Parent-relative [x, y, w, h] layout box (including translateX/Y) directly from WASM core. */
+  /** Parent-relative [x, y, w, h] box: the core's layout box plus the node's own
+   *  translateX/Y, so summing it along an ancestor path gives screen position. */
   getLayoutOf: (nodeId: number) => readonly [number, number, number, number] | null;
   /** Number of HostOps calls recorded since last resetOpCounts(). */
   getOpCounts: () => Record<string, number>;
@@ -79,6 +83,29 @@ export async function bootBundle(opts: BootBundleOptions): Promise<EvalSimWorld>
 
   // Instrument ops for runtime efficiency telemetry (transparent pass-through).
   const opCounts: Record<string, number> = {};
+  // The core's layoutOf() is the settled layout box and leaves out transforms,
+  // so a card dragged by translateX/Y would read as unmoved. Record each node's
+  // translate as the app sets it: setProp, a jump batch (setPropBatch records
+  // of f64 [id, prop, value]), or an animation's target. An animation cancelled
+  // midway stays recorded at its target.
+  const translates = new Map<number, [number, number]>();
+  const noteTranslate = (id: unknown, prop: unknown, value: unknown) => {
+    const axis = Number(prop) - TRANSLATE_X;
+    if (axis !== 0 && axis !== 1) return;
+    const t = translates.get(Number(id)) ?? [0, 0];
+    t[axis] = Number(value) || 0;
+    translates.set(Number(id), t);
+  };
+  const recordTranslates = (op: string, args: unknown[]) => {
+    if (op === "setProp" || op === "animate") noteTranslate(args[0], args[1], args[2]);
+    else if (op === "setPropBatch") {
+      const buf = args[0] as ArrayBuffer | ArrayBufferView;
+      const records = ArrayBuffer.isView(buf)
+        ? new Float64Array(buf.buffer, buf.byteOffset, Math.floor(buf.byteLength / 8))
+        : new Float64Array(buf);
+      for (let i = 0; i + 2 < records.length; i += 3) noteTranslate(records[i], records[i + 1], records[i + 2]);
+    }
+  };
   const rawOps = wasm.ops as Record<string, unknown>;
   const instrumentedOps = new Proxy(rawOps, {
     get(target, prop, receiver) {
@@ -86,6 +113,7 @@ export async function bootBundle(opts: BootBundleOptions): Promise<EvalSimWorld>
       if (typeof val === "function" && typeof prop === "string") {
         return (...args: unknown[]) => {
           opCounts[prop] = (opCounts[prop] ?? 0) + 1;
+          recordTranslates(prop, args);
           return (val as (...a: unknown[]) => unknown).apply(target, args);
         };
       }
@@ -173,7 +201,8 @@ export async function bootBundle(opts: BootBundleOptions): Promise<EvalSimWorld>
       const buf = wasm.ops.layoutOf(nodeId);
       if (!buf || buf.byteLength < 16) return null;
       const f = new Float32Array(buf);
-      return [f[0]!, f[1]!, f[2]!, f[3]!] as const;
+      const [tx, ty] = translates.get(nodeId) ?? [0, 0];
+      return [f[0]! + tx, f[1]! + ty, f[2]!, f[3]!] as const;
     },
     getOpCounts: () => ({ ...opCounts }),
     resetOpCounts: () => {
