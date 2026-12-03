@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Introducing AX333: Benchmarking UI Frameworks for the Agent Era · AX333</title>
+  <meta name="description" content="What happens when you hold the coding agent, prompts, and native UI engine constant, swap only the frontend framework across four multi-phase apps, and enforce a real 333 MHz Sony PSP 60 fps gate? Inside AX333's 56-trial results, the model flip, token economics, and the grader bug that forced a full re-grade." />
+  <meta name="theme-color" content="#0b0a10" />
+  <link rel="canonical" href="https://ax333.pocketjs.dev/blog/" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+
+  <!-- Open Graph / Social SEO -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AX333" />
+  <meta property="og:url" content="https://ax333.pocketjs.dev/blog/" />
+  <meta property="og:title" content="Introducing AX333: Benchmarking UI Frameworks for the Agent Era" />
+  <meta property="og:description" content="56 symmetric trials across 7 frameworks, 4 real multi-phase apps, and a real 333 MHz Sony PSP 60 fps hardware gate." />
+  <meta property="og:image" content="https://ax333.pocketjs.dev/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Introducing AX333: Benchmarking UI Frameworks for the Agent Era" />
+  <meta name="twitter:description" content="56 symmetric trials across 7 frameworks, 4 real multi-phase apps, and a real 333 MHz Sony PSP 60 fps hardware gate." />
+  <meta name="twitter:image" content="https://ax333.pocketjs.dev/assets/og-image.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #0b0a10;
+      --bg-2: #12101a;
+      --panel: #17151f;
+      --panel-2: #1d1a28;
+      --term: #0d0c12;
+      --ink: #f6f3fb;
+      --ink-2: #b9b2c9;
+      --muted: #7f7894;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-2: rgba(255, 255, 255, 0.17);
+      --y: #ffd23f;
+      --p: #ff5f9e;
+      --c: #3fd0e8;
+      --l: #a98bff;
+      --g: #42b883;
+      --disp: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+      --sans: "Inter", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    body {
+      background:
+        radial-gradient(650px 360px at 22% 0%, rgba(255, 210, 63, 0.09), transparent 72%),
+        radial-gradient(620px 360px at 78% 2%, rgba(63, 208, 232, 0.09), transparent 72%),
+        var(--bg);
+      color: var(--ink);
+      font: 400 17px/1.75 var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    a { color: inherit; text-decoration: none; }
+    code {
+      font: 500 0.86em var(--mono);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 0.12em 0.38em;
+      border-radius: 5px;
+      color: #ede7f8;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      font: 400 13.5px/1.75 var(--mono);
+      background: var(--term);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      max-width: 100%;
+      color: #e3ddf0;
+      -webkit-overflow-scrolling: touch;
+    }
+    pre code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; overflow-wrap: normal; }
+
+    /* Top progress line */
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; z-index: 100;
+      background: linear-gradient(90deg, var(--y), var(--p) 52%, var(--c));
+      transition: width 60ms linear;
+    }
+
+    /* Header */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 10, 16, 0.82);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-wrap {
+      max-width: 1120px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; gap: 20px; height: 60px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; flex: none;
+      font: 700 17px var(--disp); letter-spacing: -0.015em; color: var(--ink);
+    }
+    .nav-links {
+      margin-left: auto; display: flex; gap: 22px;
+      font: 500 14.5px var(--sans); color: var(--ink-2);
+    }
+    .nav-links a:hover, .nav-links a.on { color: var(--ink); }
+    .nav-links a.on { box-shadow: 0 2px 0 var(--y); }
+    .nav-cta {
+      background: var(--y); color: #1b1405; font: 600 13.5px var(--sans);
+      padding: 7px 14px; border-radius: 999px; transition: background 0.15s;
+      white-space: nowrap; flex: none;
+    }
+    .nav-cta:hover { background: #ffdc63; }
+
+    /* Article layout */
+    .page-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 24px 110px;
+      width: 100%;
+    }
+    .article-col {
+      max-width: 760px;
+      width: 100%;
+      min-width: 0;
+      margin: 0 auto;
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 500 14px var(--sans); color: var(--muted); transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--c); }
+
+    .post-header {
+      margin-top: 18px;
+      padding-bottom: 34px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--line);
+    }
+    .post-meta-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+      font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    }
+    .post-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(255, 210, 63, 0.10); border: 1px solid rgba(255, 210, 63, 0.34);
+      color: var(--y);
+    }
+    .post-header h1 {
+      margin-top: 16px;
+      font: 800 clamp(32px, 5.2vw, 52px)/1.07 var(--disp);
+      letter-spacing: -0.038em;
+      color: var(--ink);
+    }
+    .post-header h1 .grad {
+      background: linear-gradient(90deg, var(--y), var(--p) 55%, var(--c));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .post-deck {
+      margin-top: 18px;
+      font: 400 clamp(17px, 2.2vw, 19.5px)/1.58 var(--sans);
+      color: var(--ink-2);
+    }
+    .post-byline {
+      margin-top: 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 14px; color: var(--muted);
+    }
+    .post-byline a { color: var(--ink); font-weight: 600; border-bottom: 1px solid var(--line-2); }
+    .post-byline a:hover { color: var(--c); border-color: var(--c); }
+    .byline-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .byline-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 13px; border-radius: 999px;
+      border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03);
+      font: 600 13px var(--sans); color: var(--ink) !important; border-bottom: 1px solid var(--line-2) !important;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .byline-btn:hover { border-color: var(--y) !important; background: rgba(255, 210, 63, 0.08); color: var(--y) !important; }
+
+    /* Prose typography */
+    .prose { min-width: 0; max-width: 100%; }
+    .prose p { margin: 1.2em 0; color: #ddd7ea; }
+    .prose p strong, .prose li strong { color: var(--ink); font-weight: 600; }
+    .prose h2 {
+      margin: 2.3em 0 0.7em;
+      font: 700 clamp(24px, 3.2vw, 32px)/1.15 var(--disp);
+      letter-spacing: -0.03em; color: var(--ink);
+      scroll-margin-top: 84px;
+    }
+    .prose h3 {
+      margin: 1.8em 0 0.55em;
+      font: 700 20px/1.25 var(--disp);
+      letter-spacing: -0.02em; color: var(--ink);
+    }
+    .prose a {
+      color: var(--c); text-decoration: underline;
+      text-decoration-color: rgba(63, 208, 232, 0.35); text-underline-offset: 3px;
+    }
+    .prose a:hover { text-decoration-color: var(--c); }
+    .prose ul, .prose ol { margin: 1.1em 0 1.2em 1.35em; color: #ddd7ea; }
+    .prose li { margin: 0.55em 0; padding-left: 4px; }
+    .prose blockquote {
+      margin: 1.6em 0; padding: 16px 20px;
+      border-left: 3px solid var(--y);
+      background: rgba(255, 210, 63, 0.05);
+      border-radius: 0 14px 14px 0;
+      color: var(--ink);
+    }
+    .prose blockquote p { margin: 0; color: var(--ink); font-size: 16.5px; }
+
+    /* Wide breakout figure containers */
+    .wide-fig {
+      width: min(980px, calc(100vw - 48px));
+      margin: 2.1em 0 2.2em;
+      margin-left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 24px 26px 22px;
+      box-shadow: 0 28px 64px -36px rgba(0, 0, 0, 0.75);
+    }
+    .wide-fig svg { max-width: 100%; height: auto; display: block; }
+    .fig-head {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 12px 16px; margin-bottom: 16px;
+    }
+    .fig-head > div:first-child { min-width: 0; max-width: 100%; }
+    .fig-kicker {
+      font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--y);
+    }
+    .fig-title {
+      font: 700 20px/1.2 var(--disp); letter-spacing: -0.02em; color: var(--ink); margin-top: 3px;
+    }
+    .fig-sub {
+      font-size: 13.5px; color: var(--ink-2); margin-top: 4px; max-width: 620px; line-height: 1.5;
+    }
+    .fig-cap {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+      font-size: 12.5px; color: var(--muted); line-height: 1.55;
+    }
+    .fig-cap b { color: var(--ink-2); font-weight: 600; }
+
+    /* Segmented controls */
+    .seg-group {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      max-width: 100%;
+    }
+    .seg {
+      display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px;
+      background: var(--term); border: 1px solid var(--line); border-radius: 12px;
+      max-width: 100%;
+    }
+    .seg button {
+      border: 0; background: none; color: var(--ink-2); cursor: pointer;
+      font: 600 12.5px/1.25 var(--sans); padding: 6px 12px; border-radius: 9px;
+      transition: background 0.15s, color 0.15s; white-space: nowrap;
+    }
+    .seg button:hover { color: var(--ink); }
+    .seg button.on { background: rgba(255, 255, 255, 0.12); color: var(--ink); }
+
+    /* Interactive leaderboard rows */
+    .lb-list { display: grid; gap: 8px; }
+    .lb-row {
+      background: rgba(13, 12, 18, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 15px;
+      cursor: pointer;
+      min-width: 0;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .lb-row:hover, .lb-row.open { border-color: var(--line-2); background: rgba(25, 22, 36, 0.92); }
+    .lb-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .lb-fw { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .lb-rank { font: 700 12.5px var(--mono); color: var(--muted); width: 24px; flex: none; }
+    .lb-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .lb-name { font: 700 15.5px var(--disp); color: var(--ink); }
+    .lb-chip {
+      font: 600 11px var(--mono); padding: 2px 8px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); color: var(--ink-2);
+    }
+    .lb-chip.neg { background: rgba(255, 95, 158, 0.12); border-color: rgba(255, 95, 158, 0.34); color: #ff8ab7; }
+    .lb-chip.ok { background: rgba(63, 208, 232, 0.12); border-color: rgba(63, 208, 232, 0.34); color: var(--c); }
+    .lb-score {
+      font: 800 22px/1 var(--mono); color: var(--ink); letter-spacing: -0.02em;
+    }
+    .lb-score small { font-size: 13px; color: var(--muted); font-weight: 600; margin-left: 2px; }
+    .lb-bar {
+      position: relative; height: 9px; border-radius: 999px; margin-top: 9px;
+      background: rgba(255, 255, 255, 0.06); overflow: hidden;
+    }
+    .lb-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; transition: width 0.25s ease; }
+    .lb-ghost {
+      position: absolute; top: 0; bottom: 0; border-radius: 0 999px 999px 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 95, 158, 0.34),
+        rgba(255, 95, 158, 0.34) 4px,
+        rgba(255, 95, 158, 0.10) 4px,
+        rgba(255, 95, 158, 0.10) 8px
+      );
+      border-right: 1.5px solid rgba(255, 95, 158, 0.75);
+    }
+    .lb-meta {
+      margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 14px;
+      font: 500 12px var(--mono); color: var(--muted);
+    }
+    .lb-meta b { color: var(--ink-2); font-weight: 600; }
+    .lb-detail {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    }
+    .lb-cell {
+      background: var(--term); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px;
+      font-family: var(--mono); min-width: 0;
+    }
+    .lb-cell-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
+    .lb-cell-val { font-size: 16px; font-weight: 700; color: var(--ink); margin-top: 3px; }
+    .lb-cell-sub { font-size: 10.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.4; }
+    .badge-pass { color: #5fd39e; font-weight: 700; }
+    .badge-fail { color: #ff6b9d; font-weight: 700; }
+
+    /* Dual chart layout */
+    .duo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+    .sub-card {
+      background: var(--term); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px;
+      display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+    }
+    .sub-card h4 { font: 700 15.5px/1.2 var(--disp); color: var(--ink); }
+    .sub-card .sc-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .sub-card svg { width: 100%; height: auto; margin-top: 10px; display: block; }
+
+    /* 4 Apps grid */
+    .apps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .app-card {
+      background: var(--term); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+      position: relative; overflow: hidden; min-width: 0;
+    }
+    .app-card::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2.5px; background: var(--accent-line, var(--c));
+    }
+    .app-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .app-card h4 { font: 700 17.5px var(--disp); color: var(--ink); }
+    .app-badge { font: 600 11px var(--mono); color: var(--y); }
+    .app-theme { font: 500 11.5px var(--mono); color: var(--muted); margin-top: 3px; }
+    .app-card p { font-size: 14px; line-height: 1.55; color: var(--ink-2); margin: 10px 0 0; }
+
+    /* Data tables */
+    .tbl-wrap {
+      overflow-x: auto; max-width: 100%; margin: 1.4em 0;
+      border: 1px solid var(--line); border-radius: 14px; background: var(--term);
+      -webkit-overflow-scrolling: touch;
+    }
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.data-tbl th {
+      text-align: left; padding: 11px 14px; font: 600 11.5px var(--mono);
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+      border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    table.data-tbl td {
+      padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #e4dff0; white-space: nowrap;
+    }
+    table.data-tbl tr:last-child td { border-bottom: 0; }
+    table.data-tbl .num { text-align: right; font-family: var(--mono); }
+    .pill-ok {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font: 700 11px var(--mono); background: rgba(66, 184, 131, 0.16); color: #5fd39e;
+    }
+    .pill-fail {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font: 700 11px var(--mono); background: rgba(255, 95, 158, 0.16); color: #ff7ba9;
+    }
+    .pill-delta {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font: 700 11px var(--mono); background: rgba(255, 210, 63, 0.14); color: var(--y);
+    }
+
+    /* Callout / Quickstart box */
+    .cta-box {
+      margin: 2.2em 0 1em;
+      background:
+        radial-gradient(420px 220px at 12% 0%, rgba(255, 210, 63, 0.14), transparent 72%),
+        radial-gradient(420px 220px at 90% 100%, rgba(63, 208, 232, 0.13), transparent 72%),
+        var(--panel);
+      border: 1px solid var(--line-2);
+      border-radius: 22px;
+      padding: 28px 30px;
+      max-width: 100%;
+    }
+    .cta-box h3 { margin: 0; font: 800 24px/1.15 var(--disp); letter-spacing: -0.025em; }
+    .cta-box p { margin: 10px 0 18px; color: var(--ink-2); font-size: 15.5px; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 18px; border-radius: 999px; font: 600 14.5px var(--sans);
+      border: 1px solid var(--line-2); color: var(--ink) !important; text-decoration: none !important;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: rgba(255, 255, 255, 0.36); }
+    .btn.pri { background: var(--y); border-color: var(--y); color: #1b1405 !important; }
+    .btn.pri:hover { background: #ffdc63; border-color: #ffdc63; }
+
+    /* Footer */
+    .foot {
+      border-top: 1px solid var(--line);
+      padding: 42px 24px 56px;
+      color: var(--muted); font-size: 13.5px;
+    }
+    .foot-wrap {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .foot nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    .foot nav a:hover { color: var(--ink); }
+
+    @media (max-width: 820px) {
+      .duo-grid, .apps-grid { grid-template-columns: minmax(0, 1fr); }
+      .lb-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wide-fig {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        transform: none;
+        padding: 18px 14px;
+        border-radius: 18px;
+      }
+      .sub-card { padding: 14px 12px; }
+      .seg-group { width: 100%; }
+      .seg { width: 100%; }
+      .seg button {
+        flex: 1 1 auto;
+        white-space: normal;
+        text-align: center;
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+      .cta-box { padding: 22px 18px; }
+    }
+    @media (max-width: 640px) {
+      .nav-wrap { padding: 0 16px; gap: 12px; }
+      .nav-links { display: none; }
+      .nav-cta { margin-left: auto; font-size: 12.5px; padding: 6px 12px; }
+      .page-shell { padding: 28px 16px 80px; }
+      .lb-detail { grid-template-columns: minmax(0, 1fr); }
+      .lb-row { padding: 12px; }
+      .lb-score { font-size: 19px; }
+      .foot { padding: 34px 16px 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progress"></div>
+
+  <header class="nav">
+    <div class="nav-wrap">
+      <a class="brand" href="../">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect x="2" y="6" width="28" height="20" rx="6" fill="none" stroke="#ffd23f" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="10" cy="16" r="3.1" fill="#ff5f9e"/>
+          <rect x="16" y="12.6" width="10" height="2.2" rx="1.1" fill="#3fd0e8"/>
+          <rect x="16" y="17.2" width="6.5" height="2.2" rx="1.1" fill="#ff5f9e"/>
+        </svg>
+        <span>AX333</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="../#overview">Overview</a>
+        <a href="../#explorer">Results</a>
+        <a href="../#charts">Charts</a>
+        <a href="./" class="on" aria-current="page">Blog</a>
+        <a href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+      <a class="nav-cta" href="../#explorer">Live Leaderboard</a>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <article class="article-col">
+      <a class="back-link" href="../">&larr; AX333</a>
+
+      <header class="post-header">
+        <div class="post-meta-row">
+          <span class="post-pill">Launch · Open Benchmark</span>
+          <time datetime="2026-12-03">December 3, 2026</time>
+          <span>· 12 min read</span>
+        </div>
+        <h1>Introducing <span class="grad">AX333</span>:<br>Benchmarking UI Frameworks for the Agent Era</h1>
+        <p class="post-deck">
+          Every frontend framework debate used to be about developer ergonomics or synthetic DOM loops. Now coding agents write the components—and laptops hide the runtime bill. So we held the agent, prompts, and native UI tree constant, swapped only the UI framework across four real multi-phase apps, and ran every compiled bundle against a 333 MHz Sony PSP 60 fps gate.
+        </p>
+        <div class="post-byline">
+          <span>Written by <a href="https://github.com/doodlewind" target="_blank" rel="noreferrer">Yifeng "Evan" Wang</a> · Pocket Nexus</span>
+          <div class="byline-links">
+            <a class="byline-btn" href="../">Live Benchmark</a>
+            <a class="byline-btn" href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">pocket-nexus/ax333 ↗</a>
+          </div>
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>
+          For the past decade, if you wanted to benchmark frontend frameworks, you had two options—and neither describes how software is actually built anymore.
+        </p>
+        <p>
+          On one side sit <strong>micro-benchmarks</strong> like <code>js-framework-benchmark</code>: hand-tuned loops swapping ten thousand table rows. They tell you how fast a framework's author can patch a DOM node on a warm V8 JIT, and almost nothing about what happens when a coding agent has to evolve a real stateful application across three feature requests without regressing undo, keyboard focus, or optimistic rollback.
+        </p>
+        <p>
+          On the other side sit <strong>browser agent evals</strong>. They ask an LLM to build an app in headless Chromium—and immediately collide with two problems. First, browsers are multi-threaded distributed systems on a wall clock: <code>setTimeout</code>, compositor commits, and async fetches race across runs, so your evaluation suite flakes unless you wrap every assertion in polling retries. Second, a 4 GHz desktop laptop with 32 GB of RAM happily swallows a 2 MB framework bundle and a 30 ms VDOM reconciliation spike. The benchmark passes, and nobody notices the framework's runtime tax.
+        </p>
+        <p>
+          Today we are releasing <strong><a href="../">AX333</a></strong>—an MIT-licensed benchmark designed to measure <strong>Agent Experience (AX)</strong> and <strong>real hardware performance</strong> together, on the same applications, with zero flakiness.
+        </p>
+
+        <h2 id="controlled-variable">Hold the agent constant. Swap only the framework.</h2>
+        <p>
+          Most AI coding benchmarks hold the codebase fixed and compare models. AX333 flips the experiment: <strong>the LLM, agent harness, task prompts, deterministic graders, and native UI engine stay identical.</strong> The only independent variable is the frontend framework plugged into the middle.
+        </p>
+        <p>
+          That is possible because of how <a href="https://pocketjs.dev/" target="_blank" rel="noreferrer">PocketJS</a> is architected. Under the hood, PocketJS exposes a framework-neutral retained UI tree (<code>@pocketjs/framework/adapter</code>) backed by a Rust core with Taffy flexbox layout, a 61-op HostOps protocol, and a single-threaded 60 Hz virtual clock. Any framework—fine-grained signals, template compiler, VDOM reconciler, Elm-style functional loop, or dependency-injected renderer—plugs into that exact same native tree in roughly 200 lines of adapter code.
+        </p>
+
+        <figure class="wide-fig" aria-label="AX333 controlled-variable architecture">
+          <div class="fig-head">
+            <div>
+              <div class="fig-kicker">Figure 1 · Experimental Design</div>
+              <div class="fig-title">One shared native engine, one virtual clock, seven swappable frameworks</div>
+              <div class="fig-sub">Locked layers stay byte-identical across every trial so score, token burn, and frame time isolate the framework itself.</div>
+            </div>
+          </div>
+          <svg viewBox="0 0 920 218" role="img" aria-label="Architecture flow from locked agent harness through swappable framework slot into PocketJS Adapter SDK, Rust Core, WASM Grader, and 333 MHz PSP Gate" font-family="JetBrains Mono, ui-monospace, monospace">
+            <defs>
+              <marker id="ar-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 Z" fill="#ffd23f"/></marker>
+              <marker id="ar-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 Z" fill="#3fd0e8"/></marker>
+              <marker id="ar-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 Z" fill="#ff5f9e"/></marker>
+            </defs>
+
+            <rect x="8" y="24" width="166" height="170" rx="14" fill="#0d0c12" stroke="rgba(255,255,255,0.16)"/>
+            <text x="22" y="48" fill="#7f7894" font-size="10" font-weight="700">LOCKED · INPUT</text>
+            <text x="22" y="72" fill="#f6f3fb" font-size="13" font-weight="700">Same Agent</text>
+            <text x="22" y="92" fill="#b9b2c9" font-size="10.5">Identical prompts</text>
+            <text x="22" y="109" fill="#b9b2c9" font-size="10.5">4 real apps</text>
+            <text x="22" y="126" fill="#b9b2c9" font-size="10.5">3 blinded phases</text>
+            <text x="22" y="143" fill="#b9b2c9" font-size="10.5">69 checks total</text>
+            <rect x="22" y="158" width="138" height="22" rx="6" fill="rgba(255,255,255,0.05)"/>
+            <text x="91" y="173" text-anchor="middle" fill="#ffd23f" font-size="10" font-weight="600">Frontier &amp; DeepSeek</text>
+
+            <path d="M 176 109 L 204 109" stroke="#ffd23f" stroke-width="2" marker-end="url(#ar-y)"/>
+
+            <rect x="210" y="10" width="212" height="198" rx="16" fill="rgba(255,210,63,0.06)" stroke="#ffd23f" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <text x="226" y="33" fill="#ffd23f" font-size="10" font-weight="700">INDEPENDENT VARIABLE</text>
+            <text x="226" y="53" fill="#f6f3fb" font-size="13" font-weight="700">Swapped UI Framework</text>
+            <g font-size="10.5" font-weight="600">
+              <rect x="224" y="66" width="88" height="26" rx="7" fill="#17151f" stroke="#4f88c6"/><text x="268" y="83" text-anchor="middle" fill="#7cb3eb">SolidJS</text>
+              <rect x="320" y="66" width="88" height="26" rx="7" fill="#17151f" stroke="#3fd0e8"/><text x="364" y="83" text-anchor="middle" fill="#5ce1f6">React 19</text>
+              <rect x="224" y="100" width="88" height="26" rx="7" fill="#17151f" stroke="#ff7a45"/><text x="268" y="117" text-anchor="middle" fill="#ff9b70">Svelte 5</text>
+              <rect x="320" y="100" width="88" height="26" rx="7" fill="#17151f" stroke="#42b883"/><text x="364" y="117" text-anchor="middle" fill="#5fd39e">Vue Vapor</text>
+              <rect x="224" y="134" width="88" height="26" rx="7" fill="#17151f" stroke="#ffd23f"/><text x="268" y="151" text-anchor="middle" fill="#ffd23f">Effect UI</text>
+              <rect x="320" y="134" width="88" height="26" rx="7" fill="#17151f" stroke="#dd0031"/><text x="364" y="151" text-anchor="middle" fill="#ff6b81">Angular 22</text>
+              <rect x="224" y="168" width="88" height="26" rx="7" fill="#17151f" stroke="#a9a3b8"/><text x="268" y="185" text-anchor="middle" fill="#d8d2e6">Vanilla</text>
+              <rect x="320" y="168" width="88" height="26" rx="7" fill="rgba(255,210,63,0.12)" stroke="rgba(255,210,63,0.55)" stroke-dasharray="3 2"/><text x="364" y="185" text-anchor="middle" fill="#ffd23f">+ Any UI</text>
+            </g>
+
+            <path d="M 424 109 L 452 109" stroke="#3fd0e8" stroke-width="2" marker-end="url(#ar-c)"/>
+
+            <rect x="458" y="24" width="186" height="170" rx="14" fill="#0d0c12" stroke="rgba(63,208,232,0.45)"/>
+            <text x="472" y="48" fill="#3fd0e8" font-size="10" font-weight="700">LOCKED · RUNTIME</text>
+            <text x="472" y="72" fill="#f6f3fb" font-size="13" font-weight="700">PocketJS Core</text>
+            <text x="472" y="94" fill="#b9b2c9" font-size="10.5">Adapter SDK (~200 LOC)</text>
+            <text x="472" y="111" fill="#b9b2c9" font-size="10.5">Retained 61-op UI tree</text>
+            <text x="472" y="128" fill="#b9b2c9" font-size="10.5">Taffy flexbox layout</text>
+            <text x="472" y="145" fill="#b9b2c9" font-size="10.5">60 Hz virtual clock</text>
+            <text x="472" y="162" fill="#b9b2c9" font-size="10.5">Exact HostOps counters</text>
+            <text x="472" y="179" fill="#3fd0e8" font-size="10" font-weight="600">state[n+1] = F(state[n], in[n])</text>
+
+            <path d="M 646 72 L 676 58" stroke="#3fd0e8" stroke-width="2" marker-end="url(#ar-c)"/>
+            <path d="M 646 146 L 676 160" stroke="#ff5f9e" stroke-width="2" marker-end="url(#ar-p)"/>
+
+            <rect x="682" y="16" width="230" height="86" rx="14" fill="#0d0c12" stroke="rgba(63,208,232,0.5)"/>
+            <text x="696" y="38" fill="#3fd0e8" font-size="10" font-weight="700">GATE 1 · MODERN HARDWARE</text>
+            <text x="696" y="59" fill="#f6f3fb" font-size="12.5" font-weight="700">Deterministic WASM Grader</text>
+            <text x="696" y="78" fill="#b9b2c9" font-size="10.5">~2 sec · 0% flake · idle≤1, active≤25</text>
+            <text x="696" y="93" fill="#b9b2c9" font-size="10.5">liveNodes ≤ 145 (×0.5 if exceeded)</text>
+
+            <rect x="682" y="116" width="230" height="86" rx="14" fill="#0d0c12" stroke="rgba(255,95,158,0.5)"/>
+            <text x="696" y="138" fill="#ff5f9e" font-size="10" font-weight="700">GATE 2 · 333 MHZ PHYSICS</text>
+            <text x="696" y="159" fill="#f6f3fb" font-size="12.5" font-weight="700">PPSSPPHeadless · Sony PSP</text>
+            <text x="696" y="178" fill="#b9b2c9" font-size="10.5">333 MHz MIPS · QuickJS · 8 MB arena</text>
+            <text x="696" y="193" fill="#b9b2c9" font-size="10.5">avg ≤ 16.67 ms · peak ≤ 45 ms</text>
+          </svg>
+        </figure>
+
+        <p>
+          Two design decisions do all the heavy lifting here:
+        </p>
+        <ol>
+          <li>
+            <strong>Virtual-clock grading in ~2 seconds with 0% flake.</strong> As we showed in <a href="https://pocketjs.dev/blog/ui-runtime-that-cant-flake/" target="_blank" rel="noreferrer">The UI Runtime That Can't Flake</a>, PocketJS folds every input, timer, async delivery, and render into one deterministic frame transaction. Even <code>setTimeout(100)</code> fires on the exact same frame—every run, on every machine. Grading all 69 checks takes ~2 seconds in single-threaded WASM instead of 3–5 minutes in flaky Chromium containers.
+          </li>
+          <li>
+            <strong>Why "333": real 333 MHz Sony PSP builds.</strong> Every app an agent produces compiles to a real executable PSP bundle (minified JS on QuickJS inside an 8 MB arena) and runs an interactive 10-button telemetry sequence on <code>PPSSPPHeadless</code>—with the exact same binary booting on physical 2004 PSP hardware. Strip away a 4 GHz desktop core, and framework runtime costs stop being theoretical.
+          </li>
+        </ol>
+
+        <h2 id="four-apps">Four real applications, 69 checks, three blinded phases</h2>
+        <p>
+          Synthetic TodoMVCs saturate immediately: every frontier model and every framework scores 100%, so you learn nothing. Instead, we picked four real-world UI archetypes where frameworks break in genuinely different ways—and structured every task as a <strong>three-phase blinded progression</strong>. The agent ships Phase 1, then receives Phase 2 requirements on top of its own Phase 1 code, then Phase 3 compound interactions and hardware button navigation—graded across all prior checks so architectural shortcuts come back to bite.
+        </p>
+
+        <figure class="wide-fig" aria-label="Four AX333 benchmark applications">
+          <div class="fig-head">
+            <div>
+              <div class="fig-kicker">Figure 2 · Task Matrix</div>
+              <div class="fig-title">Four orthogonal UI failure modes (69 deterministic checks)</div>
+              <div class="fig-sub">Every app ships with zero-runtime design tokens and strict HostOps budgets (idle ≤ 1/f, active ≤ 25/f, liveNodes ≤ 145).</div>
+            </div>
+          </div>
+          <div class="apps-grid">
+            <div class="app-card" style="--accent-line: var(--y)">
+              <div class="app-top">
+                <h4>1. Clear</h4>
+                <span class="app-badge">22 CHECKS · 320×480</span>
+              </div>
+              <div class="app-theme">Clear Warm Gradient · Gesture Choreography</div>
+              <p>Inspired by Evan You's 2012 web recreation of Realmac's Clear. Requires continuous swipe physics, variable-height subtask reordering with <code>BTN.CROSS</code> cancel, pull-to-create/back/clear, pinch insert, inline touch keypad, cross-list bulk move, priority × completion filters, and 3.0s virtual-clock Undo.</p>
+            </div>
+            <div class="app-card" style="--accent-line: var(--c)">
+              <div class="app-top">
+                <h4>2. Pocket Linear</h4>
+                <span class="app-badge">16 CHECKS · 480×272</span>
+              </div>
+              <div class="app-theme">Windows 98 Classic · Optimistic Sync &amp; Concurrency</div>
+              <p>60 windowed issues inside a 145-node budget. Tests 0 ms optimistic writes across 3 panes, selective rollback (<code>LIN-2</code> 503 vs surviving <code>LIN-1</code>/<code>LIN-3</code>), out-of-order async cancellation, offline queue + remote delta, 3-way disjoint field auto-merge vs conflict modal, and blocker guards.</p>
+            </div>
+            <div class="app-card" style="--accent-line: var(--p)">
+              <div class="app-top">
+                <h4>3. Lody</h4>
+                <span class="app-badge">16 CHECKS · 480×272</span>
+              </div>
+              <div class="app-theme">Mac OS X Aqua · Brownfield Multi-Agent Orchestrator</div>
+              <p>Distilled from <code>LodyAI/Lody</code>'s real React + Jotai workspace. Tests brownfield state migration: concurrent multi-session token streams, collapsible parent/child agent trees, double-tap Approve idempotency, cascading Archive + Undo, interactive Diff hunk Accept/Reject with geometric reflow, and Split Pin dual-pane view.</p>
+            </div>
+            <div class="app-card" style="--accent-line: var(--l)">
+              <div class="app-top">
+                <h4>4. AFFiNE Edgeless</h4>
+                <span class="app-badge">15 CHECKS · 480×272</span>
+              </div>
+              <div class="app-theme">Mac OS X Aqua Studio · From-Scratch Infinite Spatial Canvas</div>
+              <p>Distilled from <code>toeverything/AFFiNE</code>'s BlockSuite Edgeless surface with zero pre-built geometry helpers. Agents write world↔screen projection, strict viewport culling for 3 frames + 16 cards, live orthogonal connectors, marquee group drag, dynamic frame parenting, SE resize across 75%/100%/125% zoom, snap guides, and Minimap jump.</p>
+            </div>
+          </div>
+        </figure>
+
+        <h2 id="results">The 56-trial results: two hardware worlds</h2>
+        <p>
+          We ran the full symmetric 7-framework × 4-app matrix (28 trials per model, 56 trials total) on two contrasting coding models: a frontier model (<strong>Gemini 4 Neon High</strong>) and a fast, inexpensive mid-tier model (<strong>DeepSeek-V4.1-Flash</strong>, where a full 4-app sweep costs roughly $0.15–$0.35).
+        </p>
+        <p>
+          Rather than forcing everyone onto one opinionated score, AX333 reports every run under two scoring modes:
+        </p>
+        <ul>
+          <li><strong>Modern Hardware (PSP OFF)</strong>: weighted behavioral pass rate across the 4 apps, multiplied by <code>0.5</code> on any app that violates HostOps or live-node hygiene (<code>idleOps ≤ 1/f</code>, <code>activeOps ≤ 25/f</code>, <code>liveNodes ≤ 145</code>). No 333 MHz timing penalty.</li>
+          <li><strong>333 MHz Physics (PSP ON)</strong>: scales each app's Modern score continuously by its measured <code>PPSSPPHeadless</code> frame budget: <code>Modern × min(1, 16.67 / avg_ms) × min(1, 45 / peak_ms) × min(1, 8 MB / arena)</code>, or <code>0</code> if the bundle fails to boot or times out on 333 MHz QuickJS.</li>
+        </ul>
+        <p>
+          Use the controls below to switch models and hardware modes, or click any framework row to inspect its per-app checks, HostOps gate, and real 333 MHz telemetry.
+        </p>
+
+        <figure class="wide-fig" id="interactive-board" aria-label="Interactive AX333 56-trial leaderboard">
+          <div class="fig-head">
+            <div>
+              <div class="fig-kicker">Figure 3 · Interactive Leaderboard (Latest Regraded Main · 69 Checks)</div>
+              <div class="fig-title" id="lb-title">Frontier · Modern Hardware (PSP OFF)</div>
+              <div class="fig-sub" id="lb-sub">Click any row to inspect Clear, Linear, Lody, and AFFiNE checks + 333 MHz frame telemetry.</div>
+            </div>
+            <div class="seg-group">
+              <div class="seg" role="tablist" aria-label="Model">
+                <button class="on" data-lb-model="frontier">Frontier</button>
+                <button data-lb-model="deepseek">DeepSeek-V4.1-Flash</button>
+              </div>
+              <div class="seg" role="tablist" aria-label="Scoring mode">
+                <button class="on" data-lb-mode="modern">Modern Hardware</button>
+                <button data-lb-mode="physics333">333 MHz Physics</button>
+              </div>
+            </div>
+          </div>
+          <div class="lb-list" id="lb-list"></div>
+          <div class="fig-cap">
+            <b>Reading the bars:</b> In <b>333 MHz Physics</b> mode, the pink striped ghost bar shows the exact hardware tax lost relative to Modern Hardware. Data generated directly from <code>ax333-data.json</code> (commit <code>a6f286ba</code>, <code>ax333-final-*-regraded</code>).
+          </div>
+        </figure>
+
+        <p>
+          Four patterns jump out immediately on the Frontier leaderboard:
+        </p>
+        <ul>
+          <li>
+            <strong>SolidJS is the only framework to clear 100.0 in both worlds.</strong> Under Gemini 4 Neon High, SolidJS passes <strong>69/69 checks</strong>, <strong>4/4 strict perf gates</strong>, and <strong>4/4 333 MHz PSP 60 fps gates</strong> (<code>8.82 ms</code> mean frame work, <code>43.04 ms</code> worst peak on AFFiNE, <code>561 ms</code> cold eval, <code>0.24 MB</code> arena, <code>119 KB</code> minified bundle).
+          </li>
+          <li>
+            <strong>Effect UI is the sharpest demonstration of why two hardware modes matter.</strong> On Modern Hardware, Effect UI's Elm-style pure functional architecture ties SolidJS at a spotless <strong>100.0 (69/69, 4/4 perf)</strong>. Turn on 333 MHz Physics, and it drops 44.2 points to <strong>55.8</strong>: its <code>650 KB</code> minified bundle takes <strong>6.89 seconds</strong> just to cold-evaluate on QuickJS and hits <code>126.97 ms</code> interactive peaks (<code>0/4</code> PSP 60 fps). High-level architectural clarity for an agent and low-level execution cost on constrained silicon are completely separable properties.
+          </li>
+          <li>
+            <strong>React 19 writes strong apps—until VDOM reconciliation hits a 333 MHz clock.</strong> On Frontier, React passes <strong>67/69 checks</strong> (<code>84.7</code> Modern, only penalized on AFFiNE's perf gate) and uses the <strong>fewest total tokens of any framework</strong> (<code>11.93M</code>). On 333 MHz PSP, it holds 60 fps on Clear (<code>3.73 ms/f</code>), but reconciliation spikes to <code>58.7–89.3 ms</code> peaks on Linear, Lody, and AFFiNE, dropping its 333 MHz score to <strong>62.6</strong>.
+          </li>
+          <li>
+            <strong>Compiled &amp; zero-framework stacks pay almost zero hardware tax—except on spatial canvas hotspots.</strong> <strong>Vanilla</strong> pays <strong>0.0 points</strong> of hardware tax (<code>81.1 → 81.1</code>, <code>7.70 ms</code> mean work, <code>4/4</code> PSP 60 fps), taking #2 in 333 MHz Physics. <strong>Svelte 5</strong> (<code>89.9 → 71.3</code>, <code>3/4</code> PSP) and <strong>Vue Vapor</strong> (<code>73.6 → 69.2</code>, <code>3/4</code> PSP) clear 60 fps on Clear, Linear, and Lody and only miss on AFFiNE's dense spatial updates. <strong>Angular 22</strong> scores <code>62.5</code> Modern (passing Linear, Lody, and AFFiNE functionally), but its DI/runtime payload times out booting on 333 MHz QuickJS (<code>0.0</code>).
+          </li>
+        </ul>
+
+        <h2 id="model-flip">The model flip: "good AX" depends on who is writing the code</h2>
+        <p>
+          Before running the symmetric DeepSeek-V4.1-Flash sweep, we expected a clean parallel shift: Frontier would simply score 10–20 points higher across every framework in roughly the same order.
+        </p>
+        <p>
+          That is not what happened. <strong>Swapping the model inverted the top and bottom of the leaderboard.</strong>
+        </p>
+
+        <figure class="wide-fig" aria-label="Mode shift and symmetric model flip slope charts">
+          <div class="fig-head">
+            <div>
+              <div class="fig-kicker">Figure 4 · Two Structural Inversions</div>
+              <div class="fig-title">What changes when you turn on 333 MHz physics—and when you swap models</div>
+              <div class="fig-sub">Left: hardware tax from Modern to 333 MHz. Right: rank inversion from DeepSeek-V4.1-Flash to Frontier on identical 69-check tasks.</div>
+            </div>
+            <div class="seg-group">
+              <div class="seg" role="tablist" aria-label="Slope chart lens">
+                <button class="on" data-slope-view="primary">Frontier Shift · 333 MHz Flip</button>
+                <button data-slope-view="secondary">DeepSeek Shift · Modern Flip</button>
+              </div>
+            </div>
+          </div>
+          <div class="duo-grid">
+            <div class="sub-card">
+              <h4 id="slope-left-title">Mode Shift: Modern → 333 MHz (Frontier)</h4>
+              <div class="sc-sub" id="slope-left-sub">SolidJS and Vanilla pay zero hardware tax; Effect UI (-44.2), React (-22.1), and Angular (-62.5) drop sharply.</div>
+              <svg id="svg-shift" viewBox="0 0 468 304" aria-label="Mode shift slope chart"></svg>
+            </div>
+            <div class="sub-card">
+              <h4 id="slope-right-title">Model Flip: DeepSeek → Frontier (333 MHz)</h4>
+              <div class="sc-sub" id="slope-right-sub">Vanilla leads DeepSeek (85.8) while SolidJS surges +53.1 points from #6 (46.9) to #1 (100.0) on Frontier.</div>
+              <svg id="svg-flip" viewBox="0 0 468 304" aria-label="Model flip slope chart"></svg>
+            </div>
+          </div>
+          <div class="fig-cap">
+            <b>Why SolidJS swings +53.1 points:</b> On DeepSeek-V4.1-Flash, SolidJS passes Linear 16/16 (100.0) and gets 21/22 raw checks on Clear, but slips into a broken brownfield reactivity boundary on Lody (3/16) and trips <code>liveNodes=151 &gt; 145</code> on Clear. Under Frontier, every signal boundary stays intact—unlocking a 69/69, 4/4 PSP sweep.
+          </div>
+        </figure>
+
+        <p>
+          Look at what the Model Flip teaches us about framework design in the agent era:
+        </p>
+        <ul>
+          <li>
+            <strong>Vanilla JS wins #1 on DeepSeek-V4.1-Flash in both modes (<code>85.8</code> Modern, <code>85.8</code> 333 MHz, <code>4/4</code> PSP 60 fps).</strong> It even sweeps Clear <code>22/22</code> on DeepSeek. When a model has less capacity to track framework-specific reactive rules, compiler macros, or reconciler quirks, plain imperative JavaScript has zero hidden rules to violate.
+          </li>
+          <li>
+            <strong>Fine-grained reactivity (SolidJS) has the highest ceiling—and the steepest model sensitivity.</strong> Fine-grained signals eliminate whole-subtree diffing, which is why SolidJS clears every 333 MHz gate with headroom. But a mid-tier model that accidentally destructures props or drops a reactive wrapper pays heavily (<code>51.9</code> Modern / <code>46.9</code> 333 MHz on DeepSeek vs. <code>100.0</code> / <code>100.0</code> on Frontier).
+          </li>
+          <li>
+            <strong>Constrained functional architectures (Effect UI) travel remarkably well across model tiers.</strong> Effect UI lands #2 in Modern Hardware on <em>both</em> DeepSeek (<code>81.8</code>, 4/4 perf) and Frontier (<code>100.0</code>, 4/4 perf). Explicit state transitions and typed messages give mid-tier models guardrails that keep complex multi-phase edits coherent.
+          </li>
+          <li>
+            <strong>High training-data prevalence (React 19) acts as a stabilizer.</strong> React lands right at #4 in Modern Hardware on both models (<code>80.3</code> DeepSeek with 64/69 checks; <code>84.7</code> Frontier with 67/69 checks) because every coding model has seen millions of React components.
+          </li>
+        </ul>
+
+        <h2 id="tokens-and-runtime">Token economics and the 333 MHz runtime microscope</h2>
+        <p>
+          A single pass-rate score hides two operational costs that matter in practice: <strong>how many tokens an agent burns to reach a passing app</strong>, and <strong>what the framework's raw runtime costs before an LLM writes a single line of application logic</strong>.
+        </p>
+
+        <figure class="wide-fig" aria-label="Pure 333 MHz runtime microscope and Frontier token burn">
+          <div class="fig-head">
+            <div>
+              <div class="fig-kicker">Figure 5 · Two Hidden Axes</div>
+              <div class="fig-title">Pure 333 MHz runtime overhead (no LLM) vs. Frontier agent token burn</div>
+              <div class="fig-sub">Left: unminified dynamic list stress test on PPSSPPHeadless 333 MHz against the 16.67 ms (60 fps) budget. Right: total Frontier tokens spent across all 4 apps (lower is leaner).</div>
+            </div>
+          </div>
+          <div class="duo-grid">
+            <div class="sub-card">
+              <h4>Pure Runtime Stress · Sony PSP 333 MHz</h4>
+              <div class="sc-sub">Identical HostOps workload, no LLM, 16.67 ms = 60 fps cutoff</div>
+              <svg id="svg-pure" viewBox="0 0 460 258" aria-label="Pure runtime PSP 333 MHz frame work bar chart"></svg>
+            </div>
+            <div class="sub-card">
+              <h4>Frontier Total Tokens (4 Apps) &amp; kTok / Modern Pt</h4>
+              <div class="sc-sub">Total tokens across 4 trials (cache read + uncached in + output)</div>
+              <svg id="svg-tokens" viewBox="0 0 460 258" aria-label="Frontier token usage by framework"></svg>
+            </div>
+          </div>
+          <div class="fig-cap">
+            <b>Token efficiency across models:</b> Frontier spent <b>110.35M tokens</b> across all 28 trials (<code>3.94M</code>/trial, 90.9% cache read), while DeepSeek-V4.1-Flash spent <b>397.23M tokens</b> (<code>14.19M</code>/trial, 98.2% cache read)—3.6× more total tokens to iterate through the same 3-phase specs. <b>React 19</b> ranked #1 in token efficiency on both models (<code>141k</code> kTok/Modern pt on Frontier; <code>613k</code> on DeepSeek), with <b>SolidJS</b> right behind on Frontier (<code>143k</code> kTok/pt and the lowest output burn of any framework at <b>6.4k output tokens per passing check</b>). <b>Effect UI</b> reached 100.0 Modern on Frontier, but required <code>22.72M</code> tokens (1.9× React, 1.59× SolidJS).
+          </div>
+        </figure>
+
+        <p>
+          Look at the Pure Runtime Stress table on the left—that is the physical floor beneath every agent trial:
+        </p>
+
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Framework</th>
+                <th class="num">Unmin Bundle</th>
+                <th class="num">Cold Eval</th>
+                <th class="num">JS / frame</th>
+                <th class="num">Total Work / f</th>
+                <th class="num">60 fps Gate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Vanilla</strong></td><td class="num">136 KB</td><td class="num">345 ms</td><td class="num">2.91 ms</td><td class="num">6.26 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>SolidJS</strong></td><td class="num">188 KB</td><td class="num">445 ms</td><td class="num">2.41 ms</td><td class="num">6.78 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>Vue Vapor</strong></td><td class="num">352 KB</td><td class="num">1,031 ms</td><td class="num">2.64 ms</td><td class="num">7.20 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>Svelte 5</strong></td><td class="num">326 KB</td><td class="num">841 ms</td><td class="num">2.84 ms</td><td class="num">7.25 ms</td><td class="num"><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>Effect UI</strong></td><td class="num">1,368 KB</td><td class="num">10,389 ms</td><td class="num">2.26 ms</td><td class="num">26.79 ms</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
+              <tr><td><strong>React 19</strong></td><td class="num">588 KB</td><td class="num">1,155 ms</td><td class="num">24.86 ms</td><td class="num">29.30 ms</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
+              <tr><td><strong>Angular 22</strong></td><td class="num">2,330 KB</td><td class="num">timeout</td><td class="num">—</td><td class="num">—</td><td class="num"><span class="pill-fail">FAIL</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Notice the sharp two-cluster split: Vanilla, SolidJS, Vue Vapor, and Svelte 5 all land between <strong>6.26 ms and 7.25 ms</strong>—less than half of a 16.67 ms 60 fps frame on a 2004 handheld. React 19 spends <strong>24.86 ms in JS alone</strong> reconciling its virtual tree (29.30 ms total). Effect UI keeps per-frame JS lean (2.26 ms) yet pays heavily in cold evaluation (10.39 s) and runtime/layout churn (26.79 ms total). Angular 22 never finishes booting its 2.33 MB bundle within the PSP timeout.
+        </p>
+
+        <h2 id="receipts">Receipts: the bugs we caught in our own benchmark</h2>
+        <p>
+          Benchmarks earn trust by publishing what broke, not by pretending the first spreadsheet was spotless. Before releasing AX333, two subtle harness bugs distorted our early numbers—and both were caught precisely because we inspected failing agent transcripts instead of treating scores as ground truth:
+        </p>
+        <ol>
+          <li>
+            <strong>The single-line Tailwind scanner bug (React 19 on Clear).</strong> Earlier runs showed Frontier React 19 scoring a suspicious <code>4/22</code> on Clear despite writing clean code. Inspecting the compiled bundle showed our external adapter class scanner (<code>adapters/external-build.ts</code>) missed single-line class strings in certain TSX expressions, stripping layout styles from React's build. Fixing the scanner immediately moved Frontier React 19 Clear from <code>4/22</code> to <code>20/22</code>.
+          </li>
+          <li>
+            <strong>The <code>translateX/Y</code> layout box bug (PR #6 — full 56-trial re-grade).</strong> Our simulator helper <code>lib/sim-runner.ts</code> documented <code>getLayoutOf()</code> as including <code>translateX/Y</code>, but PocketJS core's <code>layoutOf()</code> returns settled flexbox boxes <em>without</em> transforms. Any agent that positioned AFFiNE canvas cards or Lody panes using transforms—which is actually the fastest way to drag elements without triggering layout recalculation—was graded as if the card never moved.
+          </li>
+        </ol>
+        <p>
+          Because every trial saves its final compiled bundle (<code>grade-p3-dist</code>) and runs on a deterministic virtual clock, we did not have to re-run a single LLM call to audit the fix. We first re-graded all 56 saved bundles with the <strong>old</strong> grader via <code>scripts/regrade.ts</code> and confirmed <strong>55/55 graded cells reproduced identically, check for check</strong> (plus 28/28 Frontier token counts matching the published log). Only then did we apply the <code>translate</code> fix and re-grade. Five cells moved—every single change was a previously working app recovering false negatives:
+        </p>
+
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Trial Cell (PR #6 Re-grade)</th>
+                <th class="num">Before</th>
+                <th class="num">After</th>
+                <th class="num">Impact</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Frontier · SolidJS · <code>affine</code></strong></td>
+                <td class="num">8 / 15</td>
+                <td class="num"><strong>15 / 15</strong></td>
+                <td class="num"><span class="pill-delta">69/69 · Modern 86.1 → 100.0</span></td>
+              </tr>
+              <tr>
+                <td><strong>DeepSeek · Vue Vapor · <code>affine</code></strong></td>
+                <td class="num">8 / 15</td>
+                <td class="num"><strong>15 / 15</strong></td>
+                <td class="num"><span class="pill-delta">+7 checks</span></td>
+              </tr>
+              <tr>
+                <td><strong>DeepSeek · Angular 22 · <code>affine</code></strong></td>
+                <td class="num">8 / 15</td>
+                <td class="num"><strong>15 / 15</strong></td>
+                <td class="num"><span class="pill-delta">+7 checks</span></td>
+              </tr>
+              <tr>
+                <td><strong>DeepSeek · Vanilla · <code>affine</code></strong></td>
+                <td class="num">6 / 15</td>
+                <td class="num"><strong>11 / 15</strong></td>
+                <td class="num"><span class="pill-delta">+5 checks</span></td>
+              </tr>
+              <tr>
+                <td><strong>DeepSeek · Effect UI · <code>lody</code></strong></td>
+                <td class="num">12 / 16</td>
+                <td class="num"><strong>14 / 16</strong></td>
+                <td class="num"><span class="pill-delta">+2 checks</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <blockquote>
+          <p>Determinism isn't just about eliminating CI flake. It means a benchmark is a reproducible artifact: when you discover a grader bug weeks later, you can prove exact bit-for-bit reproduction on the old grader, fix the measurement, and re-grade 56 agent-built applications in under two minutes.</p>
+        </blockquote>
+
+        <h2 id="who-its-for">What AX333 is for—and how to run it</h2>
+        <p>
+          We built AX333 for three groups who all need cleaner signal than synthetic DOM benchmarks or flaky browser harnesses can offer:
+        </p>
+        <ul>
+          <li>
+            <strong>UI framework maintainers.</strong> Test whether a new reactivity primitive, compiler diagnostic, or API simplification actually improves coding-agent accuracy and token burn—for ~$0.15–$0.35 per 4-app sweep on <code>DeepSeek-V4.1-Flash</code>—while verifying the runtime still clears 60 fps on a 333 MHz core.
+          </li>
+          <li>
+            <strong>Application teams choosing a stack.</strong> Compare Modern Hardware accuracy, 333 MHz runtime cost, and agent token burn side by side, and check how a framework behaves across both frontier and fast mid-tier models before locking in an architecture.
+          </li>
+          <li>
+            <strong>Frontier AI labs.</strong> Single-threaded ~2-second WASM grading with 0% flake gives clean reward signals for RL / RLVR and multi-turn architectural edits without maintaining Chromium Docker fleets. Alongside the public MIT suite, we also maintain a <strong>contamination-resistant private holdout suite</strong> with isomorphic task perturbations (contact <a href="mailto:support@pocket.nexus?subject=AX333%20Private%20Evaluation%20Inquiry">support@pocket.nexus</a>).
+          </li>
+        </ul>
+
+        <p>
+          Every public task, grader, adapter, and 333 MHz measurement script is MIT-licensed in <a href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">pocket-nexus/ax333</a>. If you maintain a UI framework—mainstream or experimental—implementing the ~200-line adapter against <code>@pocketjs/framework/adapter</code> plugs it directly into all 69 checks and the real PSP gate.
+        </p>
+
+        <div class="cta-box">
+          <h3>Explore the live results—or plug in your own framework.</h3>
+          <p>
+            Every app on <a href="../">ax333.pocketjs.dev</a> also runs live in PocketJS WASM inside interactive Sony PSP and iPod touch shells so you can drag cards, swipe Clear tasks, and inspect HostOps yourself.
+          </p>
+          <div class="cta-actions">
+            <a class="btn pri" href="../#explorer">Open Live Leaderboard</a>
+            <a class="btn" href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">Browse pocket-nexus/ax333 ↗</a>
+            <a class="btn" href="https://pocket.nexus/" target="_blank" rel="noreferrer">Pocket Nexus</a>
+          </div>
+<pre><code>git clone https://github.com/pocket-nexus/ax333
+cd ax333 &amp;&amp; bun install
+bun run verify:starters
+POCKETJS_MINIFY=1 bun run bench \
+  --task=all --difficulty=hard --concurrency=16</code></pre>
+        </div>
+
+        <p style="margin-top:26px;font-size:14px;color:var(--muted)">
+          Follow <a href="https://x.com/pocket_js" target="_blank" rel="noreferrer">@pocket_js</a> for new framework adapters, model sweeps, and what we build next at <a href="https://pocket.nexus/" target="_blank" rel="noreferrer">Pocket Nexus</a>.
+        </p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-wrap">
+      <span>© 2026 AX333 · MIT · a <a href="https://pocket.nexus/" style="color:var(--ink-2)">Pocket Nexus</a> project</span>
+      <nav>
+        <a href="../">AX333</a>
+        <a href="../#explorer">Results</a>
+        <a href="https://pocketjs.dev/">PocketJS</a>
+        <a href="https://github.com/pocket-nexus/ax333">GitHub</a>
+        <a href="https://x.com/pocket_js">X</a>
+        <a href="https://discord.gg/cTce4eXzSK">Discord</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    // Embedded snapshot from pocket-nexus/ax333 main (commit a6f286ba, generatedAt 2026-12-03T06:59:45.229Z)
+    const FW_COLOR = {
+      solid: '#4f88c6',
+      svelte: '#ff7a45',
+      react: '#3fd0e8',
+      'effect-ui': '#ffd23f',
+      'vue-vapor': '#42b883',
+      vanilla: '#a9a3b8',
+      angular: '#dd0031',
+    };
+    const FW_TEXT = {
+      solid: '#7cb3eb',
+      svelte: '#ff9b70',
+      react: '#5ce1f6',
+      'effect-ui': '#ffd23f',
+      'vue-vapor': '#5fd39e',
+      vanilla: '#d8d2e6',
+      angular: '#ff6b81',
+    };
+
+    const DATA = {
+      frontier: [
+        {
+          fw: 'solid', label: 'SolidJS', modern: 100.0, p333: 100.0, chk: 69, tot: 69, perf: 4, psp: 4,
+          evalMs: 561, workMs: 8.82, peakMs: 43.04, arenaMb: 0.24, jsKb: 119, totalTok: 14.31, outTok: 444, kTokPt: 143, kOutChk: 6.4,
+          tasks: {
+            clear:  { p: 22, t: 22, m: 100.0, p3: 100.0, work: 2.76, peak: 22.21, perf: true, psp: true },
+            linear: { p: 16, t: 16, m: 100.0, p3: 100.0, work: 7.05, peak: 27.56, perf: true, psp: true },
+            lody:   { p: 16, t: 16, m: 100.0, p3: 100.0, work: 9.30, peak: 29.68, perf: true, psp: true },
+            affine: { p: 15, t: 15, m: 100.0, p3: 100.0, work: 16.18, peak: 43.04, perf: true, psp: true },
+          }
+        },
+        {
+          fw: 'effect-ui', label: 'Effect UI', modern: 100.0, p333: 55.8, chk: 69, tot: 69, perf: 4, psp: 0,
+          evalMs: 6887, workMs: 20.15, peakMs: 126.97, arenaMb: 1.06, jsKb: 650, totalTok: 22.72, outTok: 555, kTokPt: 227, kOutChk: 8.0,
+          tasks: {
+            clear:  { p: 22, t: 22, m: 100.0, p3: 35.4, work: 5.77, peak: 126.97, perf: true, psp: false },
+            linear: { p: 16, t: 16, m: 100.0, p3: 90.5, work: 11.24, peak: 49.74, perf: true, psp: false },
+            lody:   { p: 16, t: 16, m: 100.0, p3: 77.0, work: 13.22, peak: 58.41, perf: true, psp: false },
+            affine: { p: 15, t: 15, m: 100.0, p3: 20.1, work: 50.36, peak: 74.07, perf: true, psp: false },
+          }
+        },
+        {
+          fw: 'svelte', label: 'Svelte 5', modern: 89.9, p333: 71.3, chk: 61, tot: 69, perf: 4, psp: 3,
+          evalMs: 888, workMs: 15.99, peakMs: 68.77, arenaMb: 0.37, jsKb: 172, totalTok: 16.58, outTok: 500, kTokPt: 184, kOutChk: 8.2,
+          tasks: {
+            clear:  { p: 14, t: 22, m: 59.8,  p3: 59.8,  work: 3.13, peak: 22.34, perf: true, psp: true },
+            linear: { p: 16, t: 16, m: 100.0, p3: 100.0, work: 7.35, peak: 27.76, perf: true, psp: true },
+            lody:   { p: 16, t: 16, m: 100.0, p3: 100.0, work: 10.49, peak: 43.88, perf: true, psp: true },
+            affine: { p: 15, t: 15, m: 100.0, p3: 25.4,  work: 42.97, peak: 68.77, perf: true, psp: false },
+          }
+        },
+        {
+          fw: 'react', label: 'React 19', modern: 84.7, p333: 62.6, chk: 67, tot: 69, perf: 3, psp: 1,
+          evalMs: 1015, workMs: 13.74, peakMs: 89.28, arenaMb: 0.48, jsKb: 245, totalTok: 11.93, outTok: 472, kTokPt: 141, kOutChk: 7.0,
+          tasks: {
+            clear:  { p: 20, t: 22, m: 88.9,  p3: 88.9, work: 3.73, peak: 22.19, perf: true, psp: true },
+            linear: { p: 16, t: 16, m: 100.0, p3: 69.4, work: 11.56, peak: 64.83, perf: true, psp: false },
+            lody:   { p: 16, t: 16, m: 100.0, p3: 76.6, work: 12.35, peak: 58.71, perf: true, psp: false },
+            affine: { p: 15, t: 15, m: 50.0,  p3: 15.4, work: 27.32, peak: 89.28, perf: false, psp: false },
+          }
+        },
+        {
+          fw: 'vanilla', label: 'Vanilla', modern: 81.1, p333: 81.1, chk: 63, tot: 69, perf: 3, psp: 4,
+          evalMs: 509, workMs: 7.70, peakMs: 37.39, arenaMb: 0.21, jsKb: 104, totalTok: 15.78, outTok: 532, kTokPt: 195, kOutChk: 8.4,
+          tasks: {
+            clear:  { p: 18, t: 22, m: 87.4,  p3: 87.4,  work: 2.01, peak: 22.01, perf: true, psp: true },
+            linear: { p: 16, t: 16, m: 100.0, p3: 100.0, work: 6.43, peak: 27.53, perf: true, psp: true },
+            lody:   { p: 14, t: 16, m: 86.9,  p3: 86.9,  work: 7.39, peak: 28.27, perf: true, psp: true },
+            affine: { p: 15, t: 15, m: 50.0,  p3: 50.0,  work: 14.99, peak: 37.39, perf: false, psp: true },
+          }
+        },
+        {
+          fw: 'vue-vapor', label: 'Vue Vapor', modern: 73.6, p333: 69.2, chk: 67, tot: 69, perf: 2, psp: 3,
+          evalMs: 1123, workMs: 10.37, peakMs: 55.61, arenaMb: 0.53, jsKb: 224, totalTok: 16.14, outTok: 522, kTokPt: 219, kOutChk: 7.8,
+          tasks: {
+            clear:  { p: 20, t: 22, m: 44.4,  p3: 44.4,  work: 2.79, peak: 22.45, perf: false, psp: true },
+            linear: { p: 16, t: 16, m: 100.0, p3: 100.0, work: 7.94, peak: 27.95, perf: true, psp: true },
+            lody:   { p: 16, t: 16, m: 100.0, p3: 100.0, work: 9.80, peak: 33.90, perf: true, psp: true },
+            affine: { p: 15, t: 15, m: 50.0,  p3: 32.2,  work: 20.96, peak: 55.61, perf: false, psp: false },
+          }
+        },
+        {
+          fw: 'angular', label: 'Angular 22', modern: 62.5, p333: 0.0, chk: 47, tot: 69, perf: 2, psp: 0,
+          evalMs: null, workMs: null, peakMs: null, arenaMb: null, jsKb: null, totalTok: 12.89, outTok: 485, kTokPt: 206, kOutChk: 10.3,
+          tasks: {
+            clear:  { p: 0,  t: 22, m: 0.0,   p3: 0.0, work: null, peak: null, perf: false, psp: false },
+            linear: { p: 16, t: 16, m: 100.0, p3: 0.0, work: null, peak: null, perf: true, psp: false },
+            lody:   { p: 16, t: 16, m: 100.0, p3: 0.0, work: null, peak: null, perf: true, psp: false },
+            affine: { p: 15, t: 15, m: 50.0,  p3: 0.0, work: null, peak: null, perf: false, psp: false },
+          }
+        }
+      ],
+      deepseek: [
+        {
+          fw: 'vanilla', label: 'Vanilla', modern: 85.8, p333: 85.8, chk: 62, tot: 69, perf: 4, psp: 4,
+          evalMs: 431, workMs: 7.19, peakMs: 32.70, arenaMb: 0.20, jsKb: 97, totalTok: 59.26, outTok: 687, kTokPt: 691, kOutChk: 11.1,
+          tasks: {
+            clear:  { p: 22, t: 22, m: 100.0, p3: 100.0, work: 2.16, peak: 22.30, perf: true, psp: true },
+            linear: { p: 15, t: 16, m: 91.3,  p3: 91.3,  work: 6.50, peak: 27.70, perf: true, psp: true },
+            lody:   { p: 14, t: 16, m: 85.2,  p3: 85.2,  work: 8.94, peak: 30.40, perf: true, psp: true },
+            affine: { p: 11, t: 15, m: 66.7,  p3: 66.7,  work: 11.14, peak: 32.70, perf: true, psp: true },
+          }
+        },
+        {
+          fw: 'effect-ui', label: 'Effect UI', modern: 81.8, p333: 59.4, chk: 56, tot: 69, perf: 4, psp: 1,
+          evalMs: 6828, workMs: 28.88, peakMs: 126.23, arenaMb: 1.05, jsKb: 639, totalTok: 53.58, outTok: 599, kTokPt: 655, kOutChk: 10.7,
+          tasks: {
+            clear:  { p: 15, t: 22, m: 67.7, p3: 67.7, work: 4.67, peak: 31.34, perf: true, psp: true },
+            linear: { p: 15, t: 16, m: 91.3, p3: 90.9, work: 10.16, peak: 45.17, perf: true, psp: false },
+            lody:   { p: 14, t: 16, m: 87.7, p3: 73.7, work: 11.91, peak: 53.55, perf: true, psp: false },
+            affine: { p: 12, t: 15, m: 80.7, p3: 5.4,  work: 88.76, peak: 126.23, perf: true, psp: false },
+          }
+        },
+        {
+          fw: 'svelte', label: 'Svelte 5', modern: 80.8, p333: 62.6, chk: 55, tot: 69, perf: 4, psp: 3,
+          evalMs: 863, workMs: 14.74, peakMs: 67.82, arenaMb: 0.37, jsKb: 173, totalTok: 51.43, outTok: 697, kTokPt: 636, kOutChk: 12.7,
+          tasks: {
+            clear:  { p: 17, t: 22, m: 84.7,  p3: 84.7,  work: 2.17, peak: 22.28, perf: true, psp: true },
+            linear: { p: 16, t: 16, m: 100.0, p3: 100.0, work: 6.93, peak: 38.05, perf: true, psp: true },
+            lody:   { p: 7,  t: 16, m: 38.5,  p3: 38.5,  work: 9.16, peak: 41.55, perf: true, psp: true },
+            affine: { p: 15, t: 15, m: 100.0, p3: 27.2,  work: 40.71, peak: 67.82, perf: true, psp: false },
+          }
+        },
+        {
+          fw: 'react', label: 'React 19', modern: 80.3, p333: 56.8, chk: 64, tot: 69, perf: 3, psp: 1,
+          evalMs: 989, workMs: 20.85, peakMs: 78.18, arenaMb: 0.48, jsKb: 237, totalTok: 49.25, outTok: 582, kTokPt: 613, kOutChk: 9.1,
+          tasks: {
+            clear:  { p: 19, t: 22, m: 88.6, p3: 88.6, work: 5.07, peak: 28.77, perf: true, psp: true },
+            linear: { p: 15, t: 16, m: 91.3, p3: 68.0, work: 10.25, peak: 60.38, perf: true, psp: false },
+            lody:   { p: 15, t: 16, m: 91.4, p3: 61.9, work: 12.70, peak: 66.44, perf: true, psp: false },
+            affine: { p: 15, t: 15, m: 50.0, p3: 8.7,  work: 55.39, peak: 78.18, perf: false, psp: false },
+          }
+        },
+        {
+          fw: 'angular', label: 'Angular 22', modern: 74.5, p333: 0.0, chk: 62, tot: 69, perf: 3, psp: 0,
+          evalMs: null, workMs: null, peakMs: null, arenaMb: null, jsKb: null, totalTok: 56.53, outTok: 643, kTokPt: 759, kOutChk: 10.4,
+          tasks: {
+            clear:  { p: 20, t: 22, m: 86.4, p3: 0.0, work: null, peak: null, perf: true, psp: false },
+            linear: { p: 15, t: 16, m: 91.3, p3: 0.0, work: null, peak: null, perf: true, psp: false },
+            lody:   { p: 12, t: 16, m: 70.4, p3: 0.0, work: null, peak: null, perf: true, psp: false },
+            affine: { p: 15, t: 15, m: 50.0, p3: 0.0, work: null, peak: null, perf: false, psp: false },
+          }
+        },
+        {
+          fw: 'vue-vapor', label: 'Vue Vapor', modern: 69.1, p333: 57.3, chk: 56, tot: 69, perf: 3, psp: 3,
+          evalMs: 1185, workMs: 22.03, peakMs: 179.28, arenaMb: 0.53, jsKb: 223, totalTok: 72.84, outTok: 817, kTokPt: 1054, kOutChk: 14.6,
+          tasks: {
+            clear:  { p: 14, t: 22, m: 61.5, p3: 61.5, work: 2.23, peak: 24.68, perf: true, psp: true },
+            linear: { p: 14, t: 16, m: 85.8, p3: 85.8, work: 6.32, peak: 27.47, perf: true, psp: true },
+            lody:   { p: 13, t: 16, m: 79.0, p3: 79.0, work: 9.20, peak: 30.60, perf: true, psp: true },
+            affine: { p: 15, t: 15, m: 50.0, p3: 3.0,  work: 70.38, peak: 179.28, perf: false, psp: false },
+          }
+        },
+        {
+          fw: 'solid', label: 'SolidJS', modern: 51.9, p333: 46.9, chk: 54, tot: 69, perf: 2, psp: 3,
+          evalMs: 540, workMs: 11.30, peakMs: 49.47, arenaMb: 0.23, jsKb: 113, totalTok: 54.34, outTok: 662, kTokPt: 1047, kOutChk: 12.3,
+          tasks: {
+            clear:  { p: 21, t: 22, m: 46.9,  p3: 46.9,  work: 2.78, peak: 22.76, perf: false, psp: true },
+            linear: { p: 16, t: 16, m: 100.0, p3: 100.0, work: 7.25, peak: 27.54, perf: true, psp: true },
+            lody:   { p: 3,  t: 16, m: 15.1,  p3: 15.1,  work: 8.30, peak: 27.94, perf: true, psp: true },
+            affine: { p: 14, t: 15, m: 45.7,  p3: 25.8,  work: 26.85, peak: 49.47, perf: false, psp: false },
+          }
+        }
+      ]
+    };
+
+    // Reading progress bar
+    const prog = document.getElementById('progress');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      prog.style.width = h > 0 ? `${Math.min(100, (window.scrollY / h) * 100)}%` : '0%';
+    }, { passive: true });
+
+    // Interactive leaderboard
+    let lbModel = 'frontier';
+    let lbMode = 'modern';
+    let lbOpen = 'solid';
+
+    function renderBoard() {
+      const rows = [...DATA[lbModel]].sort((a, b) =>
+        (lbMode === 'modern' ? b.modern - a.modern : b.p333 - a.p333) || b.chk - a.chk
+      );
+      document.getElementById('lb-title').textContent =
+        `${lbModel === 'frontier' ? 'Frontier (Gemini 4 Neon High)' : 'DeepSeek-V4.1-Flash'} · ${lbMode === 'modern' ? 'Modern Hardware (PSP OFF)' : '333 MHz Physics (PSP ON)'}`;
+      const list = document.getElementById('lb-list');
+      list.innerHTML = rows.map((r, i) => {
+        const sc = lbMode === 'modern' ? r.modern : r.p333;
+        const delta = r.p333 - r.modern;
+        const col = FW_COLOR[r.fw];
+        const open = lbOpen === r.fw;
+        const detailHtml = open ? `<div class="lb-detail">${['clear', 'linear', 'lody', 'affine'].map((t) => {
+          const c = r.tasks[t];
+          const v = lbMode === 'modern' ? c.m : c.p3;
+          return `<div class="lb-cell">
+            <div class="lb-cell-head"><span>${t}</span><span>${c.p}/${c.t}</span></div>
+            <div class="lb-cell-val" style="color:${FW_TEXT[r.fw]}">${v.toFixed(1)}%</div>
+            <div class="lb-cell-sub">
+              Perf <span class="${c.perf ? 'badge-pass' : 'badge-fail'}">${c.perf ? 'PASS' : 'FAIL'}</span> ·
+              PSP <span class="${c.psp ? 'badge-pass' : 'badge-fail'}">${c.psp ? '60fps' : 'FAIL'}</span><br>
+              ${c.work != null ? `${c.work.toFixed(2)} ms/f · pk ${c.peak.toFixed(1)}` : 'boot timeout / err'}
+            </div>
+          </div>`;
+        }).join('')}</div>` : '';
+        return `<div class="lb-row ${open ? 'open' : ''}" data-fw="${r.fw}">
+          <div class="lb-top">
+            <div class="lb-fw">
+              <span class="lb-rank">#${i + 1}</span>
+              <i class="lb-dot" style="background:${col}"></i>
+              <span class="lb-name">${r.label}</span>
+              <span class="lb-chip">${r.chk}/${r.tot} checks</span>
+              <span class="lb-chip ${r.psp === 4 ? 'ok' : ''}">PSP ${r.psp}/4</span>
+              ${lbMode === 'physics333' && delta < -0.5 ? `<span class="lb-chip neg">${delta.toFixed(1)} hardware tax</span>` : ''}
+            </div>
+            <div class="lb-score">${sc.toFixed(1)}<small>%</small></div>
+          </div>
+          <div class="lb-bar">
+            <div class="lb-fill" style="width:${Math.max(1.5, sc)}%;background:${col}"></div>
+            ${lbMode === 'physics333' && r.modern > sc + 0.5 ? `<div class="lb-ghost" style="left:${sc}%;width:${(r.modern - sc).toFixed(1)}%"></div>` : ''}
+          </div>
+          <div class="lb-meta">
+            <span>Avg Work <b>${r.workMs != null ? r.workMs.toFixed(2) + ' ms/f' : 'timeout'}</b></span>
+            <span>Cold Eval <b>${r.evalMs != null ? (r.evalMs >= 1000 ? (r.evalMs / 1000).toFixed(2) + 's' : r.evalMs + 'ms') : '—'}</b></span>
+            <span>Total Tokens <b>${r.totalTok.toFixed(2)}M</b></span>
+            <span>Bundle <b>${r.jsKb != null ? r.jsKb + ' KB' : '—'}</b></span>
+          </div>
+          ${detailHtml}
+        </div>`;
+      }).join('');
+      list.querySelectorAll('.lb-row').forEach((el) => {
+        el.addEventListener('click', () => {
+          const fw = el.dataset.fw;
+          lbOpen = lbOpen === fw ? null : fw;
+          renderBoard();
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-lb-model]').forEach((b) => b.addEventListener('click', () => {
+      lbModel = b.dataset.lbModel;
+      document.querySelectorAll('[data-lb-model]').forEach((x) => x.classList.toggle('on', x === b));
+      renderBoard();
+    }));
+    document.querySelectorAll('[data-lb-mode]').forEach((b) => b.addEventListener('click', () => {
+      lbMode = b.dataset.lbMode;
+      document.querySelectorAll('[data-lb-mode]').forEach((x) => x.classList.toggle('on', x === b));
+      renderBoard();
+    }));
+
+    function relax(items, minGap = 16, top = 48, bot = 280) {
+      const arr = items.map((x) => ({ ...x, ly: x.y })).sort((a, b) => a.y - b.y);
+      for (let p = 0; p < 20; p++) {
+        for (let i = 1; i < arr.length; i++) {
+          const d = arr[i].ly - arr[i - 1].ly;
+          if (d < minGap) {
+            const push = (minGap - d) / 2;
+            arr[i - 1].ly = Math.max(top, arr[i - 1].ly - push);
+            arr[i].ly = Math.min(bot, arr[i].ly + push);
+          }
+        }
+      }
+      return arr;
+    }
+
+    function drawSlope(svgId, leftTitle, rightTitle, pairs) {
+      const svg = document.getElementById(svgId);
+      const x1 = 160, x2 = 308, yTop = 54, yBot = 274;
+      const yOf = (v) => yBot - (v / 100) * (yBot - yTop);
+      const leftPts = relax(pairs.map((p) => ({ fw: p.fw, label: p.label, v: p.a, y: yOf(p.a) })));
+      const rightPts = relax(pairs.map((p) => ({ fw: p.fw, label: p.label, v: p.b, y: yOf(p.b) })));
+
+      let html = `
+        <text x="${x1}" y="22" text-anchor="middle" fill="#b9b2c9" font-size="11.5" font-family="JetBrains Mono,monospace" font-weight="700">${leftTitle}</text>
+        <text x="${x2}" y="22" text-anchor="middle" fill="#f6f3fb" font-size="11.5" font-family="JetBrains Mono,monospace" font-weight="700">${rightTitle}</text>`;
+      [100, 75, 50, 25, 0].forEach((v) => {
+        const y = yOf(v);
+        html += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+                 <text x="${(x1 + x2) / 2}" y="${y - 3}" text-anchor="middle" fill="#6b6480" font-size="9.5" font-family="JetBrains Mono,monospace">${v}</text>`;
+      });
+      html += `<line x1="${x1}" y1="${yTop - 6}" x2="${x1}" y2="${yBot + 6}" stroke="rgba(255,255,255,0.2)"/>
+               <line x1="${x2}" y1="${yTop - 6}" x2="${x2}" y2="${yBot + 6}" stroke="rgba(255,255,255,0.2)"/>`;
+
+      pairs.forEach((p) => {
+        const y1 = yOf(p.a), y2 = yOf(p.b), col = FW_COLOR[p.fw];
+        const cx1 = x1 + (x2 - x1) * 0.42, cx2 = x2 - (x2 - x1) * 0.42;
+        html += `<path d="M${x1} ${y1.toFixed(1)} C${cx1} ${y1.toFixed(1)}, ${cx2} ${y2.toFixed(1)}, ${x2} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.4" opacity="0.88"/>
+                 <circle cx="${x1}" cy="${y1.toFixed(1)}" r="4.2" fill="${col}"/>
+                 <circle cx="${x2}" cy="${y2.toFixed(1)}" r="4.2" fill="${col}"/>`;
+      });
+
+      leftPts.forEach((p) => {
+        html += `<line x1="${x1 - 5}" y1="${p.y.toFixed(1)}" x2="${x1 - 14}" y2="${p.ly.toFixed(1)}" stroke="${FW_COLOR[p.fw]}" opacity="0.45"/>
+                 <text x="${x1 - 18}" y="${(p.ly + 3.5).toFixed(1)}" text-anchor="end" fill="${FW_TEXT[p.fw]}" font-size="11" font-family="JetBrains Mono,monospace" font-weight="600">${p.label} ${p.v.toFixed(1)}</text>`;
+      });
+      rightPts.forEach((p) => {
+        html += `<line x1="${x2 + 5}" y1="${p.y.toFixed(1)}" x2="${x2 + 14}" y2="${p.ly.toFixed(1)}" stroke="${FW_COLOR[p.fw]}" opacity="0.45"/>
+                 <text x="${x2 + 18}" y="${(p.ly + 3.5).toFixed(1)}" text-anchor="start" fill="${FW_TEXT[p.fw]}" font-size="11" font-family="JetBrains Mono,monospace" font-weight="700">${p.v.toFixed(1)} ${p.label}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function renderSlopes(view) {
+      const fMap = Object.fromEntries(DATA.frontier.map((r) => [r.fw, r]));
+      const dMap = Object.fromEntries(DATA.deepseek.map((r) => [r.fw, r]));
+      const fws = ['solid', 'vanilla', 'svelte', 'vue-vapor', 'react', 'effect-ui', 'angular'];
+
+      if (view === 'primary') {
+        document.getElementById('slope-left-title').textContent = 'Mode Shift: Modern → 333 MHz (Frontier)';
+        document.getElementById('slope-left-sub').textContent = 'SolidJS and Vanilla pay zero hardware tax; Effect UI (-44.2), React (-22.1), and Angular (-62.5) drop.';
+        document.getElementById('slope-right-title').textContent = 'Model Flip: DeepSeek → Frontier (333 MHz)';
+        document.getElementById('slope-right-sub').textContent = 'Vanilla wins DeepSeek (85.8); SolidJS surges +53.1 points from #6 (46.9) to #1 (100.0) on Frontier.';
+        drawSlope('svg-shift', 'Modern', '333 MHz', fws.map((fw) => ({ fw, label: fMap[fw].label, a: fMap[fw].modern, b: fMap[fw].p333 })));
+        drawSlope('svg-flip', 'DeepSeek', 'Frontier', fws.map((fw) => ({ fw, label: fMap[fw].label, a: dMap[fw].p333, b: fMap[fw].p333 })));
+      } else {
+        document.getElementById('slope-left-title').textContent = 'Mode Shift: Modern → 333 MHz (DeepSeek)';
+        document.getElementById('slope-left-sub').textContent = 'Vanilla stays #1 at 85.8; React (-23.5), Effect UI (-22.4), and Angular (-74.5) drop under 333 MHz.';
+        document.getElementById('slope-right-title').textContent = 'Model Flip: DeepSeek → Frontier (Modern)';
+        document.getElementById('slope-right-sub').textContent = 'SolidJS jumps +48.1 (51.9 → 100.0); Effect UI stays #2 on both models (81.8 → 100.0).';
+        drawSlope('svg-shift', 'Modern', '333 MHz', fws.map((fw) => ({ fw, label: dMap[fw].label, a: dMap[fw].modern, b: dMap[fw].p333 })));
+        drawSlope('svg-flip', 'DeepSeek', 'Frontier', fws.map((fw) => ({ fw, label: fMap[fw].label, a: dMap[fw].modern, b: fMap[fw].modern })));
+      }
+    }
+
+    document.querySelectorAll('[data-slope-view]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-slope-view]').forEach((x) => x.classList.toggle('on', x === b));
+      renderSlopes(b.dataset.slopeView);
+    }));
+
+    function renderPureAndTokens() {
+      const pure = [
+        { label: 'Vanilla', ms: 6.26, col: '#a9a3b8', pass: true },
+        { label: 'SolidJS', ms: 6.78, col: '#4f88c6', pass: true },
+        { label: 'Vue Vapor', ms: 7.20, col: '#42b883', pass: true },
+        { label: 'Svelte 5', ms: 7.25, col: '#ff7a45', pass: true },
+        { label: 'Effect UI', ms: 26.79, col: '#ff5f9e', pass: false },
+        { label: 'React 19', ms: 29.30, col: '#ff5f9e', pass: false },
+        { label: 'Angular 22', ms: null, col: '#dd0031', pass: false },
+      ];
+      const maxMs = 34, x0 = 96, w = 286;
+      const x16 = x0 + (16.67 / maxMs) * w;
+      let pHtml = `<line x1="${x16.toFixed(1)}" y1="16" x2="${x16.toFixed(1)}" y2="244" stroke="#ff5f9e" stroke-width="1.5" stroke-dasharray="4 4"/>
+                   <text x="${(x16 + 5).toFixed(1)}" y="27" fill="#ff5f9e" font-size="10.5" font-family="JetBrains Mono,monospace" font-weight="700">16.67 ms (60 fps)</text>`;
+      pure.forEach((r, i) => {
+        const y = 42 + i * 29;
+        pHtml += `<text x="${x0 - 10}" y="${y + 12}" text-anchor="end" fill="#ddd7ea" font-size="11.5" font-family="JetBrains Mono,monospace">${r.label}</text>`;
+        if (r.ms == null) {
+          pHtml += `<rect x="${x0}" y="${y}" width="110" height="16" rx="4" fill="rgba(221,0,49,0.18)" stroke="#dd0031" stroke-dasharray="3 2"/>
+                    <text x="${x0 + 8}" y="${y + 12}" fill="#ff6b81" font-size="10.5" font-family="JetBrains Mono,monospace" font-weight="700">boot timeout</text>`;
+        } else {
+          const bw = (r.ms / maxMs) * w;
+          pHtml += `<rect x="${x0}" y="${y}" width="${bw.toFixed(1)}" height="16" rx="4" fill="${r.col}"/>
+                    <text x="${(x0 + bw + 7).toFixed(1)}" y="${y + 12}" fill="${r.pass ? '#f6f3fb' : '#ff7ba9'}" font-size="11" font-family="JetBrains Mono,monospace" font-weight="700">${r.ms.toFixed(2)} ms</text>`;
+        }
+      });
+      document.getElementById('svg-pure').innerHTML = pHtml;
+
+      const tokRows = [...DATA.frontier].sort((a, b) => a.totalTok - b.totalTok);
+      const maxTok = 24;
+      let tHtml = `<text x="${x0}" y="27" fill="#7f7894" font-size="10" font-family="JetBrains Mono,monospace" font-weight="700">TOTAL TOKENS (4 APPS)</text>
+                   <text x="452" y="27" text-anchor="end" fill="#7f7894" font-size="10" font-family="JetBrains Mono,monospace" font-weight="700">kTok / Mod Pt</text>`;
+      tokRows.forEach((r, i) => {
+        const y = 42 + i * 29;
+        const bw = (r.totalTok / maxTok) * 238;
+        const col = FW_COLOR[r.fw];
+        tHtml += `<text x="${x0 - 10}" y="${y + 12}" text-anchor="end" fill="${FW_TEXT[r.fw]}" font-size="11.5" font-family="JetBrains Mono,monospace" font-weight="600">${r.label}</text>
+                  <rect x="${x0}" y="${y}" width="${bw.toFixed(1)}" height="16" rx="4" fill="${col}" fill-opacity="0.82"/>
+                  <text x="${(x0 + bw + 7).toFixed(1)}" y="${y + 12}" fill="#f6f3fb" font-size="11" font-family="JetBrains Mono,monospace" font-weight="700">${r.totalTok.toFixed(2)}M</text>
+                  <text x="452" y="${y + 12}" text-anchor="end" fill="#b9b2c9" font-size="11" font-family="JetBrains Mono,monospace">${r.kTokPt}k</text>`;
+      });
+      document.getElementById('svg-tokens').innerHTML = tHtml;
+    }
+
+    renderBoard();
+    renderSlopes('primary');
+    renderPureAndTokens();
+  </script>
+</body>
+</html>
