@@ -19,7 +19,8 @@ const PSP_STRESS = {
 const ORDER = ['solid', 'vue-vapor', 'svelte', 'react', 'effect-ui', 'angular', 'vanilla'];
 const MODELS = {
   frontier: { name: 'Gemini 4 Neon High' },
-  deepseek: { name: 'DeepSeek-V4.1-Flash' }
+  deepseek: { name: 'DeepSeek-V4.1-Flash' },
+  minimax: { name: 'MiniMax-M4' }
 };
 const BUDGET_MS = 16.67;
 
