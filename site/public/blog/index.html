@@ -155,12 +155,6 @@
       display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
       font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
     }
-    .post-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 3px 10px; border-radius: 999px;
-      background: rgba(255, 210, 63, 0.10); border: 1px solid rgba(255, 210, 63, 0.34);
-      color: var(--y);
-    }
     .post-header h1 {
       margin-top: 16px;
       font: 800 clamp(32px, 5.2vw, 52px)/1.07 var(--disp);
@@ -183,15 +177,6 @@
     }
     .post-byline a { color: var(--ink); font-weight: 600; border-bottom: 1px solid var(--line-2); }
     .post-byline a:hover { color: var(--c); border-color: var(--c); }
-    .byline-links { display: flex; gap: 10px; flex-wrap: wrap; }
-    .byline-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 13px; border-radius: 999px;
-      border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03);
-      font: 600 13px var(--sans); color: var(--ink) !important; border-bottom: 1px solid var(--line-2) !important;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .byline-btn:hover { border-color: var(--y) !important; background: rgba(255, 210, 63, 0.08); color: var(--y) !important; }
 
     /* Prose typography */
     .prose { min-width: 0; max-width: 100%; }
@@ -499,7 +484,6 @@
 
       <header class="post-header">
         <div class="post-meta-row">
-          <span class="post-pill">Launch · Open Benchmark</span>
           <time datetime="2026-12-03">December 3, 2026</time>
           <span>· 12 min read</span>
         </div>
@@ -509,10 +493,6 @@
         </p>
         <div class="post-byline">
           <span>Written by <a href="https://github.com/doodlewind" target="_blank" rel="noreferrer">Yifeng "Evan" Wang</a> · Pocket Nexus</span>
-          <div class="byline-links">
-            <a class="byline-btn" href="../">Live Benchmark</a>
-            <a class="byline-btn" href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">pocket-nexus/ax333 ↗</a>
-          </div>
         </div>
       </header>
 
@@ -527,7 +507,7 @@
           On the other side sit <strong>browser agent evals</strong>. They ask an LLM to build an app in headless Chromium—and immediately collide with two problems. First, browsers are multi-threaded distributed systems on a wall clock: <code>setTimeout</code>, compositor commits, and async fetches race across runs, so your evaluation suite flakes unless you wrap every assertion in polling retries. Second, a 4 GHz desktop laptop with 32 GB of RAM happily swallows a 2 MB framework bundle and a 30 ms VDOM reconciliation spike. The benchmark passes, and nobody notices the framework's runtime tax.
         </p>
         <p>
-          Today we are releasing <strong><a href="../">AX333</a></strong>—an MIT-licensed benchmark designed to measure <strong>Agent Experience (AX)</strong> and <strong>real hardware performance</strong> together, on the same applications, with zero flakiness.
+          Today we are releasing <strong><a href="../">AX333</a></strong>—an <a href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">MIT-licensed benchmark</a> designed to measure <strong>Agent Experience (AX)</strong> and <strong>real hardware performance</strong> together, on the same applications, with zero flakiness.
         </p>
 
         <h2 id="controlled-variable">Hold the agent constant. Swap only the framework.</h2>
@@ -937,8 +917,6 @@
           </p>
           <div class="cta-actions">
             <a class="btn pri" href="../#explorer">Open Live Leaderboard</a>
-            <a class="btn" href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">Browse pocket-nexus/ax333 ↗</a>
-            <a class="btn" href="https://pocket.nexus/" target="_blank" rel="noreferrer">Pocket Nexus</a>
           </div>
 <pre><code>git clone https://github.com/pocket-nexus/ax333
 cd ax333 &amp;&amp; bun install
