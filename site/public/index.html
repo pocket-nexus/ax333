@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="./assets/landing.css" />
   <link rel="stylesheet" href="./assets/ax333.css" />
   <link rel="stylesheet" href="./assets/ax333-live.css" />
+  <link rel="stylesheet" href="./assets/arena.css" />
 </head>
 <body>
   <!-- Ambient 60 Hz precision telemetry background motion -->
@@ -69,6 +70,7 @@
       <nav class="links" aria-label="Primary">
         <a href="#overview">Overview</a>
         <a href="#explorer">Results</a>
+        <a href="#arena">Arena</a>
         <a href="#charts">Charts</a>
         <a href="#stories">Stories</a>
         <a href="#runtime">Runtime</a>
@@ -86,6 +88,7 @@
       <div class="wrap">
         <a href="#overview">Overview</a>
         <a href="#explorer">Results</a>
+        <a href="#arena">Arena</a>
         <a href="#charts">Charts</a>
         <a href="#stories">Stories</a>
         <a href="#runtime">Runtime</a>
@@ -360,6 +363,50 @@
         </div>
       </div>
       <p class="fn-note"><sup class="fn">1</sup> <b>Frontier</b> = Gemini 4 Neon High · <b>DeepSeek-V4.1-Flash</b> = <code>deepseek-flash</code> · 56 symmetric trials (7 frameworks × 4 apps × <span data-total-checks>69</span> checks). Click any framework row to inspect per-app breakdown. Striped ghost bar in 333 MHz mode shows the hardware tax relative to Modern Hardware (PSP OFF).</p>
+    </div></section>
+
+    <!-- 3b. THE ARENA: RADARS, TOKEN FRONTIER, RUNTIME BARS (drawn by assets/arena.js) -->
+    <section class="s arena" id="arena"><div class="wrap">
+      <div class="emblem" data-emblem aria-hidden="true"></div>
+      <h2>The Holy Grail War<br>of UI Frameworks.</h2>
+      <p class="intro">
+        Every framework says it is fast. A 333 MHz core settles it. Each contender is scored on three trials against the best of the field, and the gold outline is the grail: the best result on all three at once.
+      </p>
+      <div class="arena-bar">
+        <div class="seg" role="group" aria-label="Model">
+          <button class="on" type="button" aria-pressed="true" data-arena-model="frontier">Frontier<sup class="fn">1</sup></button>
+          <button type="button" aria-pressed="false" data-arena-model="deepseek">DeepSeek</button>
+        </div>
+      </div>
+      <div class="trials">
+        <div><b>I · Correct</b><p>Checks passed of <span data-total-checks>69</span>, across the four apps the agent built with each framework.</p></div>
+        <div><b>II · Fast</b><p>Work per frame for the same dynamic list on a 333 MHz PSP, with no model involved.</p></div>
+        <div><b>III · Frugal</b><p>Tokens the agent spent per app, against the most frugal contender.</p></div>
+        <div class="grail-key" data-arena-grail></div>
+      </div>
+      <div class="contenders" data-arena-contenders></div>
+
+      <div class="charts-duo">
+        <div class="chart-card">
+          <div class="chart-top">
+            <div>
+              <h3>The token frontier</h3>
+              <p>Each dot is one framework, all four apps built by the agent. The gold staircase is the frontier: nothing behind it passes as many checks for fewer tokens.</p>
+            </div>
+          </div>
+          <div class="pf-wrap" data-arena-frontier></div>
+          <p class="pf-note" data-arena-note></p>
+        </div>
+        <div class="chart-card">
+          <div class="chart-top">
+            <div>
+              <h3>Pure runtime cost on a 333 MHz PSP</h3>
+              <p>The same dynamic list in each framework, unminified, with no model involved. Under 16.67 ms per frame holds 60 fps.</p>
+            </div>
+          </div>
+          <div data-arena-runtime></div>
+        </div>
+      </div>
     </div></section>
 
     <!-- 4. MODE SHIFT, MODEL FLIP & VANILLA BASELINE -->
@@ -800,6 +847,7 @@
     import { initBackgroundMotion } from './assets/bg-motion.js';
     import { initAllLiveConsoles, mountLiveConsole, APPS } from './assets/live-console.js';
     import { initAX333Analytics } from './assets/ax333-analytics.js';
+    import { initArena } from './assets/arena.js';
 
     // 0. Mobile hamburger drawer toggle
     const navToggle = document.getElementById('nav-toggle');
@@ -936,6 +984,9 @@
           .map(([k, v]) => `<span class="hw-chip">${k} <b>${v}</b></span>`).join('');
       });
     });
+
+    // 1b. The arena: radars, token frontier and runtime bars from the same dataset
+    initArena().catch((err) => console.warn('[AX333 arena]', err));
 
     // 2. Data-driven analytics (ranked cards, token board, slopes, baseline, fingerprint)
     let storyIdx = 0;
