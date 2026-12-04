@@ -31,7 +31,7 @@ Settings: `preset=hard` (`phases=3`, `maxTurns=32/phase`, `perf=strict(idle<=1, 
 | 7 | **Vue Vapor** (`vue-vapor`) | **35.0** | 43.6 (18/19, Perf) | 24.7 (6/12, Perf) | 38.8 (11/12, Perf) | 32.9 (10/12, Perf) | 0/4 | **4/4** |
 | 8 | **Angular 22** (`angular`) | **0.0** | 0.0 (15/19, PSP) | 0.0 (11/12, PSP) | 0.0 (11/12, PSP) | 0.0 (**12/12**, PSP) | 0/4 | **0/4** |
 
-Full reports and real PSP 333MHz telemetry: [results/deepseek-flash.md](./results/deepseek-flash.md) and [results/frontier.md](./results/frontier.md).
+Full reports and real PSP 333MHz telemetry: [results/frontier.md](./results/frontier.md), [results/deepseek-flash.md](./results/deepseek-flash.md), [results/minimax-m4.md](./results/minimax-m4.md), and [results/comparison.md](./results/comparison.md).
 
 ## Tasks
 
@@ -56,7 +56,7 @@ Override any knob independently: `--difficulty=standard|hard|extreme`, `--phases
 
 ### Prerequisites
 - [Bun](https://bun.sh) `>= 1.3`
-- `DEEPSEEK_API_KEY` set in environment or `.env` (for running LLM trials)
+- `DEEPSEEK_API_KEY` (for DeepSeek) or `MINIMAX_API_KEY` / `mmx auth login` OAuth credentials (for MiniMax) set in environment or `.env` (for running LLM trials)
 - Optional (for real PSP 333MHz gate): `PPSSPPHeadless` (set `PPSSPP_HEADLESS=/path/to/PPSSPPHeadless`) and a compiled PocketJS `psp-runtime` bench `EBOOT.PBP` (set `POCKETJS_PSP_EBOOT=/path/to/EBOOT.PBP` or build via PocketJS `bun tools/psp.ts --runtime --bench --release`). Pass `--psp-gate=off` when running without PPSSPP.
 
 ### Install & Verify
@@ -86,6 +86,9 @@ POCKETJS_MINIFY=1 bun run bench -- --task=affine --frameworks=solid,react,svelte
 
 # Full 4-task x 8-framework sweep using the 2D concurrent worker pool
 POCKETJS_MINIFY=1 bun run bench -- --task=all --difficulty=hard --concurrency=16 --timeout-min=12 --run-id=ax333-run --resume
+
+# Run with MiniMax-M4 (uses MINIMAX_API_KEY or ~/.mmx/config.json OAuth token)
+POCKETJS_MINIFY=1 bun run bench -- --task=all --frameworks=solid,vue-vapor,svelte,effect-ui,vanilla,react,angular --provider=minimax --model=MiniMax-M4 --thinking=high --difficulty=hard --concurrency=6 --timeout-min=12 --run-id=ax333-minimax-m4 --resume
 ```
 
 All generated workspaces, transcripts, and reports are written under ignored `.ax333-runs/<run-id>/`.

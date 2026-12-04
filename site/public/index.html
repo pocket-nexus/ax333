@@ -274,10 +274,11 @@
         <div class="board-head">
           <div class="board-controls">
             <div class="seg" role="tablist" aria-label="Benchmark dataset">
-              <button class="on" data-wb="fr">Frontier<sup class="fn">1</sup> · 7 Frameworks</button>
-              <button data-wb="ds">DeepSeek-V4.1-Flash · 7 Frameworks</button>
+              <button class="on" data-wb="fr">Frontier<sup class="fn">1</sup></button>
+              <button data-wb="ds">DeepSeek-V4.1-Flash</button>
+              <button data-wb="m4">MiniMax-M4</button>
               <button data-wb="tok">Token Usage</button>
-              <button data-wb="psp">Pure Runtime · PSP 333 MHz</button>
+              <button data-wb="psp">Pure Runtime · PSP</button>
             </div>
             <div class="seg" id="wb-mode-seg" role="tablist" aria-label="Scoring mode">
               <button class="on" data-wb-mode="modern">Modern Hardware</button>
@@ -359,14 +360,14 @@
           </div>
         </div>
       </div>
-      <p class="fn-note"><sup class="fn">1</sup> <b>Frontier</b> = Gemini 4 Neon High · <b>DeepSeek-V4.1-Flash</b> = <code>deepseek-flash</code> · 56 symmetric trials (7 frameworks × 4 apps × <span data-total-checks>69</span> checks). Click any framework row to inspect per-app breakdown. Striped ghost bar in 333 MHz mode shows the hardware tax relative to Modern Hardware (PSP OFF).</p>
+      <p class="fn-note"><sup class="fn">1</sup> <b>Frontier</b> = Gemini 4 Neon High · <b>DeepSeek-V4.1-Flash</b> = <code>deepseek-flash</code> · <b>MiniMax-M4</b> = <code>MiniMax-M4</code> (<code>thinking=high</code>) · 84 symmetric trials (3 models × 7 frameworks × 4 apps × <span data-total-checks>69</span> checks). Click any framework row to inspect per-app breakdown. Striped ghost bar in 333 MHz mode shows the hardware tax relative to Modern Hardware (PSP OFF).</p>
     </div></section>
 
     <!-- 4. MODE SHIFT, MODEL FLIP & VANILLA BASELINE -->
     <section class="s" id="charts"><div class="wrap">
       <h2>Agent accuracy, token burn,<br>and 333 MHz physics.</h2>
       <p class="intro">
-        One leaderboard score hides how much an agent spent or whether the resulting app holds 60 fps on constrained hardware. These charts compare all 56 trials across hardware mode, model, and token cost.
+        One leaderboard score hides how much an agent spent or whether the resulting app holds 60 fps on constrained hardware. These charts compare all 84 trials across hardware mode, model, and token cost.
       </p>
 
       <!-- DUAL SLOPE CHARTS: MODE SHIFT + SYMMETRIC MODEL FLIP -->
@@ -380,6 +381,7 @@
             <div class="seg" style="padding:3px">
               <button class="on" data-shift-model="frontier" style="padding:5px 10px;font-size:12px">Frontier<sup class="fn">1</sup></button>
               <button data-shift-model="deepseek" style="padding:5px 10px;font-size:12px">DeepSeek</button>
+              <button data-shift-model="minimax" style="padding:5px 10px;font-size:12px">MiniMax-M4</button>
             </div>
           </div>
           <div class="chart-svg-wrap">
@@ -391,16 +393,22 @@
         <div class="chart-card">
           <div class="chart-top">
             <div>
-              <h3>Symmetric Model Flip (DS → Frontier<sup class="fn">1</sup>)</h3>
-              <p>Identical 7×4 task matrix (<span data-total-checks>69</span> checks) across both models.</p>
+              <h3 id="flip-title">Symmetric Model Flip (DS → Frontier<sup class="fn">1</sup>)</h3>
+              <p>Identical 7×4 task matrix (<span data-total-checks>69</span> checks) across models.</p>
             </div>
-            <div class="seg" style="padding:3px">
-              <button class="on" data-flip-mode="modern" style="padding:5px 10px;font-size:12px">Modern</button>
-              <button data-flip-mode="physics333" style="padding:5px 10px;font-size:12px">333 MHz</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <div class="seg" style="padding:3px">
+                <button class="on" data-flip-base="deepseek" style="padding:5px 9px;font-size:12px">DS → FR</button>
+                <button data-flip-base="minimax" style="padding:5px 9px;font-size:12px">M4 → FR</button>
+              </div>
+              <div class="seg" style="padding:3px">
+                <button class="on" data-flip-mode="modern" style="padding:5px 9px;font-size:12px">Modern</button>
+                <button data-flip-mode="physics333" style="padding:5px 9px;font-size:12px">333 MHz</button>
+              </div>
             </div>
           </div>
           <div class="chart-svg-wrap">
-            <svg id="flip-svg" viewBox="0 0 460 310" aria-label="Slope chart comparing DeepSeek-V4.1-Flash and Frontier scores"></svg>
+            <svg id="flip-svg" viewBox="0 0 460 310" aria-label="Slope chart comparing challenger model and Frontier scores"></svg>
           </div>
           <p class="chart-foot" id="flip-foot"></p>
         </div>
@@ -417,6 +425,7 @@
             <div class="seg" style="padding:3px">
               <button class="on" data-base-model="frontier" style="padding:5px 10px;font-size:12px">Frontier<sup class="fn">1</sup></button>
               <button data-base-model="deepseek" style="padding:5px 10px;font-size:12px">DeepSeek</button>
+              <button data-base-model="minimax" style="padding:5px 10px;font-size:12px">MiniMax-M4</button>
             </div>
             <div class="seg" style="padding:3px">
               <button class="on" data-base-mode="modern" style="padding:5px 10px;font-size:12px">Modern</button>
@@ -429,7 +438,7 @@
         </div>
       </div>
 
-      <p class="fn-note"><sup class="fn">1</sup> <b>Frontier</b> = Gemini 4 Neon High · <b>DeepSeek-V4.1-Flash</b> = <code>deepseek-flash</code> · all charts compute directly from <code>ax333-data.json</code>.</p>
+      <p class="fn-note"><sup class="fn">1</sup> <b>Frontier</b> = Gemini 4 Neon High · <b>DeepSeek-V4.1-Flash</b> = <code>deepseek-flash</code> · <b>MiniMax-M4</b> = <code>MiniMax-M4</code> (<code>thinking=high</code>) · all charts compute directly from <code>ax333-data.json</code>.</p>
     </div></section>
 
     <!-- 5. FOUR CURATED STORIES — COMPACT INTERACTIVE CAROUSEL WITH LIVE HARDWARE -->
@@ -688,8 +697,8 @@
             </div>
             <div class="lens-visual">
               <h4>Cross-Framework Model Fingerprint</h4>
-              <div class="lv-sub">Normalized Modern AX score across all 7 frameworks: DeepSeek (cyan) vs Frontier¹ (yellow)</div>
-              <svg id="fingerprint-svg" viewBox="0 0 380 245" aria-label="Radar chart fingerprinting DeepSeek-V4.1-Flash versus Frontier across seven frameworks"></svg>
+              <div class="lv-sub">Normalized Modern AX score across all 7 frameworks: Frontier¹ (yellow), DeepSeek (cyan), MiniMax-M4 (pink)</div>
+              <svg id="fingerprint-svg" viewBox="0 0 380 245" aria-label="Radar chart fingerprinting Frontier, DeepSeek-V4.1-Flash, and MiniMax-M4 across seven frameworks"></svg>
             </div>
           </div>
         </div>

@@ -450,7 +450,7 @@ function renderModelReport(
   return lines.join("\n");
 }
 
-function renderComparison(frontier: FwSummary[], deepseek: FwSummary[]): string {
+function renderComparison(frontier: FwSummary[], deepseek: FwSummary[], minimax?: FwSummary[]): string {
   const rankBy = (list: FwSummary[], key: "modernAvg" | "physics333Avg") => {
     const sorted = [...list].sort((a, b) => b[key] - a[key] || b.rawAvg - a.rawAvg);
     return new Map(sorted.map((r, i) => [r.fw, { r, rank: i + 1 }]));
@@ -466,23 +466,37 @@ function renderComparison(frontier: FwSummary[], deepseek: FwSummary[]): string 
   const f333 = rankBy(frontier, "physics333Avg");
   const dMod = rankBy(deepseek, "modernAvg");
   const d333 = rankBy(deepseek, "physics333Avg");
+  const mMod = minimax ? rankBy(minimax, "modernAvg") : null;
+  const m333 = minimax ? rankBy(minimax, "physics333Avg") : null;
   const fTokRank = rankTok(frontier);
   const dTokRank = rankTok(deepseek);
+  const mTokRank = minimax ? rankTok(minimax) : null;
 
   const fTok = zeroTokens();
   const dTok = zeroTokens();
+  const mTok = zeroTokens();
   for (const r of frontier) addTokens(fTok, r.tokens);
   for (const r of deepseek) addTokens(dTok, r.tokens);
+  if (minimax) for (const r of minimax) addTokens(mTok, r.tokens);
+
+  const modelCount = minimax ? 3 : 2;
+  const totalTrials = modelCount * 28;
 
   const lines: string[] = [
-    "# AX333 Dual-Model Comparison (Frontier vs DeepSeek-V4.1-Flash)",
+    minimax
+      ? "# AX333 Three-Model Comparison (Frontier vs DeepSeek-V4.1-Flash vs MiniMax-M4)"
+      : "# AX333 Dual-Model Comparison (Frontier vs DeepSeek-V4.1-Flash)",
     "",
-    "- **Scope**: Symmetric 7-framework × 4-task blinded 3-phase matrix (28 trials per model, 56 trials total). Identical prompts, graders, performance budgets (`idle<=1`, `active<=25`, `nodes<=145`), and PPSSPPHeadless 333MHz interactive measurements.",
+    `- **Scope**: Symmetric 7-framework × 4-task blinded 3-phase matrix (28 trials per model, ${totalTrials} trials total). Identical prompts, graders, performance budgets (\`idle<=1\`, \`active<=25\`, \`nodes<=145\`), and PPSSPPHeadless 333MHz interactive measurements.`,
     "",
     "## 1. Mode Switch Comparison — Modern Hardware (PSP OFF) vs 333MHz Physics (PSP ON)",
     "",
-    "| Framework | Frontier Modern | Frontier 333MHz | DeepSeek Modern | DeepSeek 333MHz | Δ 333MHz (F − D) |",
-    "|---|---:|---:|---:|---:|---:|",
+    minimax
+      ? "| Framework | Frontier Modern | Frontier 333MHz | DeepSeek Modern | DeepSeek 333MHz | MiniMax-M4 Modern | MiniMax-M4 333MHz |"
+      : "| Framework | Frontier Modern | Frontier 333MHz | DeepSeek Modern | DeepSeek 333MHz | Δ 333MHz (F − D) |",
+    minimax
+      ? "|---|---:|---:|---:|---:|---:|---:|"
+      : "|---|---:|---:|---:|---:|---:|",
   ];
 
   const ordered = [...FRAMEWORKS].sort((a, b) => f333.get(a)!.rank - f333.get(b)!.rank);
@@ -491,28 +505,47 @@ function renderComparison(frontier: FwSummary[], deepseek: FwSummary[]): string 
     const f3 = f333.get(fw)!;
     const dm = dMod.get(fw)!;
     const d3 = d333.get(fw)!;
-    const delta = f3.r.physics333Avg - d3.r.physics333Avg;
-    const sign = delta >= 0 ? "+" : "";
-    lines.push(
-      `| **${LABELS[fw]}** | #${fm.rank} **${fm.r.modernAvg.toFixed(1)}** | #${f3.rank} **${f3.r.physics333Avg.toFixed(1)}** | #${dm.rank} **${dm.r.modernAvg.toFixed(1)}** | #${d3.rank} **${d3.r.physics333Avg.toFixed(1)}** | ${sign}${delta.toFixed(1)} |`,
-    );
+    if (minimax && mMod && m333) {
+      const mm = mMod.get(fw)!;
+      const m3 = m333.get(fw)!;
+      lines.push(
+        `| **${LABELS[fw]}** | #${fm.rank} **${fm.r.modernAvg.toFixed(1)}** | #${f3.rank} **${f3.r.physics333Avg.toFixed(1)}** | #${dm.rank} **${dm.r.modernAvg.toFixed(1)}** | #${d3.rank} **${d3.r.physics333Avg.toFixed(1)}** | #${mm.rank} **${mm.r.modernAvg.toFixed(1)}** | #${m3.rank} **${m3.r.physics333Avg.toFixed(1)}** |`,
+      );
+    } else {
+      const delta = f3.r.physics333Avg - d3.r.physics333Avg;
+      const sign = delta >= 0 ? "+" : "";
+      lines.push(
+        `| **${LABELS[fw]}** | #${fm.rank} **${fm.r.modernAvg.toFixed(1)}** | #${f3.rank} **${f3.r.physics333Avg.toFixed(1)}** | #${dm.rank} **${dm.r.modernAvg.toFixed(1)}** | #${d3.rank} **${d3.r.physics333Avg.toFixed(1)}** | ${sign}${delta.toFixed(1)} |`,
+      );
+    }
   }
 
   lines.push(
     "",
     "## 2. Independent Token Efficiency Leaderboard (kTok / Modern Pt)",
     "",
-    "| Framework | Frontier Rank | Frontier Total | Frontier kTok/Pt | Frontier kOut/Chk | DeepSeek Rank | DeepSeek Total | DeepSeek kTok/Pt | DeepSeek kOut/Chk |",
-    "|---|:---:|---:|---:|---:|:---:|---:|---:|---:|",
+    minimax
+      ? "| Framework | Frontier Total | Frontier kTok/Pt | DeepSeek Total | DeepSeek kTok/Pt | MiniMax-M4 Total | MiniMax-M4 kTok/Pt |"
+      : "| Framework | Frontier Rank | Frontier Total | Frontier kTok/Pt | Frontier kOut/Chk | DeepSeek Rank | DeepSeek Total | DeepSeek kTok/Pt | DeepSeek kOut/Chk |",
+    minimax
+      ? "|---|---:|---:|---:|---:|---:|---:|"
+      : "|---|:---:|---:|---:|---:|:---:|---:|---:|---:|",
   );
 
   const orderedTok = [...FRAMEWORKS].sort((a, b) => fTokRank.get(a)!.rank - fTokRank.get(b)!.rank);
   for (const fw of orderedTok) {
     const ft = fTokRank.get(fw)!;
     const dt = dTokRank.get(fw)!;
-    lines.push(
-      `| **${LABELS[fw]}** | #${ft.rank} | ${fmtM(ft.r.tokens.total)} | **${ft.r.kTokPerModernPt !== null ? `${ft.r.kTokPerModernPt}k` : "∞"}** | ${ft.r.kOutPerCheck !== null ? `${ft.r.kOutPerCheck.toFixed(1)}k` : "∞"} | #${dt.rank} | ${fmtM(dt.r.tokens.total)} | **${dt.r.kTokPerModernPt !== null ? `${dt.r.kTokPerModernPt}k` : "∞"}** | ${dt.r.kOutPerCheck !== null ? `${dt.r.kOutPerCheck.toFixed(1)}k` : "∞"} |`,
-    );
+    if (minimax && mTokRank) {
+      const mt = mTokRank.get(fw)!;
+      lines.push(
+        `| **${LABELS[fw]}** | ${fmtM(ft.r.tokens.total)} | **${ft.r.kTokPerModernPt !== null ? `${ft.r.kTokPerModernPt}k` : "∞"}** | ${fmtM(dt.r.tokens.total)} | **${dt.r.kTokPerModernPt !== null ? `${dt.r.kTokPerModernPt}k` : "∞"}** | ${fmtM(mt.r.tokens.total)} | **${mt.r.kTokPerModernPt !== null ? `${mt.r.kTokPerModernPt}k` : "∞"}** |`,
+      );
+    } else {
+      lines.push(
+        `| **${LABELS[fw]}** | #${ft.rank} | ${fmtM(ft.r.tokens.total)} | **${ft.r.kTokPerModernPt !== null ? `${ft.r.kTokPerModernPt}k` : "∞"}** | ${ft.r.kOutPerCheck !== null ? `${ft.r.kOutPerCheck.toFixed(1)}k` : "∞"} | #${dt.rank} | ${fmtM(dt.r.tokens.total)} | **${dt.r.kTokPerModernPt !== null ? `${dt.r.kTokPerModernPt}k` : "∞"}** | ${dt.r.kOutPerCheck !== null ? `${dt.r.kOutPerCheck.toFixed(1)}k` : "∞"} |`,
+      );
+    }
   }
 
   lines.push(
@@ -523,8 +556,13 @@ function renderComparison(frontier: FwSummary[], deepseek: FwSummary[]): string 
     "|---|---:|---:|---:|---:|---:|---:|---:|",
     `| **Frontier** (\`gemini-4-neon-high\`) | 28 | ${fmtM(fTok.uncachedIn)} | ${fmtM(fTok.cacheRead)} | ${((fTok.cacheRead / Math.max(1, fTok.total)) * 100).toFixed(1)}% | ${fmtM(fTok.output)} | **${fmtM(fTok.total)}** | ${fmtM(fTok.total / 28)} |`,
     `| **DeepSeek-V4.1-Flash** (\`deepseek-flash\`) | 28 | ${fmtM(dTok.uncachedIn)} | ${fmtM(dTok.cacheRead)} | ${((dTok.cacheRead / Math.max(1, dTok.total)) * 100).toFixed(1)}% | ${fmtM(dTok.output)} | **${fmtM(dTok.total)}** | ${fmtM(dTok.total / 28)} |`,
-    "",
   );
+  if (minimax) {
+    lines.push(
+      `| **MiniMax-M4** (\`MiniMax-M4\`, thinking=high) | 28 | ${fmtM(mTok.uncachedIn)} | ${fmtM(mTok.cacheRead)} | ${((mTok.cacheRead / Math.max(1, mTok.total)) * 100).toFixed(1)}% | ${fmtM(mTok.output)} | **${fmtM(mTok.total)}** | ${fmtM(mTok.total / 28)} |`,
+    );
+  }
+  lines.push("");
 
   return lines.join("\n");
 }
@@ -533,31 +571,65 @@ const args = process.argv.slice(2);
 const getArg = (name: string) =>
   args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 
-const frontierArg = getArg("frontier") ?? ".ax333-runs/ax333-frontier-regraded";
-const deepseekArg = getArg("deepseek") ?? ".ax333-runs/ax333-deepseek-clean";
+const frontierArg = getArg("frontier");
+const deepseekArg = getArg("deepseek");
+const minimaxArg = getArg("minimax");
 const frontierLog = getArg("frontier-log");
 const brainDir = getArg("brain-dir") ?? process.env.AGY_BRAIN_DIR ?? join(homedir(), ".gemini", "antigravity-cli", "brain");
 const writeResults = args.includes("--write");
 
-const frontierCids = parseFrontierAgentMap(frontierLog);
-const frontierRows = loadRun(resolve(AX333_ROOT, frontierArg), frontierCids, brainDir);
-const deepseekRows = loadRun(resolve(AX333_ROOT, deepseekArg));
+const existingSummaryPath = join(AX333_ROOT, "results", "summary.json");
+const existingSummary = existsSync(existingSummaryPath)
+  ? (JSON.parse(readFileSync(existingSummaryPath, "utf8")) as {
+      frontier?: FwSummary[];
+      deepseek?: FwSummary[];
+      minimax?: FwSummary[];
+    })
+  : null;
 
-const frontierMd = renderModelReport(
-  "AX333 Frontier Benchmark Results",
-  "`gemini-4-neon-high`",
-  frontierArg.split("/").pop() ?? "ax333-frontier",
-  "Antigravity workflow (`self` isolated 3-phase turns)",
-  frontierRows,
-);
-const deepseekMd = renderModelReport(
-  "AX333 DeepSeek-V4.1-Flash Benchmark Results",
-  "`deepseek-flash`",
-  deepseekArg.split("/").pop() ?? "ax333-deepseek",
-  "`pi` (`@earendil-works/pi-coding-agent`, isolated 3-phase turns)",
-  deepseekRows,
-);
-const comparisonMd = renderComparison(frontierRows, deepseekRows);
+const frontierCids = parseFrontierAgentMap(frontierLog);
+const frontierRows = frontierArg
+  ? loadRun(resolve(AX333_ROOT, frontierArg), frontierCids, brainDir)
+  : existingSummary?.frontier
+    ? existingSummary.frontier
+    : loadRun(resolve(AX333_ROOT, ".ax333-runs/ax333-frontier-regraded"), frontierCids, brainDir);
+const deepseekRows = deepseekArg
+  ? loadRun(resolve(AX333_ROOT, deepseekArg))
+  : existingSummary?.deepseek
+    ? existingSummary.deepseek
+    : loadRun(resolve(AX333_ROOT, ".ax333-runs/ax333-deepseek-clean"));
+const minimaxRows = minimaxArg
+  ? loadRun(resolve(AX333_ROOT, minimaxArg))
+  : existingSummary?.minimax;
+
+const frontierMd = frontierArg
+  ? renderModelReport(
+      "AX333 Frontier Benchmark Results",
+      "`gemini-4-neon-high`",
+      frontierArg.split("/").pop() ?? "ax333-frontier",
+      "Antigravity workflow (`self` isolated 3-phase turns)",
+      frontierRows,
+    )
+  : null;
+const deepseekMd = deepseekArg
+  ? renderModelReport(
+      "AX333 DeepSeek-V4.1-Flash Benchmark Results",
+      "`deepseek-flash`",
+      deepseekArg.split("/").pop() ?? "ax333-deepseek",
+      "`pi` (`@earendil-works/pi-coding-agent`, isolated 3-phase turns)",
+      deepseekRows,
+    )
+  : null;
+const minimaxMd = minimaxRows
+  ? renderModelReport(
+      "AX333 MiniMax-M4 Benchmark Results",
+      "`MiniMax-M4` (`thinking=high`)",
+      (minimaxArg ?? "ax333-minimax-m4").split("/").pop() ?? "ax333-minimax-m4",
+      "`pi` (`@earendil-works/pi-coding-agent`, isolated 3-phase turns)",
+      minimaxRows,
+    )
+  : null;
+const comparisonMd = renderComparison(frontierRows, deepseekRows, minimaxRows);
 
 function pearsonMatrix(rows: FwSummary[], key: "modernPct" | "physics333Pct"): Record<TaskName, Record<TaskName, number>> {
   const out = {} as Record<TaskName, Record<TaskName, number>>;
@@ -574,8 +646,9 @@ function pearsonMatrix(rows: FwSummary[], key: "modernPct" | "physics333Pct"): R
 if (writeResults) {
   const outDir = join(AX333_ROOT, "results");
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "frontier.md"), frontierMd);
-  writeFileSync(join(outDir, "deepseek-flash.md"), deepseekMd);
+  if (frontierMd) writeFileSync(join(outDir, "frontier.md"), frontierMd);
+  if (deepseekMd) writeFileSync(join(outDir, "deepseek-flash.md"), deepseekMd);
+  if (minimaxMd) writeFileSync(join(outDir, "minimax-m4.md"), minimaxMd);
   writeFileSync(join(outDir, "comparison.md"), comparisonMd);
   const taskTotals = Object.fromEntries(
     TASKS.map((t) => [
@@ -583,6 +656,7 @@ if (writeResults) {
       Math.max(
         ...frontierRows.map((r) => r.cells[t].total),
         ...deepseekRows.map((r) => r.cells[t].total),
+        ...(minimaxRows ? minimaxRows.map((r) => r.cells[t].total) : []),
         0,
       ),
     ]),
@@ -594,6 +668,7 @@ if (writeResults) {
     totalChecks: Object.values(taskTotals).reduce((a, b) => a + b, 0),
     frontier: frontierRows,
     deepseek: deepseekRows,
+    ...(minimaxRows ? { minimax: minimaxRows } : {}),
     pearson: {
       frontier: {
         modern: pearsonMatrix(frontierRows, "modernPct"),
@@ -603,6 +678,14 @@ if (writeResults) {
         modern: pearsonMatrix(deepseekRows, "modernPct"),
         physics333: pearsonMatrix(deepseekRows, "physics333Pct"),
       },
+      ...(minimaxRows
+        ? {
+            minimax: {
+              modern: pearsonMatrix(minimaxRows, "modernPct"),
+              physics333: pearsonMatrix(minimaxRows, "physics333Pct"),
+            },
+          }
+        : {}),
     },
   };
   const jsonStr = JSON.stringify(payload, null, 2);
