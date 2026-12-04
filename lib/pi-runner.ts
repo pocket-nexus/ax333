@@ -7,10 +7,19 @@
 // `--agent-dir` + `--no-extensions --no-skills --no-mcp --no-context-files`,
 // streams `--mode json` events to disk, and extracts rich trajectory metrics.
 
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { AX333_ROOT } from "./pocket-root.ts";
+
+export type PiProviderId = "deepseek" | "minimax" | "minimax-cn";
+
+export function inferPiProvider(modelId: string): PiProviderId {
+  const lower = modelId.toLowerCase();
+  if (lower.startsWith("minimax")) return "minimax";
+  return "deepseek";
+}
 
 const EVAL_ROOT = AX333_ROOT;
 const PI_BIN = resolve(EVAL_ROOT, "node_modules/.bin/pi");
@@ -55,7 +64,9 @@ export interface RunPiOptions {
   sessionDir: string;
   sessionId: string;
   continueSession?: boolean;
+  provider?: PiProviderId;
   model: string;
+  thinking?: string;
   systemPrompt: string;
   prompt: string;
   transcriptPath: string;
@@ -65,8 +76,32 @@ export interface RunPiOptions {
   env: Record<string, string>;
 }
 
+function loadMmxToken(): string | undefined {
+  const cfgPath = join(process.env.MMX_CONFIG_DIR || join(homedir(), ".mmx"), "config.json");
+  if (!existsSync(cfgPath)) return undefined;
+  try {
+    let cfg = JSON.parse(readFileSync(cfgPath, "utf8")) as {
+      api_key?: string;
+      oauth?: { access_token?: string; expires_at?: string };
+    };
+    if (cfg.oauth?.access_token) {
+      const exp = cfg.oauth.expires_at ? Date.parse(cfg.oauth.expires_at) : Number.NaN;
+      if (!Number.isNaN(exp) && Date.now() >= exp - 10 * 60 * 1000) {
+        try {
+          execFileSync("mmx", ["auth", "refresh", "--quiet"], { stdio: "ignore", timeout: 15_000 });
+          cfg = JSON.parse(readFileSync(cfgPath, "utf8"));
+        } catch {}
+      }
+      if (cfg.oauth?.access_token) return cfg.oauth.access_token;
+    }
+    return cfg.api_key || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Load env vars from `./.env` or `~/code/.env` (without overriding explicit process.env). */
-export function loadApiEnv(): Record<string, string> {
+export function loadApiEnv(provider: PiProviderId = "deepseek"): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) {
     if (v !== undefined) out[k] = v;
@@ -90,34 +125,93 @@ export function loadApiEnv(): Record<string, string> {
       if (!out[key]) out[key] = val;
     }
   }
-  if (!out.DEEPSEEK_API_KEY) {
-    throw new Error("Missing DEEPSEEK_API_KEY in environment, ./.env, or ~/code/.env");
+  if (provider === "deepseek") {
+    if (!out.DEEPSEEK_API_KEY) {
+      throw new Error("Missing DEEPSEEK_API_KEY in environment, ./.env, or ~/code/.env");
+    }
+  } else {
+    const envKey = provider === "minimax-cn" ? "MINIMAX_CN_API_KEY" : "MINIMAX_API_KEY";
+    if (!out[envKey]) {
+      const mmxTok = loadMmxToken();
+      if (mmxTok) out[envKey] = mmxTok;
+    }
+    if (!out[envKey]) {
+      throw new Error(
+        `Missing ${envKey} in environment, ./.env, ~/code/.env, or ~/.mmx/config.json (run \`mmx auth login\`)`,
+      );
+    }
   }
   return out;
 }
 
-/** Create an isolated pi `--agent-dir` with models.json configured for DeepSeek. */
-export function preparePiAgentDir(agentDir: string, modelId: string): void {
+/** Create an isolated pi `--agent-dir` with models.json configured for the selected provider. */
+export function preparePiAgentDir(
+  agentDir: string,
+  modelId: string,
+  provider: PiProviderId = inferPiProvider(modelId),
+): void {
   mkdirSync(agentDir, { recursive: true });
-  const modelsConfig = {
-    providers: {
-      deepseek: {
-        baseUrl: "https://api.deepseek.com/v1",
-        api: "openai-completions",
-        apiKey: "$DEEPSEEK_API_KEY",
-        models: [
-          {
-            id: modelId,
-            name: modelId === "deepseek-flash" ? "DeepSeek-V4.1-Flash" : modelId,
-            reasoning: false,
-            input: ["text"],
-            contextWindow: 1048576,
-            maxTokens: 65536,
+  const modelsConfig =
+    provider === "deepseek"
+      ? {
+          providers: {
+            deepseek: {
+              baseUrl: "https://api.deepseek.com/v1",
+              api: "openai-completions",
+              apiKey: "$DEEPSEEK_API_KEY",
+              models: [
+                {
+                  id: modelId,
+                  name: modelId === "deepseek-flash" ? "DeepSeek-V4.1-Flash" : modelId,
+                  reasoning: false,
+                  input: ["text"],
+                  contextWindow: 1048576,
+                  maxTokens: 65536,
+                },
+              ],
+            },
           },
-        ],
-      },
-    },
-  };
+        }
+      : {
+          providers: {
+            [provider]: {
+              baseUrl:
+                provider === "minimax-cn"
+                  ? "https://api.minimaxi.com/anthropic"
+                  : "https://api.minimax.io/anthropic",
+              api: "anthropic-messages",
+              apiKey: provider === "minimax-cn" ? "$MINIMAX_CN_API_KEY" : "$MINIMAX_API_KEY",
+              models: [
+                {
+                  id: modelId,
+                  name: modelId,
+                  reasoning: true,
+                  input: ["text", "image"],
+                  cost: {
+                    input: 0.8,
+                    output: 3.1,
+                    cacheRead: 0.08,
+                    cacheWrite: 0,
+                  },
+                  contextWindow: 1000000,
+                  maxTokens: 131072,
+                  thinkingLevelMap: {
+                    off: null,
+                    minimal: null,
+                    low: "low",
+                    medium: "medium",
+                    high: "high",
+                    xhigh: "xhigh",
+                    max: "max",
+                  },
+                  compat: {
+                    forceAdaptiveThinking: true,
+                  },
+                },
+              ],
+            },
+          },
+        };
   writeFileSync(join(agentDir, "models.json"), JSON.stringify(modelsConfig, null, 2) + "\n", "utf8");
 }
 
@@ -142,6 +236,7 @@ export async function runPiPhase(opts: RunPiOptions): Promise<PiPhaseMetrics> {
   const timeoutMs = opts.timeoutMs ?? 8 * 60 * 1000;
   const start = performance.now();
 
+  const provider = opts.provider ?? inferPiProvider(opts.model);
   const args = [
     PI_BIN,
     "--agent-dir",
@@ -151,9 +246,10 @@ export async function runPiPhase(opts: RunPiOptions): Promise<PiPhaseMetrics> {
     "--session-id",
     opts.sessionId,
     "--provider",
-    "deepseek",
+    provider,
     "--model",
     opts.model,
+    ...(opts.thinking ? ["--thinking", opts.thinking] : []),
     "--no-extensions",
     "--no-skills",
     "--no-mcp",

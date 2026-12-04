@@ -52,12 +52,20 @@ export async function initAX333Analytics() {
   if (!res.ok) throw new Error(`Failed to load ax333-data.json: ${res.status}`);
   const DATA = await res.json();
 
+  const MODEL_META = {
+    frontier: { key: 'frontier', label: 'Frontier (Gemini 4 Neon High)', short: 'Frontier', code: 'FR' },
+    deepseek: { key: 'deepseek', label: 'DeepSeek-V4.1-Flash', short: 'DeepSeek', code: 'DS' },
+    minimax: { key: 'minimax', label: 'MiniMax-M4 (thinking=high)', short: 'MiniMax-M4', code: 'M4' },
+  };
+  const modelRows = (key) => DATA[key] || DATA.frontier;
+
   // Shared reactive state
   const state = {
-    wbTab: 'fr',         // fr | ds | tok | psp
+    wbTab: 'fr',         // fr | ds | m4 | tok | psp
     wbMode: 'modern',    // modern | physics333
     wbExpanded: null,    // fw id for inline task drawer
     shiftModel: 'frontier',
+    flipBase: 'deepseek',
     flipMode: 'modern',
     baseModel: 'frontier',
     baseMode: 'modern',
@@ -91,6 +99,7 @@ export async function initAX333Analytics() {
     if (state.wbTab === 'tok') {
       meta.textContent = `Token Usage Leaderboard · sorted by Avg Total Tokens / App on Frontier (lower is less token burn; ${modeLabel} score shown)`;
       const dMap = Object.fromEntries(DATA.deepseek.map((r) => [r.fw, r]));
+      const mMap = DATA.minimax ? Object.fromEntries(DATA.minimax.map((r) => [r.fw, r])) : null;
       const ordered = [...DATA.frontier].sort(
         (a, b) => a.avgTokensPerTask - b.avgTokensPerTask,
       );
@@ -98,6 +107,7 @@ export async function initAX333Analytics() {
       let html = `<div class="ds-list">`;
       ordered.forEach((fr, idx) => {
         const ds = dMap[fr.fw];
+        const m4 = mMap ? mMap[fr.fw] : null;
         const col = FW_COLOR[fr.fw] || '#a9a3b8';
         const barW = Math.max(8, Math.min(100, (fr.avgTokensPerTask / maxTok) * 100));
         html += `
@@ -107,17 +117,16 @@ export async function initAX333Analytics() {
                 <span class="ds-rank">#${idx + 1}</span>
                 <i class="ds-dot" style="background:${col}"></i>
                 <strong>${fr.label}</strong>
-                <span class="ds-tag">FR ${scoreOf(fr, state.wbMode).toFixed(1)}% · DS ${scoreOf(ds, state.wbMode).toFixed(1)}%</span>
+                <span class="ds-tag">FR ${scoreOf(fr, state.wbMode).toFixed(1)}% · DS ${scoreOf(ds, state.wbMode).toFixed(1)}%${m4 ? ` · M4 ${scoreOf(m4, state.wbMode).toFixed(1)}%` : ''}</span>
               </div>
               <div class="ds-score-big" style="color:${FW_TEXT[fr.fw]}">${fmtM(fr.avgTokensPerTask)} <small>/ app</small></div>
             </div>
             <div class="ds-bar-track"><div class="ds-bar-fill" style="width:${barW.toFixed(1)}%;background:${col};opacity:0.88"></div></div>
             <div class="ds-sub">
-              <span>FR Total <b>${fmtM(fr.tokens.total)}</b></span>
+              <span>FR <b>${fmtM(fr.avgTokensPerTask)}</b>/app (${fmtM(fr.tokens.total)})</span>
               <span>Out <b>${fmtK(fr.tokens.output)}</b></span>
-              <span>Uncached In <b>${fmtK(fr.tokens.uncachedIn)}</b></span>
-              <span>Calls <b>${fr.tokens.calls}</b></span>
-              <span>DS Avg <b>${fmtM(ds.avgTokensPerTask)}</b>/app (${fmtM(ds.tokens.total)})</span>
+              <span>DS <b>${fmtM(ds.avgTokensPerTask)}</b>/app (${fmtM(ds.tokens.total)})</span>
+              ${m4 ? `<span>M4 <b>${fmtM(m4.avgTokensPerTask)}</b>/app (${fmtM(m4.tokens.total)})</span>` : ''}
             </div>
           </div>`;
       });
@@ -126,11 +135,11 @@ export async function initAX333Analytics() {
       return;
     }
 
-    const isFrontier = state.wbTab === 'fr';
-    const rows = [...(isFrontier ? DATA.frontier : DATA.deepseek)].sort(
+    const tabModelKey = state.wbTab === 'fr' ? 'frontier' : state.wbTab === 'm4' ? 'minimax' : 'deepseek';
+    const rows = [...modelRows(tabModelKey)].sort(
       (a, b) => scoreOf(b, state.wbMode) - scoreOf(a, state.wbMode) || b.rawAvg - a.rawAvg,
     );
-    meta.textContent = `${isFrontier ? 'Frontier (Gemini 4 Neon High)' : 'DeepSeek-V4.1-Flash'} · 7 frameworks × 4 apps (${totalChecks} checks) · ${modeLabel}`;
+    meta.textContent = `${MODEL_META[tabModelKey].label} · 7 frameworks × 4 apps (${totalChecks} checks) · ${modeLabel}`;
 
     let html = `<div class="ds-list">`;
     rows.forEach((r, idx) => {
@@ -253,7 +262,7 @@ export async function initAX333Analytics() {
   }
 
   function renderModeShift() {
-    const rows = state.shiftModel === 'frontier' ? DATA.frontier : DATA.deepseek;
+    const rows = modelRows(state.shiftModel);
     const sortedRight = [...rows].sort((a, b) => b.physics333Avg - a.physics333Avg);
     const rankMap = Object.fromEntries(sortedRight.map((r, i) => [r.fw, `#${i + 1}`]));
     const series = rows.map((r) => ({
@@ -269,33 +278,39 @@ export async function initAX333Analytics() {
     const foot = document.getElementById('shift-foot');
     if (foot) {
       const biggestDrop = [...rows].sort((a, b) => (a.physics333Avg - a.modernAvg) - (b.physics333Avg - b.modernAvg))[0];
-      foot.innerHTML = `Flipping 333 MHz ON leaves lean frameworks intact while cutting heavy runtimes — largest drop on ${state.shiftModel === 'frontier' ? 'Frontier' : 'DeepSeek'}: <b>${biggestDrop.label}</b> (${biggestDrop.modernAvg.toFixed(1)} → ${biggestDrop.physics333Avg.toFixed(1)}).`;
+      foot.innerHTML = `Flipping 333 MHz ON leaves lean frameworks intact while cutting heavy runtimes — largest drop on ${MODEL_META[state.shiftModel].short}: <b>${biggestDrop.label}</b> (${biggestDrop.modernAvg.toFixed(1)} → ${biggestDrop.physics333Avg.toFixed(1)}).`;
     }
   }
 
   function renderModelFlip() {
-    const fMap = Object.fromEntries(DATA.frontier.map((r) => [r.fw, r]));
-    const dMap = Object.fromEntries(DATA.deepseek.map((r) => [r.fw, r]));
+    const baseKey = state.flipBase;
+    const baseRows = modelRows(baseKey);
+    const baseMeta = MODEL_META[baseKey];
+    const bMap = Object.fromEntries(baseRows.map((r) => [r.fw, r]));
     const sortedFr = [...DATA.frontier].sort((a, b) => scoreOf(b, state.flipMode) - scoreOf(a, state.flipMode));
     const rankMap = Object.fromEntries(sortedFr.map((r, i) => [r.fw, `#${i + 1}`]));
     const series = DATA.frontier.map((fr) => {
-      const ds = dMap[fr.fw];
+      const base = bMap[fr.fw];
       return {
         fw: fr.fw,
         name: fr.label,
-        left: scoreOf(ds, state.flipMode),
+        left: scoreOf(base, state.flipMode),
         right: scoreOf(fr, state.flipMode),
         col: FW_COLOR[fr.fw],
         tCol: FW_TEXT[fr.fw],
         rRank: rankMap[fr.fw],
       };
     });
-    renderSlope('flip-svg', series, 'DeepSeek-V4.1-Flash', 'Frontier¹');
+    const titleEl = document.getElementById('flip-title');
+    if (titleEl) {
+      titleEl.innerHTML = `Symmetric Model Flip (${baseMeta.code} → Frontier<sup class="fn">1</sup>)`;
+    }
+    renderSlope('flip-svg', series, baseMeta.short === 'DeepSeek' ? 'DeepSeek-V4.1-Flash' : 'MiniMax-M4', 'Frontier¹');
     const foot = document.getElementById('flip-foot');
     if (foot) {
-      const dsTop = [...DATA.deepseek].sort((a, b) => scoreOf(b, state.flipMode) - scoreOf(a, state.flipMode))[0];
+      const baseTop = [...baseRows].sort((a, b) => scoreOf(b, state.flipMode) - scoreOf(a, state.flipMode))[0];
       const frTop = sortedFr[0];
-      foot.innerHTML = `100% symmetric 7×4 matrix (${totalChecks} checks): DeepSeek #1 is <b>${dsTop.label}</b> (${scoreOf(dsTop, state.flipMode).toFixed(1)}), while Frontier #1 is <b>${frTop.label}</b> (${scoreOf(frTop, state.flipMode).toFixed(1)}).`;
+      foot.innerHTML = `100% symmetric 7×4 matrix (${totalChecks} checks): ${baseMeta.short} #1 is <b>${baseTop.label}</b> (${scoreOf(baseTop, state.flipMode).toFixed(1)}), while Frontier #1 is <b>${frTop.label}</b> (${scoreOf(frTop, state.flipMode).toFixed(1)}).`;
     }
   }
 
@@ -304,6 +319,13 @@ export async function initAX333Analytics() {
       state.shiftModel = btn.getAttribute('data-shift-model');
       document.querySelectorAll('[data-shift-model]').forEach((b) => b.classList.toggle('on', b === btn));
       renderModeShift();
+    });
+  });
+  document.querySelectorAll('[data-flip-base]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.flipBase = btn.getAttribute('data-flip-base');
+      document.querySelectorAll('[data-flip-base]').forEach((b) => b.classList.toggle('on', b === btn));
+      renderModelFlip();
     });
   });
   document.querySelectorAll('[data-flip-mode]').forEach((btn) => {
@@ -320,7 +342,7 @@ export async function initAX333Analytics() {
   function renderVanillaAndTokens() {
     const svg = document.getElementById('vanilla-svg');
     if (!svg) return;
-    const rows = [...(state.baseModel === 'frontier' ? DATA.frontier : DATA.deepseek)].sort(
+    const rows = [...modelRows(state.baseModel)].sort(
       (a, b) => scoreOf(b, state.baseMode) - scoreOf(a, state.baseMode),
     );
     const van = rows.find((r) => r.fw === 'vanilla');
@@ -442,6 +464,7 @@ export async function initAX333Analytics() {
     if (!svg) return;
     const fMap = Object.fromEntries(DATA.frontier.map((r) => [r.fw, r]));
     const dMap = Object.fromEntries(DATA.deepseek.map((r) => [r.fw, r]));
+    const mMap = DATA.minimax ? Object.fromEntries(DATA.minimax.map((r) => [r.fw, r])) : null;
     const order = ['solid', 'svelte', 'vue-vapor', 'react', 'effect-ui', 'vanilla', 'angular'];
     const cx = 190, cy = 122, R = 82;
     const pt = (i, frac) => {
@@ -460,8 +483,12 @@ export async function initAX333Analytics() {
 
     const dsPoly = order.map((fw, i) => pt(i, Math.max(0.06, (dMap[fw]?.modernAvg ?? 0) / 100)).map((v) => v.toFixed(1)).join(',')).join(' ');
     const frPoly = order.map((fw, i) => pt(i, Math.max(0.06, (fMap[fw]?.modernAvg ?? 0) / 100)).map((v) => v.toFixed(1)).join(',')).join(' ');
-    html += `<polygon points="${dsPoly}" fill="rgba(63,208,232,0.18)" stroke="#3fd0e8" stroke-width="2.2"/>`;
-    html += `<polygon points="${frPoly}" fill="rgba(255,210,63,0.16)" stroke="#ffd23f" stroke-width="2.4"/>`;
+    if (mMap) {
+      const m4Poly = order.map((fw, i) => pt(i, Math.max(0.06, (mMap[fw]?.modernAvg ?? 0) / 100)).map((v) => v.toFixed(1)).join(',')).join(' ');
+      html += `<polygon points="${m4Poly}" fill="rgba(255,95,158,0.16)" stroke="#ff5f9e" stroke-width="2.1"/>`;
+    }
+    html += `<polygon points="${dsPoly}" fill="rgba(63,208,232,0.16)" stroke="#3fd0e8" stroke-width="2.2"/>`;
+    html += `<polygon points="${frPoly}" fill="rgba(255,210,63,0.15)" stroke="#ffd23f" stroke-width="2.4"/>`;
 
     order.forEach((fw, i) => {
       const [lx, ly] = pt(i, 1.22);
@@ -472,7 +499,8 @@ export async function initAX333Analytics() {
 
     html += `
       <rect x="10" y="10" width="9" height="9" rx="2" fill="#ffd23f"/><text x="24" y="18" fill="#f6f3fb" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Frontier¹ (Modern)</text>
-      <rect x="10" y="24" width="9" height="9" rx="2" fill="#3fd0e8"/><text x="24" y="32" fill="#a9a3b8" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">DeepSeek (Modern)</text>`;
+      <rect x="10" y="24" width="9" height="9" rx="2" fill="#3fd0e8"/><text x="24" y="32" fill="#a9a3b8" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">DeepSeek (Modern)</text>${mMap ? `
+      <rect x="10" y="38" width="9" height="9" rx="2" fill="#ff5f9e"/><text x="24" y="46" fill="#ffb0cf" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">MiniMax-M4 (Modern)</text>` : ''}`;
     svg.innerHTML = html;
   }
 

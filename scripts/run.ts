@@ -33,7 +33,13 @@ import {
   type FrameworkTrialReport,
   type PhaseRecord,
 } from "../lib/metrics.ts";
-import { loadApiEnv, preparePiAgentDir, runPiPhase } from "../lib/pi-runner.ts";
+import {
+  inferPiProvider,
+  loadApiEnv,
+  preparePiAgentDir,
+  runPiPhase,
+  type PiProviderId,
+} from "../lib/pi-runner.ts";
 import { AX333_ROOT, RUNS_DIR } from "../lib/pocket-root.ts";
 import type { PspGateLevel } from "../lib/psp-gate.ts";
 import {
@@ -152,7 +158,9 @@ export async function gradeWorkspaceIsolated(
 interface CliArgs {
   tasks: TaskId[];
   frameworks: FrameworkId[];
+  provider: PiProviderId;
   model: string;
+  thinking?: string;
   concurrency: number;
   runId: string;
   scaffoldOnly: boolean;
@@ -164,7 +172,9 @@ interface CliArgs {
 function parseArgs(): CliArgs {
   let tasks: TaskId[] = ["clear"];
   let frameworks: FrameworkId[] = [...ALL_FRAMEWORKS];
+  let providerOverride: PiProviderId | undefined;
   let model = "deepseek-flash";
+  let thinking: string | undefined;
   let concurrency = 4;
   let runId = `run-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
   let scaffoldOnly = false;
@@ -189,8 +199,16 @@ function parseArgs(): CliArgs {
         if (!(fw in ADAPTERS)) throw new Error(`Unknown framework: ${fw}`);
       }
       frameworks = list;
+    } else if (arg.startsWith("--provider=")) {
+      const p = arg.slice("--provider=".length);
+      if (p !== "deepseek" && p !== "minimax" && p !== "minimax-cn") {
+        throw new Error(`Unknown provider: ${p} (expected deepseek, minimax, or minimax-cn)`);
+      }
+      providerOverride = p;
     } else if (arg.startsWith("--model=")) {
       model = arg.slice("--model=".length);
+    } else if (arg.startsWith("--thinking=")) {
+      thinking = arg.slice("--thinking=".length) || undefined;
     } else if (arg.startsWith("--concurrency=")) {
       concurrency = Math.max(1, Number(arg.slice("--concurrency=".length)) || 1);
     } else if (arg.startsWith("--run-id=")) {
@@ -220,7 +238,9 @@ function parseArgs(): CliArgs {
   return {
     tasks,
     frameworks,
+    provider: providerOverride ?? inferPiProvider(model),
     model,
+    thinking,
     concurrency,
     runId,
     scaffoldOnly,
@@ -253,7 +273,9 @@ async function runFrameworkTrial(
   fw: FrameworkId,
   taskRoot: string,
   agentDir: string,
+  provider: PiProviderId,
   model: string,
+  thinking: string | undefined,
   timeoutMs: number,
   difficulty: DifficultyConfig,
   env: Record<string, string>,
@@ -292,7 +314,9 @@ async function runFrameworkTrial(
       sessionDir,
       sessionId,
       continueSession: idx > 0,
+      provider,
       model,
+      thinking,
       systemPrompt: taskSpec.systemPrompt,
       prompt: taskSpec.phasePrompts[idx]!,
       transcriptPath: join(fwRoot, `phase${phaseNum}-transcript.jsonl`),
@@ -395,15 +419,16 @@ async function main() {
     return;
   }
 
-  const env = loadApiEnv();
+  const env = loadApiEnv(args.provider);
   const agentDir = join(runRoot, "pi-agent-dir");
-  preparePiAgentDir(agentDir, args.model);
+  preparePiAgentDir(agentDir, args.model, args.provider);
   const timeoutMs = args.timeoutMin * 60 * 1000;
 
   console.log(
     `Starting AX333 Benchmark (${args.runId})\n` +
       `  Tasks: ${args.tasks.join(", ")}\n` +
-      `  Model: ${args.model}\n` +
+      `  Provider: ${args.provider}\n` +
+      `  Model: ${args.model}${args.thinking ? ` (thinking=${args.thinking})` : ""}\n` +
       `  Frameworks: ${args.frameworks.join(", ")}\n` +
       `  Difficulty: ${formatDifficultySummary(args.difficulty)}\n` +
       `  Concurrency: ${args.concurrency}\n` +
@@ -439,7 +464,9 @@ async function main() {
       fw,
       taskRoot,
       agentDir,
+      args.provider,
       args.model,
+      args.thinking,
       timeoutMs,
       args.difficulty,
       env,
