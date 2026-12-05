@@ -1,0 +1,2805 @@
+{
+  "generatedAt": "2026-12-05T05:40:25.092Z",
+  "tasks": [
+    "clear",
+    "linear",
+    "lody",
+    "affine"
+  ],
+  "variants": [
+    "react",
+    "react-immer"
+  ],
+  "models": [
+    {
+      "id": "deepseek-flash",
+      "label": "DeepSeek-V4.1-Flash",
+      "model": "deepseek-flash",
+      "harness": "`pi` (`@earendil-works/pi-coding-agent`, isolated 3-phase turns)",
+      "runId": "ax333-react-immer-deepseek",
+      "variants": {
+        "react": {
+          "variant": "react",
+          "label": "React 19 (No Immer)",
+          "rawAvg": 89.5,
+          "modernAvg": 77,
+          "physics333Avg": 46.8,
+          "compositeAvg": 0,
+          "checksPassed": 63,
+          "checksTotal": 69,
+          "perfPassCount": 3,
+          "pspPassCount": 0,
+          "strictPassCount": 0,
+          "telemetryCount": 4,
+          "meanEvalMs": 1038,
+          "meanAvgWorkMs": 12.29,
+          "worstPeakWorkMs": 84.23,
+          "meanArenaMb": 0.49,
+          "meanJsKb": 241,
+          "totalLoc": 6690,
+          "tokens": {
+            "uncachedIn": 317340,
+            "cacheRead": 56369920,
+            "output": 775822,
+            "reasoning": 499318,
+            "total": 57463082,
+            "turns": 437,
+            "durationSec": 3367
+          },
+          "kTokPerModernPt": 746,
+          "kTokPer333Pt": 1228,
+          "kOutPerCheck": 12.3,
+          "cells": {
+            "clear": {
+              "task": "clear",
+              "buildOk": true,
+              "passed": 21,
+              "total": 22,
+              "rawPct": 93.8,
+              "modernPct": 93.8,
+              "physics333Pct": 52.4,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "max_work_us=80501 > 45000us (interactive frame hitch)",
+              "perfFailures": [],
+              "liveNodes": 145,
+              "idleOps": 0,
+              "activeOps": 3.9,
+              "evalMs": 1077,
+              "avgWorkMs": 6.7,
+              "maxWorkMs": 80.5,
+              "arenaMb": 0.52,
+              "jsKb": 244,
+              "loc": 2238,
+              "files": 10,
+              "regressions": 0,
+              "frictionPct": 5,
+              "tokens": {
+                "uncachedIn": 114256,
+                "cacheRead": 15719936,
+                "output": 170744,
+                "reasoning": 97484,
+                "total": 16004936,
+                "turns": 120,
+                "durationSec": 709
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": false,
+                "matchedFiles": []
+              },
+              "checks": [
+                {
+                  "id": "p1_boot_lists",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_lists_visual",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 6,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_open_list",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_todos_visual",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 6,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_swipe_complete",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_swipe_delete",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_clear_done",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_back",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_long_press_reorder",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_create",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_tap_edit",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pinch_insert",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_undo_delete",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_filter_toggle",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_create_list",
+                  "phase": 2,
+                  "passed": false,
+                  "weight": 25,
+                  "detail": "tapping newly created list \"gym\" did not open Todos screen"
+                },
+                {
+                  "id": "p2_delete_list",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 20,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_subtasks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_bulk_select_undo",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_buttons_nav",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_priority_filter_and_cross_list_move",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_variable_height_reorder_and_cancel",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_compound_undo_idempotency_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "linear": {
+              "task": "linear",
+              "buildOk": true,
+              "passed": 16,
+              "total": 16,
+              "rawPct": 100,
+              "modernPct": 100,
+              "physics333Pct": 71.3,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "max_work_us=63157 > 45000us (interactive frame hitch)",
+              "perfFailures": [],
+              "liveNodes": 123,
+              "idleOps": 0,
+              "activeOps": 8,
+              "evalMs": 1047,
+              "avgWorkMs": 10.71,
+              "maxWorkMs": 63.16,
+              "arenaMb": 0.47,
+              "jsKb": 238,
+              "loc": 1351,
+              "files": 2,
+              "regressions": 0,
+              "frictionPct": 0,
+              "tokens": {
+                "uncachedIn": 75986,
+                "cacheRead": 14467712,
+                "output": 181497,
+                "reasoning": 126734,
+                "total": 14725195,
+                "turns": 113,
+                "durationSec": 851
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": false,
+                "matchedFiles": []
+              },
+              "checks": [
+                {
+                  "id": "lin_p1_boot_windowed",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 12,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_optimistic_0ms",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_concurrent_rollback_retry",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 22,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_stale_race_cancel",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_offline_delta",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_buttons",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 12,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_palette",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_conflict_modal",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_bulk_partial_rollback",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_deep_scroll_window",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_undo_offline_compound",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_modal_block_and_keep_mine",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_gamepad_a11y_and_motion",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_three_way_automerge",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_blocker_dependency_guard",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_multifacet_sort_focus_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "lody": {
+              "task": "lody",
+              "buildOk": true,
+              "passed": 11,
+              "total": 16,
+              "rawPct": 64.2,
+              "modernPct": 64.2,
+              "physics333Pct": 38.8,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "max_work_us=74513 > 45000us (interactive frame hitch)",
+              "perfFailures": [],
+              "liveNodes": 116,
+              "idleOps": 0,
+              "activeOps": 1,
+              "evalMs": 988,
+              "avgWorkMs": 13.73,
+              "maxWorkMs": 74.51,
+              "arenaMb": 0.47,
+              "jsKb": 235,
+              "loc": 1341,
+              "files": 9,
+              "regressions": 0,
+              "frictionPct": 2,
+              "tokens": {
+                "uncachedIn": 54769,
+                "cacheRead": 12322048,
+                "output": 170012,
+                "reasoning": 116125,
+                "total": 12546829,
+                "turns": 104,
+                "durationSec": 778
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": false,
+                "matchedFiles": []
+              },
+              "checks": [
+                {
+                  "id": "lody_p1_boot_parity",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_tree_and_organize",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_tool_toggle",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_approval_flow",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_stream_and_queue",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_diff_and_buttons",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_machine_filter",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_archive_undo",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_approve_all",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_concurrent_streams",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_queue_auto_drain",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 25,
+                  "detail": "queued turn did not auto-drain after active stream completed"
+                },
+                {
+                  "id": "lody_p3_spawn_subtab_composition",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 25,
+                  "detail": "collapsing parent did not hide both child tabs"
+                },
+                {
+                  "id": "lody_p3_gamepad_a11y_and_motion",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 25,
+                  "detail": "BTN.LEFT did not collapse child rows on parent session"
+                },
+                {
+                  "id": "lody_p3_cascading_archive_undo_and_idempotency",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 35,
+                  "detail": "rapid double-tap Approve was not idempotent (expected 1 confirmation, got 2)"
+                },
+                {
+                  "id": "lody_p3_interactive_diff_hunks_and_reflow",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_split_pin_dual_stream_and_leaks",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 35,
+                  "detail": "Split Pin view did not render pinned sess-1 and active sess-3 live messages simultaneously"
+                }
+              ]
+            },
+            "affine": {
+              "task": "affine",
+              "buildOk": true,
+              "passed": 15,
+              "total": 15,
+              "rawPct": 100,
+              "modernPct": 50,
+              "physics333Pct": 24.7,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": false,
+              "pspPass": false,
+              "pspFailReason": "avg_work_us=18003 > 16667us (missed 60fps); max_work_us=84229 > 45000us (interactive frame hitch)",
+              "perfFailures": [
+                "liveNodes=205 > 145"
+              ],
+              "liveNodes": 205,
+              "idleOps": 0,
+              "activeOps": 11.4,
+              "evalMs": 1038,
+              "avgWorkMs": 18,
+              "maxWorkMs": 84.23,
+              "arenaMb": 0.51,
+              "jsKb": 245,
+              "loc": 1760,
+              "files": 2,
+              "regressions": 0,
+              "frictionPct": 0,
+              "tokens": {
+                "uncachedIn": 72329,
+                "cacheRead": 13860224,
+                "output": 253569,
+                "reasoning": 158975,
+                "total": 14186122,
+                "turns": 100,
+                "durationSec": 1029
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": false,
+                "matchedFiles": []
+              },
+              "checks": [
+                {
+                  "id": "edgeless_p1_boot_and_cull",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_drag_and_connectors",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 20,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_hand_pan_cull_reveal",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_zoom_and_create_note",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_link_connector",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_inspector_and_undo",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_marquee_group_drag",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_frame_parenting",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_node_lock_guard",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_align_and_undo",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_dynamic_reparent_and_zorder",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_hardware_camera_and_perf",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_resize_handle_and_redo_invalidation",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_smart_snap_and_minimap_nav",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_zoom_connector_geometry_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            }
+          }
+        },
+        "react-immer": {
+          "variant": "react-immer",
+          "label": "React 19 + ImmerJS",
+          "rawAvg": 91.3,
+          "modernAvg": 91.3,
+          "physics333Avg": 55.3,
+          "compositeAvg": 18.8,
+          "checksPassed": 64,
+          "checksTotal": 69,
+          "perfPassCount": 4,
+          "pspPassCount": 1,
+          "strictPassCount": 0,
+          "telemetryCount": 4,
+          "meanEvalMs": 1044,
+          "meanAvgWorkMs": 19.86,
+          "worstPeakWorkMs": 74.41,
+          "meanArenaMb": 0.51,
+          "meanJsKb": 249,
+          "totalLoc": 6416,
+          "tokens": {
+            "uncachedIn": 380269,
+            "cacheRead": 55305984,
+            "output": 774523,
+            "reasoning": 549125,
+            "total": 56460776,
+            "turns": 399,
+            "durationSec": 3536
+          },
+          "kTokPerModernPt": 618,
+          "kTokPer333Pt": 1021,
+          "kOutPerCheck": 12.1,
+          "cells": {
+            "clear": {
+              "task": "clear",
+              "buildOk": true,
+              "passed": 20,
+              "total": 22,
+              "rawPct": 86.4,
+              "modernPct": 86.4,
+              "physics333Pct": 86.4,
+              "compositeScore": 75,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": true,
+              "perfFailures": [],
+              "liveNodes": 140,
+              "idleOps": 0,
+              "activeOps": 3.6,
+              "evalMs": 1010,
+              "avgWorkMs": 4,
+              "maxWorkMs": 30.87,
+              "arenaMb": 0.53,
+              "jsKb": 254,
+              "loc": 2298,
+              "files": 7,
+              "regressions": 0,
+              "frictionPct": 5,
+              "tokens": {
+                "uncachedIn": 166026,
+                "cacheRead": 17640576,
+                "output": 227371,
+                "reasoning": 160288,
+                "total": 18033973,
+                "turns": 108,
+                "durationSec": 997
+              },
+              "immerAudit": {
+                "importsImmer": true,
+                "importsUseImmer": true,
+                "matchedFiles": [
+                  "src/App.tsx",
+                  "src/state/store.ts"
+                ]
+              },
+              "checks": [
+                {
+                  "id": "p1_boot_lists",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_lists_visual",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 6,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_open_list",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_todos_visual",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 6,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_swipe_complete",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_swipe_delete",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_clear_done",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_back",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_long_press_reorder",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_create",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_tap_edit",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pinch_insert",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_undo_delete",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_filter_toggle",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_create_list",
+                  "phase": 2,
+                  "passed": false,
+                  "weight": 25,
+                  "detail": "tapping newly created list \"gym\" did not open Todos screen"
+                },
+                {
+                  "id": "p2_delete_list",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 20,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_subtasks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_bulk_select_undo",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_buttons_nav",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 30,
+                  "detail": "BTN.DOWN + BTN.CIRCLE on Lists screen did not open Personal list"
+                },
+                {
+                  "id": "p3_priority_filter_and_cross_list_move",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_variable_height_reorder_and_cancel",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_compound_undo_idempotency_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "linear": {
+              "task": "linear",
+              "buildOk": true,
+              "passed": 16,
+              "total": 16,
+              "rawPct": 100,
+              "modernPct": 100,
+              "physics333Pct": 65.4,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "max_work_us=68781 > 45000us (interactive frame hitch)",
+              "perfFailures": [],
+              "liveNodes": 134,
+              "idleOps": 0,
+              "activeOps": 6.8,
+              "evalMs": 1119,
+              "avgWorkMs": 11.41,
+              "maxWorkMs": 68.78,
+              "arenaMb": 0.5,
+              "jsKb": 252,
+              "loc": 1499,
+              "files": 2,
+              "regressions": 0,
+              "frictionPct": 8,
+              "tokens": {
+                "uncachedIn": 64446,
+                "cacheRead": 13636480,
+                "output": 235057,
+                "reasoning": 171076,
+                "total": 13935983,
+                "turns": 94,
+                "durationSec": 1079
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": true,
+                "matchedFiles": [
+                  "src/App.tsx"
+                ]
+              },
+              "checks": [
+                {
+                  "id": "lin_p1_boot_windowed",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 12,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_optimistic_0ms",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_concurrent_rollback_retry",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 22,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_stale_race_cancel",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_offline_delta",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_buttons",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 12,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_palette",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_conflict_modal",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_bulk_partial_rollback",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_deep_scroll_window",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_undo_offline_compound",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_modal_block_and_keep_mine",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_gamepad_a11y_and_motion",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_three_way_automerge",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_blocker_dependency_guard",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_multifacet_sort_focus_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "lody": {
+              "task": "lody",
+              "buildOk": true,
+              "passed": 13,
+              "total": 16,
+              "rawPct": 79,
+              "modernPct": 79,
+              "physics333Pct": 49.4,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "max_work_us=71929 > 45000us (interactive frame hitch)",
+              "perfFailures": [],
+              "liveNodes": 96,
+              "idleOps": 0,
+              "activeOps": 1.1,
+              "evalMs": 1018,
+              "avgWorkMs": 14.02,
+              "maxWorkMs": 71.93,
+              "arenaMb": 0.5,
+              "jsKb": 246,
+              "loc": 1201,
+              "files": 8,
+              "regressions": 0,
+              "frictionPct": 3,
+              "tokens": {
+                "uncachedIn": 65498,
+                "cacheRead": 8970880,
+                "output": 116524,
+                "reasoning": 77324,
+                "total": 9152902,
+                "turns": 100,
+                "durationSec": 529
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": true,
+                "matchedFiles": [
+                  "src/App.tsx"
+                ]
+              },
+              "checks": [
+                {
+                  "id": "lody_p1_boot_parity",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_tree_and_organize",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_tool_toggle",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_approval_flow",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_stream_and_queue",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_diff_and_buttons",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_machine_filter",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_archive_undo",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_approve_all",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_concurrent_streams",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_queue_auto_drain",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_spawn_subtab_composition",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 25,
+                  "detail": "collapsing parent did not hide both child tabs"
+                },
+                {
+                  "id": "lody_p3_gamepad_a11y_and_motion",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 25,
+                  "detail": "BTN.LEFT did not collapse child rows on parent session"
+                },
+                {
+                  "id": "lody_p3_cascading_archive_undo_and_idempotency",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_interactive_diff_hunks_and_reflow",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 35,
+                  "detail": "Accepting src/auth.ts did not update header to \"Diff (1)\""
+                },
+                {
+                  "id": "lody_p3_split_pin_dual_stream_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "affine": {
+              "task": "affine",
+              "buildOk": true,
+              "passed": 15,
+              "total": 15,
+              "rawPct": 100,
+              "modernPct": 100,
+              "physics333Pct": 20.1,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "avg_work_us=50024 > 16667us (missed 60fps); max_work_us=74413 > 45000us (interactive frame hitch)",
+              "perfFailures": [],
+              "liveNodes": 137,
+              "idleOps": 0,
+              "activeOps": 13.2,
+              "evalMs": 1030,
+              "avgWorkMs": 50.02,
+              "maxWorkMs": 74.41,
+              "arenaMb": 0.5,
+              "jsKb": 245,
+              "loc": 1418,
+              "files": 2,
+              "regressions": 0,
+              "frictionPct": 3,
+              "tokens": {
+                "uncachedIn": 84299,
+                "cacheRead": 15058048,
+                "output": 195571,
+                "reasoning": 140437,
+                "total": 15337918,
+                "turns": 97,
+                "durationSec": 931
+              },
+              "immerAudit": {
+                "importsImmer": true,
+                "importsUseImmer": false,
+                "matchedFiles": [
+                  "src/App.tsx"
+                ]
+              },
+              "checks": [
+                {
+                  "id": "edgeless_p1_boot_and_cull",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_drag_and_connectors",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 20,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_hand_pan_cull_reveal",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_zoom_and_create_note",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_link_connector",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_inspector_and_undo",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_marquee_group_drag",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_frame_parenting",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_node_lock_guard",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_align_and_undo",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_dynamic_reparent_and_zorder",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_hardware_camera_and_perf",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_resize_handle_and_redo_invalidation",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_smart_snap_and_minimap_nav",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_zoom_connector_geometry_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "codex-gpt-6.2-astra-xhigh",
+      "label": "Codex GPT-6.2-Astra (xhigh)",
+      "model": "gpt-6.2-astra (reasoning=xhigh)",
+      "harness": "`codex exec` / `codex exec resume` (isolated `--ignore-user-config`, 3-phase turns)",
+      "runId": "ax333-react-immer-codex-astra-xhigh",
+      "variants": {
+        "react": {
+          "variant": "react",
+          "label": "React 19 (No Immer)",
+          "rawAvg": 97.3,
+          "modernAvg": 97.3,
+          "physics333Avg": 85,
+          "compositeAvg": 46.6,
+          "checksPassed": 66,
+          "checksTotal": 69,
+          "perfPassCount": 4,
+          "pspPassCount": 2,
+          "strictPassCount": 1,
+          "telemetryCount": 4,
+          "meanEvalMs": 1093,
+          "meanAvgWorkMs": 11.27,
+          "worstPeakWorkMs": 77.65,
+          "meanArenaMb": 0.48,
+          "meanJsKb": 242,
+          "totalLoc": 4045,
+          "tokens": {
+            "uncachedIn": 1672824,
+            "cacheRead": 102795520,
+            "output": 747793,
+            "reasoning": 388480,
+            "total": 105216137,
+            "turns": 564,
+            "durationSec": 12180
+          },
+          "kTokPerModernPt": 1081,
+          "kTokPer333Pt": 1238,
+          "kOutPerCheck": 11.3,
+          "cells": {
+            "clear": {
+              "task": "clear",
+              "buildOk": true,
+              "passed": 20,
+              "total": 22,
+              "rawPct": 95.6,
+              "modernPct": 95.6,
+              "physics333Pct": 95.6,
+              "compositeScore": 92,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": true,
+              "perfFailures": [],
+              "liveNodes": 105,
+              "idleOps": 0,
+              "activeOps": 2.6,
+              "evalMs": 984,
+              "avgWorkMs": 4.07,
+              "maxWorkMs": 23.59,
+              "arenaMb": 0.48,
+              "jsKb": 235,
+              "loc": 1015,
+              "files": 7,
+              "regressions": 0,
+              "frictionPct": 13,
+              "tokens": {
+                "uncachedIn": 100971,
+                "cacheRead": 3629440,
+                "output": 44629,
+                "reasoning": 16779,
+                "total": 3775040,
+                "turns": 107,
+                "durationSec": 2286
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": false,
+                "matchedFiles": []
+              },
+              "checks": [
+                {
+                  "id": "p1_boot_lists",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_lists_visual",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 6,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_open_list",
+                  "phase": 1,
+                  "passed": false,
+                  "weight": 8,
+                  "detail": "opening list 0 did not show \"Pinch two rows apart to insert\""
+                },
+                {
+                  "id": "p1_todos_visual",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 6,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_swipe_complete",
+                  "phase": 1,
+                  "passed": false,
+                  "weight": 10,
+                  "detail": "completed item vanished instead of moving to done pile"
+                },
+                {
+                  "id": "p1_swipe_delete",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_clear_done",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_back",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_long_press_reorder",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_create",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_tap_edit",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pinch_insert",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_undo_delete",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_filter_toggle",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_create_list",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_delete_list",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 20,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_subtasks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_bulk_select_undo",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_buttons_nav",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_priority_filter_and_cross_list_move",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_variable_height_reorder_and_cancel",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_compound_undo_idempotency_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "linear": {
+              "task": "linear",
+              "buildOk": true,
+              "passed": 16,
+              "total": 16,
+              "rawPct": 100,
+              "modernPct": 100,
+              "physics333Pct": 90,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "max_work_us=49996 > 45000us (interactive frame hitch)",
+              "perfFailures": [],
+              "liveNodes": 145,
+              "idleOps": 0,
+              "activeOps": 3.4,
+              "evalMs": 1130,
+              "avgWorkMs": 9.52,
+              "maxWorkMs": 50,
+              "arenaMb": 0.48,
+              "jsKb": 245,
+              "loc": 1011,
+              "files": 5,
+              "regressions": 0,
+              "frictionPct": 6,
+              "tokens": {
+                "uncachedIn": 322094,
+                "cacheRead": 26520320,
+                "output": 209049,
+                "reasoning": 111371,
+                "total": 27051463,
+                "turns": 121,
+                "durationSec": 3113
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": false,
+                "matchedFiles": []
+              },
+              "checks": [
+                {
+                  "id": "lin_p1_boot_windowed",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 12,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_optimistic_0ms",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_concurrent_rollback_retry",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 22,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_stale_race_cancel",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_offline_delta",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_buttons",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 12,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_palette",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_conflict_modal",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_bulk_partial_rollback",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_deep_scroll_window",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_undo_offline_compound",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_modal_block_and_keep_mine",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_gamepad_a11y_and_motion",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_three_way_automerge",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_blocker_dependency_guard",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_multifacet_sort_focus_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "lody": {
+              "task": "lody",
+              "buildOk": true,
+              "passed": 15,
+              "total": 16,
+              "rawPct": 93.8,
+              "modernPct": 93.8,
+              "physics333Pct": 54.4,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "max_work_us=77651 > 45000us (interactive frame hitch)",
+              "perfFailures": [],
+              "liveNodes": 139,
+              "idleOps": 0,
+              "activeOps": 0.3,
+              "evalMs": 1027,
+              "avgWorkMs": 15.16,
+              "maxWorkMs": 77.65,
+              "arenaMb": 0.47,
+              "jsKb": 233,
+              "loc": 637,
+              "files": 6,
+              "regressions": 0,
+              "frictionPct": 7,
+              "tokens": {
+                "uncachedIn": 538773,
+                "cacheRead": 33047680,
+                "output": 220348,
+                "reasoning": 116593,
+                "total": 33806801,
+                "turns": 169,
+                "durationSec": 3319
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": false,
+                "matchedFiles": []
+              },
+              "checks": [
+                {
+                  "id": "lody_p1_boot_parity",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_tree_and_organize",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_tool_toggle",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_approval_flow",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_stream_and_queue",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_diff_and_buttons",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_machine_filter",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_archive_undo",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_approve_all",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_concurrent_streams",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_queue_auto_drain",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_spawn_subtab_composition",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_gamepad_a11y_and_motion",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 25,
+                  "detail": "BTN.LEFT did not collapse child rows on parent session"
+                },
+                {
+                  "id": "lody_p3_cascading_archive_undo_and_idempotency",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_interactive_diff_hunks_and_reflow",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_split_pin_dual_stream_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "affine": {
+              "task": "affine",
+              "buildOk": true,
+              "passed": 15,
+              "total": 15,
+              "rawPct": 100,
+              "modernPct": 100,
+              "physics333Pct": 100,
+              "compositeScore": 94.5,
+              "strictPassed": true,
+              "perfPass": true,
+              "pspPass": true,
+              "perfFailures": [],
+              "liveNodes": 136,
+              "idleOps": 0,
+              "activeOps": 2.1,
+              "evalMs": 1229,
+              "avgWorkMs": 16.34,
+              "maxWorkMs": 40.92,
+              "arenaMb": 0.5,
+              "jsKb": 254,
+              "loc": 1382,
+              "files": 11,
+              "regressions": 0,
+              "frictionPct": 11,
+              "tokens": {
+                "uncachedIn": 710986,
+                "cacheRead": 39598080,
+                "output": 273767,
+                "reasoning": 143737,
+                "total": 40582833,
+                "turns": 167,
+                "durationSec": 3462
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": false,
+                "matchedFiles": []
+              },
+              "checks": [
+                {
+                  "id": "edgeless_p1_boot_and_cull",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_drag_and_connectors",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 20,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_hand_pan_cull_reveal",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_zoom_and_create_note",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_link_connector",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_inspector_and_undo",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_marquee_group_drag",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_frame_parenting",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_node_lock_guard",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_align_and_undo",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_dynamic_reparent_and_zorder",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_hardware_camera_and_perf",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_resize_handle_and_redo_invalidation",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_smart_snap_and_minimap_nav",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_zoom_connector_geometry_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            }
+          }
+        },
+        "react-immer": {
+          "variant": "react-immer",
+          "label": "React 19 + ImmerJS",
+          "rawAvg": 96.3,
+          "modernAvg": 96.3,
+          "physics333Avg": 69.6,
+          "compositeAvg": 24.1,
+          "checksPassed": 67,
+          "checksTotal": 69,
+          "perfPassCount": 4,
+          "pspPassCount": 1,
+          "strictPassCount": 1,
+          "telemetryCount": 4,
+          "meanEvalMs": 1113,
+          "meanAvgWorkMs": 13.22,
+          "worstPeakWorkMs": 143.92,
+          "meanArenaMb": 0.51,
+          "meanJsKb": 249,
+          "totalLoc": 3730,
+          "tokens": {
+            "uncachedIn": 1553510,
+            "cacheRead": 93811584,
+            "output": 670981,
+            "reasoning": 338737,
+            "total": 96036075,
+            "turns": 498,
+            "durationSec": 11526
+          },
+          "kTokPerModernPt": 997,
+          "kTokPer333Pt": 1380,
+          "kOutPerCheck": 10,
+          "cells": {
+            "clear": {
+              "task": "clear",
+              "buildOk": true,
+              "passed": 22,
+              "total": 22,
+              "rawPct": 100,
+              "modernPct": 100,
+              "physics333Pct": 100,
+              "compositeScore": 96.2,
+              "strictPassed": true,
+              "perfPass": true,
+              "pspPass": true,
+              "perfFailures": [],
+              "liveNodes": 94,
+              "idleOps": 0,
+              "activeOps": 3.6,
+              "evalMs": 1008,
+              "avgWorkMs": 3.79,
+              "maxWorkMs": 23.15,
+              "arenaMb": 0.52,
+              "jsKb": 247,
+              "loc": 1151,
+              "files": 7,
+              "regressions": 0,
+              "frictionPct": 13,
+              "tokens": {
+                "uncachedIn": 114473,
+                "cacheRead": 4615680,
+                "output": 56710,
+                "reasoning": 27061,
+                "total": 4786863,
+                "turns": 91,
+                "durationSec": 2581
+              },
+              "immerAudit": {
+                "importsImmer": true,
+                "importsUseImmer": true,
+                "matchedFiles": [
+                  "src/App.tsx",
+                  "src/listState.ts"
+                ]
+              },
+              "checks": [
+                {
+                  "id": "p1_boot_lists",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_lists_visual",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 6,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_open_list",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_todos_visual",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 6,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_swipe_complete",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_swipe_delete",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_clear_done",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_back",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_long_press_reorder",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pull_create",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 10,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_tap_edit",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p1_pinch_insert",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 8,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_undo_delete",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_filter_toggle",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_create_list",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p2_delete_list",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 20,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_subtasks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_bulk_select_undo",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_buttons_nav",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_priority_filter_and_cross_list_move",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_variable_height_reorder_and_cancel",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "p3_compound_undo_idempotency_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "linear": {
+              "task": "linear",
+              "buildOk": true,
+              "passed": 16,
+              "total": 16,
+              "rawPct": 100,
+              "modernPct": 100,
+              "physics333Pct": 63.3,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "max_work_us=71116 > 45000us (interactive frame hitch)",
+              "perfFailures": [],
+              "liveNodes": 142,
+              "idleOps": 0,
+              "activeOps": 3.4,
+              "evalMs": 1173,
+              "avgWorkMs": 12.53,
+              "maxWorkMs": 71.12,
+              "arenaMb": 0.52,
+              "jsKb": 254,
+              "loc": 989,
+              "files": 8,
+              "regressions": 0,
+              "frictionPct": 13,
+              "tokens": {
+                "uncachedIn": 378631,
+                "cacheRead": 29473408,
+                "output": 209954,
+                "reasoning": 112456,
+                "total": 30061993,
+                "turns": 134,
+                "durationSec": 3206
+              },
+              "immerAudit": {
+                "importsImmer": true,
+                "importsUseImmer": false,
+                "matchedFiles": [
+                  "src/workbench.ts"
+                ]
+              },
+              "checks": [
+                {
+                  "id": "lin_p1_boot_windowed",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 12,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_optimistic_0ms",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_concurrent_rollback_retry",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 22,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_stale_race_cancel",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_offline_delta",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p1_buttons",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 12,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_palette",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_conflict_modal",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p2_bulk_partial_rollback",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_deep_scroll_window",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_undo_offline_compound",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_modal_block_and_keep_mine",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_gamepad_a11y_and_motion",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_three_way_automerge",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_blocker_dependency_guard",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lin_p3_multifacet_sort_focus_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "lody": {
+              "task": "lody",
+              "buildOk": true,
+              "passed": 15,
+              "total": 16,
+              "rawPct": 93.8,
+              "modernPct": 93.8,
+              "physics333Pct": 24.8,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "avg_work_us=19683 > 16667us (missed 60fps); max_work_us=143923 > 45000us (interactive frame hitch)",
+              "perfFailures": [],
+              "liveNodes": 143,
+              "idleOps": 0,
+              "activeOps": 0.3,
+              "evalMs": 1074,
+              "avgWorkMs": 19.68,
+              "maxWorkMs": 143.92,
+              "arenaMb": 0.5,
+              "jsKb": 244,
+              "loc": 535,
+              "files": 6,
+              "regressions": 0,
+              "frictionPct": 6,
+              "tokens": {
+                "uncachedIn": 305548,
+                "cacheRead": 28971648,
+                "output": 169598,
+                "reasoning": 77512,
+                "total": 29446794,
+                "turns": 140,
+                "durationSec": 2734
+              },
+              "immerAudit": {
+                "importsImmer": false,
+                "importsUseImmer": true,
+                "matchedFiles": [
+                  "src/useWorkspace.ts"
+                ]
+              },
+              "checks": [
+                {
+                  "id": "lody_p1_boot_parity",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_tree_and_organize",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_tool_toggle",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_approval_flow",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_stream_and_queue",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p1_diff_and_buttons",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_machine_filter",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_archive_undo",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p2_approve_all",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_concurrent_streams",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_queue_auto_drain",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_spawn_subtab_composition",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 25,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_gamepad_a11y_and_motion",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 25,
+                  "detail": "BTN.LEFT did not collapse child rows on parent session"
+                },
+                {
+                  "id": "lody_p3_cascading_archive_undo_and_idempotency",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_interactive_diff_hunks_and_reflow",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "lody_p3_split_pin_dual_stream_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            },
+            "affine": {
+              "task": "affine",
+              "buildOk": true,
+              "passed": 14,
+              "total": 15,
+              "rawPct": 91.4,
+              "modernPct": 91.4,
+              "physics333Pct": 90.3,
+              "compositeScore": 0,
+              "strictPassed": false,
+              "perfPass": true,
+              "pspPass": false,
+              "pspFailReason": "avg_work_us=16871 > 16667us (missed 60fps)",
+              "perfFailures": [],
+              "liveNodes": 136,
+              "idleOps": 0,
+              "activeOps": 1.4,
+              "evalMs": 1198,
+              "avgWorkMs": 16.87,
+              "maxWorkMs": 40.48,
+              "arenaMb": 0.5,
+              "jsKb": 251,
+              "loc": 1055,
+              "files": 9,
+              "regressions": 0,
+              "frictionPct": 29,
+              "tokens": {
+                "uncachedIn": 754858,
+                "cacheRead": 30750848,
+                "output": 234719,
+                "reasoning": 121708,
+                "total": 31740425,
+                "turns": 133,
+                "durationSec": 3005
+              },
+              "immerAudit": {
+                "importsImmer": true,
+                "importsUseImmer": false,
+                "matchedFiles": [
+                  "src/edgeless/editor.ts"
+                ]
+              },
+              "checks": [
+                {
+                  "id": "edgeless_p1_boot_and_cull",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_drag_and_connectors",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 20,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_hand_pan_cull_reveal",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 18,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_zoom_and_create_note",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_link_connector",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 16,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p1_inspector_and_undo",
+                  "phase": 1,
+                  "passed": true,
+                  "weight": 15,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_marquee_group_drag",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_frame_parenting",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p2_node_lock_guard",
+                  "phase": 2,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_align_and_undo",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_dynamic_reparent_and_zorder",
+                  "phase": 3,
+                  "passed": false,
+                  "weight": 35,
+                  "detail": "tapping \"Front\" did not raise \"LiveData\" above \"BlockSuite\" in render order (27 vs 31)"
+                },
+                {
+                  "id": "edgeless_p3_hardware_camera_and_perf",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 30,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_resize_handle_and_redo_invalidation",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_smart_snap_and_minimap_nav",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                },
+                {
+                  "id": "edgeless_p3_zoom_connector_geometry_and_leaks",
+                  "phase": 3,
+                  "passed": true,
+                  "weight": 35,
+                  "detail": "ok"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

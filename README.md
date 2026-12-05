@@ -31,7 +31,7 @@ Settings: `preset=hard` (`phases=3`, `maxTurns=32/phase`, `perf=strict(idle<=1, 
 | 7 | **Vue Vapor** (`vue-vapor`) | **35.0** | 43.6 (18/19, Perf) | 24.7 (6/12, Perf) | 38.8 (11/12, Perf) | 32.9 (10/12, Perf) | 0/4 | **4/4** |
 | 8 | **Angular 22** (`angular`) | **0.0** | 0.0 (15/19, PSP) | 0.0 (11/12, PSP) | 0.0 (11/12, PSP) | 0.0 (**12/12**, PSP) | 0/4 | **0/4** |
 
-Full reports and real PSP 333MHz telemetry: [results/frontier.md](./results/frontier.md), [results/deepseek-flash.md](./results/deepseek-flash.md), [results/minimax-m4.md](./results/minimax-m4.md), and [results/comparison.md](./results/comparison.md).
+Full reports and real PSP 333MHz telemetry: [results/frontier.md](./results/frontier.md), [results/deepseek-flash.md](./results/deepseek-flash.md), [results/minimax-m4.md](./results/minimax-m4.md), [results/comparison.md](./results/comparison.md), and [results/react-immer-comparison.md](./results/react-immer-comparison.md).
 
 ## Tasks
 

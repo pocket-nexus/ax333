@@ -27,6 +27,7 @@ export type FrameworkId =
   | "effect-ui"
   | "vanilla"
   | "react"
+  | "react-immer"
   | "angular";
 
 export const ALL_FRAMEWORKS: readonly FrameworkId[] = [
@@ -337,6 +338,7 @@ export const ADAPTERS: Record<FrameworkId, FrameworkAdapter> = {
           outdir,
           outputName: "app.react",
           density: opts?.density,
+          disallowImmer: true,
         });
         return {
           ok: true,
@@ -353,6 +355,45 @@ export const ADAPTERS: Record<FrameworkId, FrameworkAdapter> = {
           ok: false,
           jsPath: join(outdir, "app.react.js"),
           pakPath: join(outdir, "app.react.pak"),
+          jsBytes: 0,
+          pakBytes: 0,
+          stdout: "",
+          stderr: err instanceof Error ? err.stack || err.message : String(err),
+          durationMs: Math.round(performance.now() - start),
+        };
+      }
+    },
+  },
+  "react-immer": {
+    id: "react-immer",
+    label: "React 19 + Immer",
+    entryFile: "src/main.tsx",
+    kind: "external",
+    async build(workspaceDir, outdir, opts) {
+      const start = performance.now();
+      try {
+        const res = await buildReactApp({
+          entry: join(workspaceDir, "src", "main.tsx"),
+          scanDir: join(workspaceDir, "src"),
+          outdir,
+          outputName: "app.react-immer",
+          density: opts?.density,
+        });
+        return {
+          ok: true,
+          jsPath: res.jsPath,
+          pakPath: res.pakPath,
+          jsBytes: res.jsBytes,
+          pakBytes: res.pakBytes,
+          stdout: `Built React 19 + Immer bundle (${res.jsBytes} bytes, ${res.styleCount} styles)`,
+          stderr: "",
+          durationMs: Math.round(performance.now() - start),
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          jsPath: join(outdir, "app.react-immer.js"),
+          pakPath: join(outdir, "app.react-immer.pak"),
           jsBytes: 0,
           pakBytes: 0,
           stdout: "",
