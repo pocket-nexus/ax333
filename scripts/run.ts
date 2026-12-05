@@ -33,6 +33,7 @@ import {
   type FrameworkTrialReport,
   type PhaseRecord,
 } from "../lib/metrics.ts";
+import { runCodexPhase } from "../lib/codex-runner.ts";
 import {
   inferPiProvider,
   loadApiEnv,
@@ -155,10 +156,12 @@ export async function gradeWorkspaceIsolated(
   });
 }
 
+type RunnerProviderId = PiProviderId | "codex";
+
 interface CliArgs {
   tasks: TaskId[];
   frameworks: FrameworkId[];
-  provider: PiProviderId;
+  provider: RunnerProviderId;
   model: string;
   thinking?: string;
   concurrency: number;
@@ -172,7 +175,7 @@ interface CliArgs {
 function parseArgs(): CliArgs {
   let tasks: TaskId[] = ["clear"];
   let frameworks: FrameworkId[] = [...ALL_FRAMEWORKS];
-  let providerOverride: PiProviderId | undefined;
+  let providerOverride: RunnerProviderId | undefined;
   let model = "deepseek-flash";
   let thinking: string | undefined;
   let concurrency = 4;
@@ -201,8 +204,8 @@ function parseArgs(): CliArgs {
       frameworks = list;
     } else if (arg.startsWith("--provider=")) {
       const p = arg.slice("--provider=".length);
-      if (p !== "deepseek" && p !== "minimax" && p !== "minimax-cn") {
-        throw new Error(`Unknown provider: ${p} (expected deepseek, minimax, or minimax-cn)`);
+      if (p !== "deepseek" && p !== "minimax" && p !== "minimax-cn" && p !== "codex") {
+        throw new Error(`Unknown provider: ${p} (expected deepseek, minimax, minimax-cn, or codex)`);
       }
       providerOverride = p;
     } else if (arg.startsWith("--model=")) {
@@ -238,7 +241,7 @@ function parseArgs(): CliArgs {
   return {
     tasks,
     frameworks,
-    provider: providerOverride ?? inferPiProvider(model),
+    provider: providerOverride ?? (model.toLowerCase().startsWith("gpt-") ? "codex" : inferPiProvider(model)),
     model,
     thinking,
     concurrency,
@@ -273,7 +276,7 @@ async function runFrameworkTrial(
   fw: FrameworkId,
   taskRoot: string,
   agentDir: string,
-  provider: PiProviderId,
+  provider: RunnerProviderId,
   model: string,
   thinking: string | undefined,
   timeoutMs: number,
@@ -308,22 +311,36 @@ async function runFrameworkTrial(
     console.log(
       `[${taskSpec.id}/${fw}] Phase ${phaseNum}/${totalPhases} starting (${model}, maxTurns=${difficulty.maxTurnsPerPhase || "inf"})...`,
     );
-    const agent = await runPiPhase({
-      workspaceDir,
-      agentDir,
-      sessionDir,
-      sessionId,
-      continueSession: idx > 0,
-      provider,
-      model,
-      thinking,
-      systemPrompt: taskSpec.systemPrompt,
-      prompt: taskSpec.phasePrompts[idx]!,
-      transcriptPath: join(fwRoot, `phase${phaseNum}-transcript.jsonl`),
-      timeoutMs,
-      maxTurns: difficulty.maxTurnsPerPhase,
-      env,
-    });
+    const agent =
+      provider === "codex"
+        ? await runCodexPhase({
+            workspaceDir,
+            sessionDir,
+            continueSession: idx > 0,
+            model,
+            reasoningEffort: thinking,
+            systemPrompt: taskSpec.systemPrompt,
+            prompt: taskSpec.phasePrompts[idx]!,
+            transcriptPath: join(fwRoot, `phase${phaseNum}-transcript.jsonl`),
+            timeoutMs,
+            env,
+          })
+        : await runPiPhase({
+            workspaceDir,
+            agentDir,
+            sessionDir,
+            sessionId,
+            continueSession: idx > 0,
+            provider,
+            model,
+            thinking,
+            systemPrompt: taskSpec.systemPrompt,
+            prompt: taskSpec.phasePrompts[idx]!,
+            transcriptPath: join(fwRoot, `phase${phaseNum}-transcript.jsonl`),
+            timeoutMs,
+            maxTurns: difficulty.maxTurnsPerPhase,
+            env,
+          });
 
     const snap = snapshotAuthoredSources(workspaceDir);
     const code = countLoc(snap);
@@ -419,9 +436,16 @@ async function main() {
     return;
   }
 
-  const env = loadApiEnv(args.provider);
+  const env: Record<string, string> =
+    args.provider === "codex"
+      ? Object.fromEntries(
+          Object.entries(process.env).filter((kv): kv is [string, string] => kv[1] !== undefined),
+        )
+      : loadApiEnv(args.provider);
   const agentDir = join(runRoot, "pi-agent-dir");
-  preparePiAgentDir(agentDir, args.model, args.provider);
+  if (args.provider !== "codex") {
+    preparePiAgentDir(agentDir, args.model, args.provider);
+  }
   const timeoutMs = args.timeoutMin * 60 * 1000;
 
   console.log(

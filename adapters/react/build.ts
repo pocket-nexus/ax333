@@ -15,6 +15,7 @@ export async function buildReactApp(opts: {
   outputName?: string;
   extraChars?: string;
   density?: number;
+  disallowImmer?: boolean;
 }): Promise<ExternalBuildResult> {
   return buildExternalApp({
     entry: opts.entry,
@@ -26,5 +27,19 @@ export async function buildReactApp(opts: {
     aliases: {
       [ADAPTER_ALIAS]: INDEX_FILE,
     },
+    prePlugins: opts.disallowImmer
+      ? [
+          {
+            name: "disallow-immer-in-plain-react",
+            setup(build) {
+              build.onResolve({ filter: /^(?:immer|use-immer)(?:\/.*)?$/ }, (args) => {
+                throw new Error(
+                  `Package "${args.path}" is not enabled for the plain "react" benchmark variant (use "react-immer" instead).`,
+                );
+              });
+            },
+          },
+        ]
+      : undefined,
   });
 }
