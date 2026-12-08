@@ -354,6 +354,42 @@ import { BTN, useFrame, useGesture, createScroller, animate, jump, after } from 
 - \`useFrame\` and \`useGesture\` automatically keep closures fresh across re-renders (call unconditionally at top level; return \`null\` from \`region.rect()\` when inactive).
 `;
 
+    case "react-immer":
+      return `# PocketJS + React 19 + ImmerJS Guide
+
+${shared}
+
+## React 19 + ImmerJS Specifics
+
+1. **Mount entry** (\`src/main.tsx\`):
+\`\`\`tsx
+import { mount } from "@pocketjs/react-adapter";
+import App from "./App.tsx";
+mount(App);
+\`\`\`
+
+2. **Host Components & Refs** (\`@pocketjs/react-adapter\`):
+\`\`\`tsx
+import { View, Text, type NodeMirror } from "@pocketjs/react-adapter";
+<View nodeRef={(el) => { boxRef.current = el; }} class="w-full h-full bg-[#0f1117]" style={{ height: 48 }}>
+  <Text class="text-sm font-bold text-white">{title}</Text>
+</View>
+\`\`\`
+- Both \`class\` and \`className\` are accepted (prefer static string literals so PocketJS compiles all Tailwind classes!).
+
+3. **Reactivity, Hooks & ImmerJS** (\`react\`, \`immer\`, \`use-immer\`):
+- Use React 19 hooks (\`useRef\`, \`useMemo\`, \`useCallback\`, \`useEffect\` from \`"react"\`) paired with **ImmerJS** (\`useImmer\`, \`useImmerReducer\` from \`"use-immer"\`, and \`produce\`, \`enableMapSet\`, \`current\`, \`type Draft\` from \`"immer"\`) as your primary immutable state management mechanism.
+- Author immutable state transitions by mutating Immer drafts directly (e.g. \`updateState((draft) => { draft.items.push(item); })\`, \`useImmerReducer((draft, action) => { ... }, init)\`, or \`produce(prev, (draft) => { ... })\`) instead of manual nested object/array spreads. Call \`enableMapSet()\` once at module load if storing \`Map\`/\`Set\` inside Immer drafts.
+- Keep high-frequency drag/scroll state and \`NodeMirror\` maps in \`useRef\` + \`jump()\`/\`animate()\` so idle/drag frames do not trigger React re-renders!
+- Always pass a stable \`key={item.id}\` on mapped lists.
+
+4. **Frame Loop, Buttons, Gestures, Scroller, Animation, Clock**:
+\`\`\`tsx
+import { BTN, useFrame, useGesture, createScroller, animate, jump, after } from "@pocketjs/react-adapter";
+\`\`\`
+- \`useFrame\` and \`useGesture\` automatically keep closures fresh across re-renders (call unconditionally at top level; return \`null\` from \`region.rect()\` when inactive).
+`;
+
     case "angular":
       return `# PocketJS + Angular 22 (Zoneless + Signals) Guide
 
@@ -449,6 +485,12 @@ export function tsconfigFor(fw: FrameworkId): Record<string, unknown> {
     "@effect/ui/*": [join(EVAL_ROOT, "node_modules/@effect/ui/dist/*.d.ts")],
     "react": [join(EVAL_ROOT, "node_modules/@types/react/index.d.ts")],
     "react/jsx-runtime": [join(EVAL_ROOT, "node_modules/@types/react/jsx-runtime.d.ts")],
+    ...(fw === "react-immer"
+      ? {
+          immer: [join(EVAL_ROOT, "node_modules/immer/dist/immer.d.ts")],
+          "use-immer": [join(EVAL_ROOT, "node_modules/use-immer/dist/index.d.ts")],
+        }
+      : {}),
     "@angular/core": [join(EVAL_ROOT, "node_modules/@angular/core/types/core.d.ts")],
     "@pocketjs/vue-vapor-adapter": [join(EVAL_ROOT, "adapters/vue-vapor/index.ts")],
     "@pocketjs/octane-adapter": [join(EVAL_ROOT, "adapters/octane/index.tsx")],
@@ -472,7 +514,7 @@ export function tsconfigFor(fw: FrameworkId): Record<string, unknown> {
       allowImportingTsExtensions: true,
       ...(fw === "solid" || fw === "vue-vapor" || fw === "octane"
         ? { jsx: "preserve", jsxImportSource: "solid-js" }
-        : fw === "react"
+        : fw === "react" || fw === "react-immer"
           ? { jsx: "react-jsx", jsxImportSource: "react" }
           : {}),
       paths: basePaths,
@@ -618,7 +660,7 @@ mount(mountApp);
 `,
     };
   }
-  if (fw === "react") {
+  if (fw === "react" || fw === "react-immer") {
     return {
       "src/App.tsx": `import { View, Text } from "@pocketjs/react-adapter";
 
