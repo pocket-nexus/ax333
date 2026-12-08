@@ -13,12 +13,60 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { AX333_ROOT } from "./pocket-root.ts";
 
-export type PiProviderId = "deepseek" | "minimax" | "minimax-cn";
+export type PiProviderId = "deepseek" | "minimax" | "minimax-cn" | "local";
+
+export const PI_PROVIDERS: readonly PiProviderId[] = ["deepseek", "minimax", "minimax-cn", "local"];
 
 export function inferPiProvider(modelId: string): PiProviderId {
   const lower = modelId.toLowerCase();
   if (lower.startsWith("minimax")) return "minimax";
   return "deepseek";
+}
+
+/** OpenAI-compatible endpoint for `--provider=local` (llama.cpp `llama-server`, vLLM, LM Studio, ...). */
+const LOCAL_BASE_URL = process.env.AX333_LOCAL_BASE_URL || "http://127.0.0.1:8080/v1";
+const LOCAL_CONTEXT_WINDOW = Number(process.env.AX333_LOCAL_CONTEXT || 262144);
+
+/**
+ * Model entry for a locally served model. Qwen4 models get their chat template's
+ * `reasoning_effort` levels (xhigh/high/low/off) and the model card's thinking-mode sampling.
+ */
+function localModelEntry(modelId: string): Record<string, unknown> {
+  const base = {
+    id: modelId,
+    name: modelId,
+    input: ["text"],
+    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    contextWindow: LOCAL_CONTEXT_WINDOW,
+    maxTokens: 65536,
+  };
+  if (!/qwen4/i.test(modelId)) return { ...base, reasoning: false };
+  return {
+    ...base,
+    reasoning: true,
+    thinkingLevelMap: {
+      off: "off",
+      minimal: null,
+      low: "low",
+      medium: null,
+      high: "high",
+      xhigh: "xhigh",
+      max: null,
+    },
+    samplingParams: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0 },
+    samplingParamsByThinkingLevel: {
+      off: { temperature: 0.7, top_p: 0.8, presence_penalty: 1.5 },
+    },
+    compat: {
+      thinkingFormat: "chat-template",
+      // llama-server injects its own `enable_thinking`; send ours so `off` doesn't conflict with it.
+      chatTemplateKwargs: {
+        enable_thinking: { $var: "thinking.enabled" },
+        reasoning_effort: { $var: "thinking.effort", omitWhenOff: true },
+        preserve_thinking: true,
+      },
+    },
+  };
 }
 
 const EVAL_ROOT = AX333_ROOT;
@@ -129,6 +177,9 @@ export function loadApiEnv(provider: PiProviderId = "deepseek"): Record<string, 
     if (!out.DEEPSEEK_API_KEY) {
       throw new Error("Missing DEEPSEEK_API_KEY in environment, ./.env, or ~/code/.env");
     }
+  } else if (provider === "local") {
+    // llama-server without `--api-key` accepts any bearer token.
+    if (!out.AX333_LOCAL_API_KEY) out.AX333_LOCAL_API_KEY = "local";
   } else {
     const envKey = provider === "minimax-cn" ? "MINIMAX_CN_API_KEY" : "MINIMAX_API_KEY";
     if (!out[envKey]) {
@@ -152,7 +203,18 @@ export function preparePiAgentDir(
 ): void {
   mkdirSync(agentDir, { recursive: true });
   const modelsConfig =
-    provider === "deepseek"
+    provider === "local"
+      ? {
+          providers: {
+            local: {
+              baseUrl: LOCAL_BASE_URL,
+              api: "openai-completions",
+              apiKey: "$AX333_LOCAL_API_KEY",
+              models: [localModelEntry(modelId)],
+            },
+          },
+        }
+      : provider === "deepseek"
       ? {
           providers: {
             deepseek: {

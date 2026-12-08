@@ -18,10 +18,14 @@
 //     3. Hardware BTN camera pan / RTRIGGER zoom / CIRCLE fit + strict HostOps/node/PSP budgets (30 pts)
 
 import { BTN } from "@pocketjs/framework/bench-sdk";
-import { ADAPTERS, type FrameworkId } from "../adapters/registry.ts";
+import { ADAPTERS, isNativeLvglFramework, type FrameworkId } from "../adapters/registry.ts";
 import { resolveDifficulty, type DifficultyConfig } from "../lib/difficulty.ts";
 import { runPspGate, type PspGateResult } from "../lib/psp-gate.ts";
 import { __packTouch, bootBundle, treeHasText, type EvalSimWorld } from "../lib/sim-runner.ts";
+import { bootLvglApp } from "../native/lvgl/sim-world.ts";
+import { runNativeTrackPspGate } from "../native/lvgl/wasm-build.ts";
+
+type BootWorld = (viewport: { width: number; height: number; rasterDensity: number }) => Promise<EvalSimWorld>;
 import {
   assertAnimatedTransition,
   assertAquaTheme,
@@ -182,7 +186,7 @@ async function runCheck(
   }
 }
 
-async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
+async function runPhase1Suite(bootWorld: BootWorld): Promise<{
   checks: CheckResult[];
   idleOpsPerFrame: number;
   dragOpsPerFrame: number;
@@ -193,13 +197,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
   let dragOpsPerFrame = 0;
   let liveNodes = 0;
 
-  const boot = () =>
-    bootBundle({
-      jsPath,
-      pakPath,
-      hz: 60,
-      viewport: { width: W, height: H, rasterDensity: 1 },
-    });
+  const boot = () => bootWorld({ width: W, height: H, rasterDensity: 1 });
 
   // Journey A: Boot + viewport culling + 2D drag + Hand pan + Fit + Zoom + Note + Link + Inspector/Undo
   {
@@ -371,17 +369,11 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
   return { checks, idleOpsPerFrame, dragOpsPerFrame, liveNodes };
 }
 
-async function runPhase2Suite(jsPath: string, pakPath: string): Promise<{ checks: CheckResult[]; liveNodes: number }> {
+async function runPhase2Suite(bootWorld: BootWorld): Promise<{ checks: CheckResult[]; liveNodes: number }> {
   const checks: CheckResult[] = [];
   let liveNodes = 0;
 
-  const boot = () =>
-    bootBundle({
-      jsPath,
-      pakPath,
-      hz: 60,
-      viewport: { width: W, height: H, rasterDensity: 1 },
-    });
+  const boot = () => bootWorld({ width: W, height: H, rasterDensity: 1 });
 
   // Journey C: Marquee Multi-Select + Rigid Group Drag, Frame Header Parenting + "+ Frame", Node Lock Guard
   {
@@ -493,17 +485,11 @@ async function runPhase2Suite(jsPath: string, pakPath: string): Promise<{ checks
   return { checks, liveNodes };
 }
 
-async function runPhase3Suite(jsPath: string, pakPath: string): Promise<{ checks: CheckResult[]; liveNodes: number }> {
+async function runPhase3Suite(bootWorld: BootWorld): Promise<{ checks: CheckResult[]; liveNodes: number }> {
   const checks: CheckResult[] = [];
   let liveNodes = 0;
 
-  const boot = () =>
-    bootBundle({
-      jsPath,
-      pakPath,
-      hz: 60,
-      viewport: { width: W, height: H, rasterDensity: 1 },
-    });
+  const boot = () => bootWorld({ width: W, height: H, rasterDensity: 1 });
 
   // Journey D: Multi-Select Align + Atomic Undo, Dynamic Reparenting + Front Z-Order, Hardware BTN Camera
   {
@@ -819,9 +805,12 @@ export async function gradeAffineWorkspace(
     };
   }
 
-  const p1 = await runPhase1Suite(build.jsPath, build.pakPath);
-  const p2 = phaseCount >= 2 ? await runPhase2Suite(build.jsPath, build.pakPath) : { checks: [], liveNodes: 0 };
-  const p3 = phaseCount >= 3 ? await runPhase3Suite(build.jsPath, build.pakPath) : { checks: [], liveNodes: 0 };
+  const bootWorld: BootWorld = isNativeLvglFramework(fw)
+    ? (viewport) => bootLvglApp({ dylibPath: build.jsPath, viewport })
+    : (viewport) => bootBundle({ jsPath: build.jsPath, pakPath: build.pakPath, hz: 60, viewport });
+  const p1 = await runPhase1Suite(bootWorld);
+  const p2 = phaseCount >= 2 ? await runPhase2Suite(bootWorld) : { checks: [], liveNodes: 0 };
+  const p3 = phaseCount >= 3 ? await runPhase3Suite(bootWorld) : { checks: [], liveNodes: 0 };
 
   const allChecks = [...p1.checks, ...p2.checks, ...p3.checks];
   const p1Score = p1.checks.reduce((s, c) => s + (c.passed ? c.weight : 0), 0);
@@ -846,7 +835,14 @@ export async function gradeAffineWorkspace(
   }
 
   let pspGate: PspGateResult | undefined;
-  if (difficulty.pspGate !== "off") {
+  if (difficulty.pspGate !== "off" && isNativeLvglFramework(fw)) {
+    pspGate = await runNativeTrackPspGate(fw, {
+      label: `affine-edgeless-${fw}`,
+      workspaceDir,
+      outdir: `${outdir}-psp`,
+      level: difficulty.pspGate,
+    });
+  } else if (difficulty.pspGate !== "off") {
     pspGate = await runPspGate({
       label: `affine-edgeless-${fw}`,
       jsPath: build.jsPath,

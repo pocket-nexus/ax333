@@ -11,9 +11,12 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import { compile as svelteCompile } from "svelte/compiler";
-import { ADAPTERS, type FrameworkId } from "../adapters/registry.ts";
+import { ADAPTERS, isNativeLvglFramework, type FrameworkId } from "../adapters/registry.ts";
 import { AX333_ROOT } from "./pocket-root.ts";
-import { bootBundle } from "./sim-runner.ts";
+import { bootBundle, type EvalSimWorld } from "./sim-runner.ts";
+import { checkLvglApp } from "../native/lvgl/build.ts";
+import { checkHdApp, checkMoonbitApp } from "../native/lvgl/wasm-build.ts";
+import { bootLvglApp } from "../native/lvgl/sim-world.ts";
 
 const EVAL_ROOT = AX333_ROOT;
 
@@ -39,6 +42,16 @@ function collectFiles(dir: string, ext: string, out: string[] = []): string[] {
 }
 
 async function runCheck(fw: FrameworkId, cwd: string): Promise<number> {
+  if (isNativeLvglFramework(fw)) {
+    const res = fw === "hd" ? await checkHdApp(cwd) : fw === "moonbit" ? await checkMoonbitApp(cwd) : await checkLvglApp(cwd);
+    if (res.output.trim()) process.stderr.write(res.output + "\n");
+    if (res.ok) {
+      console.log(`check OK (${fw})`);
+      return 0;
+    }
+    console.error(`check FAILED (${fw})`);
+    return 1;
+  }
   let ok = true;
 
   // For Svelte, compile every .svelte file first to catch template/rune errors.
@@ -101,6 +114,10 @@ async function runBuild(fw: FrameworkId, cwd: string, density: number): Promise<
     console.error(`build FAILED (${fw})`);
     return 1;
   }
+  if (isNativeLvglFramework(fw)) {
+    console.log(`build OK (${fw}): ${res.jsBytes}B native app (${res.durationMs}ms)`);
+    return 0;
+  }
   console.log(`build OK (${fw}): ${res.jsBytes}B js, ${res.pakBytes}B pak (${res.durationMs}ms)`);
   return 0;
 }
@@ -118,12 +135,14 @@ async function runSim(
     return 1;
   }
   try {
-    const world = await bootBundle({
-      jsPath: res.jsPath,
-      pakPath: res.pakPath,
-      hz: 60,
-      viewport,
-    });
+    const world: EvalSimWorld = isNativeLvglFramework(fw)
+      ? await bootLvglApp({ dylibPath: res.jsPath, viewport })
+      : await bootBundle({
+          jsPath: res.jsPath,
+          pakPath: res.pakPath,
+          hz: 60,
+          viewport,
+        });
     for (let i = 0; i < 6; i++) {
       world.frame(0);
       for (let t = 0; t < world.ticksPerFrame; t++) world.tick();
@@ -151,7 +170,7 @@ async function runSim(
     }
     world.dispose();
     console.log(
-      `sim OK (${fw}): viewport=${viewport.width}x${viewport.height}@${viewport.rasterDensity}x liveNodes=${liveNodes} idleOpsPerFrame=${idleOps.toFixed(1)} nonBlackPixels=${nonBlack}/${px.length / 4} texts=${JSON.stringify(texts.slice(0, 30))}`,
+      `sim OK (${fw}): viewport=${viewport.width}x${viewport.height}@${viewport.rasterDensity}x liveNodes=${liveNodes} ${isNativeLvglFramework(fw) ? "idleUiOpsPerFrame" : "idleOpsPerFrame"}=${idleOps.toFixed(1)} nonBlackPixels=${nonBlack}/${px.length / 4} texts=${JSON.stringify(texts.slice(0, 30))}`,
     );
     return 0;
   } catch (err: any) {
