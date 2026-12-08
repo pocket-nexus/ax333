@@ -70,6 +70,18 @@
   margin-bottom: 24px;
   position: relative;
 }
+a.hero-badge {
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+a.hero-badge:hover {
+  color: var(--ink);
+  border-color: var(--c);
+  background: rgba(63, 208, 232, 0.1);
+}
+.hero-badge b {
+  color: var(--ink);
+  font-weight: 700;
+}
 .hero-badge i {
   width: 7px;
   height: 7px;
@@ -87,6 +99,17 @@
   max-width: 760px;
   font-size: 19.5px;
   line-height: 1.58;
+}
+
+/* Inline text link inside body copy */
+.inline-link {
+  color: var(--c);
+  border-bottom: 1px solid rgba(63, 208, 232, 0.35);
+  transition: color 0.15s, border-color 0.15s;
+}
+.inline-link:hover {
+  color: var(--y);
+  border-color: var(--y);
 }
 
 /* Proof strip 4-column variant */
