@@ -16,6 +16,8 @@ import { buildEffectUiApp } from "./effect-ui/build.ts";
 import { buildVanillaApp } from "./vanilla/build.ts";
 import { buildReactApp } from "./react/build.ts";
 import { buildAngularApp } from "./angular/build.ts";
+import { buildLvglSimApp } from "../native/lvgl/build.ts";
+import { buildHdSimApp, buildMoonbitSimApp } from "../native/lvgl/wasm-build.ts";
 
 const REPO_ROOT = POCKETJS_ROOT;
 
@@ -27,7 +29,17 @@ export type FrameworkId =
   | "effect-ui"
   | "vanilla"
   | "react"
-  | "angular";
+  | "angular"
+  /** Pure C + LVGL v9.6 (native track; opt-in via --frameworks=lvgl). */
+  | "lvgl"
+  /** hd-lang -> WASM -> wasm2c + LVGL v9.6 (opt-in via --frameworks=hd). */
+  | "hd"
+  /** MoonBit -> WASM -> wasm2c + LVGL v9.6 (opt-in via --frameworks=moonbit). */
+  | "moonbit";
+
+export function isNativeLvglFramework(fw: FrameworkId): fw is "lvgl" | "hd" | "moonbit" {
+  return fw === "lvgl" || fw === "hd" || fw === "moonbit";
+}
 
 export const ALL_FRAMEWORKS: readonly FrameworkId[] = [
   "solid",
@@ -59,7 +71,7 @@ export interface FrameworkAdapter {
   readonly id: FrameworkId;
   readonly label: string;
   readonly entryFile: string;
-  readonly kind: "builtin" | "external";
+  readonly kind: "builtin" | "external" | "native";
   build(workspaceDir: string, outdir: string, opts?: BuildAppOptions): Promise<BuildAppResult>;
 }
 
@@ -399,6 +411,64 @@ export const ADAPTERS: Record<FrameworkId, FrameworkAdapter> = {
           durationMs: Math.round(performance.now() - start),
         };
       }
+    },
+  },
+  lvgl: {
+    id: "lvgl",
+    label: "C + LVGL 9.6",
+    entryFile: "src/main.c",
+    kind: "native",
+    async build(workspaceDir, outdir) {
+      // jsPath carries the simulator shared library (app.dylib) for this track.
+      const res = await buildLvglSimApp(workspaceDir, outdir);
+      return {
+        ok: res.ok,
+        jsPath: res.dylibPath,
+        pakPath: "",
+        jsBytes: res.bytes,
+        pakBytes: 0,
+        stdout: res.stdout,
+        stderr: res.stderr,
+        durationMs: res.durationMs,
+      };
+    },
+  },
+  hd: {
+    id: "hd",
+    label: "hd-lang + LVGL 9.6",
+    entryFile: "src/main.hd",
+    kind: "native",
+    async build(workspaceDir, outdir) {
+      const res = await buildHdSimApp(workspaceDir, outdir);
+      return {
+        ok: res.ok,
+        jsPath: res.dylibPath,
+        pakPath: "",
+        jsBytes: res.bytes,
+        pakBytes: 0,
+        stdout: res.stdout,
+        stderr: res.stderr,
+        durationMs: res.durationMs,
+      };
+    },
+  },
+  moonbit: {
+    id: "moonbit",
+    label: "MoonBit + LVGL 9.6",
+    entryFile: "src/main.mbt",
+    kind: "native",
+    async build(workspaceDir, outdir) {
+      const res = await buildMoonbitSimApp(workspaceDir, outdir);
+      return {
+        ok: res.ok,
+        jsPath: res.dylibPath,
+        pakPath: "",
+        jsBytes: res.bytes,
+        pakBytes: 0,
+        stdout: res.stdout,
+        stderr: res.stderr,
+        durationMs: res.durationMs,
+      };
     },
   },
 };

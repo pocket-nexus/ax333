@@ -5,10 +5,17 @@
 // layout, visual-color, regression, and runtime-efficiency checks.
 
 import { BTN } from "@pocketjs/framework/bench-sdk";
-import { ADAPTERS, type FrameworkId } from "../adapters/registry.ts";
+import { ADAPTERS, isNativeLvglFramework, type FrameworkId } from "../adapters/registry.ts";
 import { resolveDifficulty, type DifficultyConfig } from "../lib/difficulty.ts";
 import { runPspGate, type PspGateResult } from "../lib/psp-gate.ts";
 import { __packTouch, bootBundle, treeHasText, type EvalSimWorld } from "../lib/sim-runner.ts";
+import { bootLvglApp } from "../native/lvgl/sim-world.ts";
+import { runNativeTrackPspGate } from "../native/lvgl/wasm-build.ts";
+
+/** Boots a fresh deterministic world of the graded app at a viewport. The
+ *  checks below are identical for every track; only the world differs
+ *  (PocketJS WASM sim for JS frameworks, the native LVGL sim for C + LVGL). */
+type BootWorld = (viewport: { width: number; height: number; rasterDensity: number }) => Promise<EvalSimWorld>;
 import {
   assertAnimatedTransition,
   assertBoxesDisjoint,
@@ -198,7 +205,7 @@ function assert(cond: boolean, msg: string): void {
  * Each independent journey boots cleanly where needed so one broken gesture
  * does NOT unfairly cascade into unrelated checks!
  */
-async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
+async function runPhase1Suite(bootWorld: BootWorld): Promise<{
   checks: CheckResult[];
   idleOpsPerFrame: number;
   gestureOpsPerFrame: number;
@@ -209,13 +216,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
   let gestureOpsPerFrame = 0;
   let liveNodes = 0;
 
-  const boot = () =>
-    bootBundle({
-      jsPath,
-      pakPath,
-      hz: 60,
-      viewport: { width: W, height: H, rasterDensity: 2 },
-    });
+  const boot = () => bootWorld({ width: W, height: H, rasterDensity: 2 });
 
   // Journey A: Boot, lists visual, open list, todos visual, swipe right, swipe left, pull clear, pull back
   {
@@ -451,15 +452,9 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
 /**
  * Grade Phase 2's 4 new features (100 points total).
  */
-async function runPhase2Suite(jsPath: string, pakPath: string): Promise<CheckResult[]> {
+async function runPhase2Suite(bootWorld: BootWorld): Promise<CheckResult[]> {
   const checks: CheckResult[] = [];
-  const boot = () =>
-    bootBundle({
-      jsPath,
-      pakPath,
-      hz: 60,
-      viewport: { width: W, height: H, rasterDensity: 2 },
-    });
+  const boot = () => bootWorld({ width: W, height: H, rasterDensity: 2 });
 
   // Feature 1: Undo Delete Toast (3s virtual timer)
   {
@@ -605,15 +600,9 @@ async function runPhase2Suite(jsPath: string, pakPath: string): Promise<CheckRes
  *   2. Multi-select bulk complete / bulk delete + atomic Undo (35 pts)
  *   3. Hardware button dual-modality navigation (30 pts)
  */
-async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckResult[]> {
+async function runPhase3Suite(bootWorld: BootWorld): Promise<CheckResult[]> {
   const checks: CheckResult[] = [];
-  const boot = () =>
-    bootBundle({
-      jsPath,
-      pakPath,
-      hz: 60,
-      viewport: { width: W, height: H, rasterDensity: 2 },
-    });
+  const boot = () => bootWorld({ width: W, height: H, rasterDensity: 2 });
 
   // Check 1: Expandable subtasks & progress badge
   {
@@ -784,12 +773,7 @@ async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckRes
           assert(treeHasText(tree, "3"), `expected updated pending count "3" after BTN.CIRCLE completion, texts=${JSON.stringify(collectTexts(tree).slice(0, 12))}`);
 
           // Verify responsive hostViewport() adaptation on 480x272 Sony PSP landscape!
-          const pspWorld = await bootBundle({
-            jsPath,
-            pakPath,
-            hz: 60,
-            viewport: { width: 480, height: 272, rasterDensity: 1 },
-          });
+          const pspWorld = await bootWorld({ width: 480, height: 272, rasterDensity: 1 });
           try {
             const pspDriver = makeDriver(pspWorld);
             await pspDriver.idle(8);
@@ -1055,9 +1039,12 @@ export async function gradeWorkspace(
     };
   }
 
-  const p1 = await runPhase1Suite(built.jsPath, built.pakPath);
-  const p2 = includePhase2 ? await runPhase2Suite(built.jsPath, built.pakPath) : [];
-  const p3 = includePhase3 ? await runPhase3Suite(built.jsPath, built.pakPath) : [];
+  const bootWorld: BootWorld = isNativeLvglFramework(fw)
+    ? (viewport) => bootLvglApp({ dylibPath: built.jsPath, viewport })
+    : (viewport) => bootBundle({ jsPath: built.jsPath, pakPath: built.pakPath, hz: 60, viewport });
+  const p1 = await runPhase1Suite(bootWorld);
+  const p2 = includePhase2 ? await runPhase2Suite(bootWorld) : [];
+  const p3 = includePhase3 ? await runPhase3Suite(bootWorld) : [];
   const allChecks = [...p1.checks, ...p2, ...p3];
 
   const p1Score = p1.checks.reduce((s, c) => s + (c.passed ? c.weight : 0), 0);
@@ -1095,7 +1082,14 @@ export async function gradeWorkspace(
 
   // Optional real Sony PSP 333MHz gate (build density=1 for PSP 8MB arena)
   let pspGate: PspGateResult | undefined;
-  if (difficulty.pspGate !== "off") {
+  if (difficulty.pspGate !== "off" && isNativeLvglFramework(fw)) {
+    pspGate = await runNativeTrackPspGate(fw, {
+      label: `clear-${fw}`,
+      workspaceDir,
+      outdir: `${outdir}-psp`,
+      level: difficulty.pspGate,
+    });
+  } else if (difficulty.pspGate !== "off") {
     const pspBuilt = await adapter.build(workspaceDir, `${outdir}-psp`, { density: 1 });
     if (pspBuilt.ok) {
       pspGate = await runPspGate({
