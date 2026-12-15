@@ -36,6 +36,7 @@ import {
 import {
   inferPiProvider,
   loadApiEnv,
+  PI_PROVIDERS,
   preparePiAgentDir,
   runPiPhase,
   type PiProviderId,
@@ -50,6 +51,78 @@ import {
 } from "../tasks/affine/prompts.ts";
 import { scaffoldAffineWorkspace } from "../tasks/affine/scaffold.ts";
 import { PHASE1_PROMPT, PHASE2_PROMPT, PHASE3_PROMPT, SYSTEM_PROMPT } from "../tasks/clear/prompts.ts";
+import {
+  LVGL_PHASE1_PROMPT,
+  LVGL_PHASE2_PROMPT,
+  LVGL_PHASE3_PROMPT,
+  LVGL_SYSTEM_PROMPT,
+} from "../tasks/clear/prompts-lvgl.ts";
+import {
+  LVGL_LODY_PHASE1_PROMPT,
+  LVGL_LODY_PHASE2_PROMPT,
+  LVGL_LODY_PHASE3_PROMPT,
+  LVGL_LODY_SYSTEM_PROMPT,
+} from "../tasks/lody/prompts-lvgl.ts";
+import {
+  LVGL_LINEAR_PHASE1_PROMPT,
+  LVGL_LINEAR_PHASE2_PROMPT,
+  LVGL_LINEAR_PHASE3_PROMPT,
+  LVGL_LINEAR_SYSTEM_PROMPT,
+} from "../tasks/linear/prompts-lvgl.ts";
+import {
+  LVGL_AFFINE_PHASE1_PROMPT,
+  LVGL_AFFINE_PHASE2_PROMPT,
+  LVGL_AFFINE_PHASE3_PROMPT,
+  LVGL_AFFINE_SYSTEM_PROMPT,
+} from "../tasks/affine/prompts-lvgl.ts";
+import {
+  HD_PHASE1_PROMPT,
+  HD_PHASE2_PROMPT,
+  HD_PHASE3_PROMPT,
+  HD_SYSTEM_PROMPT,
+} from "../tasks/clear/prompts-hd.ts";
+import {
+  HD_LODY_PHASE1_PROMPT,
+  HD_LODY_PHASE2_PROMPT,
+  HD_LODY_PHASE3_PROMPT,
+  HD_LODY_SYSTEM_PROMPT,
+} from "../tasks/lody/prompts-hd.ts";
+import {
+  HD_LINEAR_PHASE1_PROMPT,
+  HD_LINEAR_PHASE2_PROMPT,
+  HD_LINEAR_PHASE3_PROMPT,
+  HD_LINEAR_SYSTEM_PROMPT,
+} from "../tasks/linear/prompts-hd.ts";
+import {
+  HD_AFFINE_PHASE1_PROMPT,
+  HD_AFFINE_PHASE2_PROMPT,
+  HD_AFFINE_PHASE3_PROMPT,
+  HD_AFFINE_SYSTEM_PROMPT,
+} from "../tasks/affine/prompts-hd.ts";
+import {
+  MOONBIT_PHASE1_PROMPT,
+  MOONBIT_PHASE2_PROMPT,
+  MOONBIT_PHASE3_PROMPT,
+  MOONBIT_SYSTEM_PROMPT,
+} from "../tasks/clear/prompts-moonbit.ts";
+import {
+  MOONBIT_LODY_PHASE1_PROMPT,
+  MOONBIT_LODY_PHASE2_PROMPT,
+  MOONBIT_LODY_PHASE3_PROMPT,
+  MOONBIT_LODY_SYSTEM_PROMPT,
+} from "../tasks/lody/prompts-moonbit.ts";
+import {
+  MOONBIT_LINEAR_PHASE1_PROMPT,
+  MOONBIT_LINEAR_PHASE2_PROMPT,
+  MOONBIT_LINEAR_PHASE3_PROMPT,
+  MOONBIT_LINEAR_SYSTEM_PROMPT,
+} from "../tasks/linear/prompts-moonbit.ts";
+import {
+  MOONBIT_AFFINE_PHASE1_PROMPT,
+  MOONBIT_AFFINE_PHASE2_PROMPT,
+  MOONBIT_AFFINE_PHASE3_PROMPT,
+  MOONBIT_AFFINE_SYSTEM_PROMPT,
+} from "../tasks/affine/prompts-moonbit.ts";
 import { scaffoldWorkspace as scaffoldClear } from "../tasks/clear/scaffold.ts";
 import {
   LINEAR_PHASE1_PROMPT,
@@ -148,7 +221,20 @@ export async function gradeWorkspaceIsolated(
       proc.exited,
     ]);
     if (code !== 0) {
-      throw new Error(`grade-cli failed (${task}/${fw}): ${stderr || stdout}`);
+      const msg = (stderr || stdout || `exit code ${code}`).trim().slice(-1200);
+      return {
+        buildOk: false,
+        buildError: `grade-cli crashed (${task}/${fw}, exit=${code}): ${msg}`,
+        phase1Score: 0,
+        phase1Max: 100,
+        phase1PassCount: 0,
+        phase1Total: task === "clear" ? 12 : 6,
+        ...(phaseCount >= 2 ? { phase2Score: 0, phase2Max: 100, phase2PassCount: 0, phase2Total: task === "clear" ? 4 : 3 } : {}),
+        ...(phaseCount >= 3 ? { phase3Score: 0, phase3Max: 100, phase3PassCount: 0, phase3Total: 3 } : {}),
+        perfGatePassed: false,
+        perfGateFailures: ["grade-cli runtime crash"],
+        checks: [],
+      };
     }
     const lines = stdout.trim().split(/\r?\n/);
     return JSON.parse(lines[lines.length - 1]!) as GradeResult;
@@ -200,9 +286,9 @@ function parseArgs(): CliArgs {
       }
       frameworks = list;
     } else if (arg.startsWith("--provider=")) {
-      const p = arg.slice("--provider=".length);
-      if (p !== "deepseek" && p !== "minimax" && p !== "minimax-cn") {
-        throw new Error(`Unknown provider: ${p} (expected deepseek, minimax, or minimax-cn)`);
+      const p = arg.slice("--provider=".length) as PiProviderId;
+      if (!PI_PROVIDERS.includes(p)) {
+        throw new Error(`Unknown provider: ${p} (expected ${PI_PROVIDERS.join(", ")})`);
       }
       providerOverride = p;
     } else if (arg.startsWith("--model=")) {
@@ -294,11 +380,68 @@ async function runFrameworkTrial(
   const sessionDir = join(fwRoot, "sessions");
   const sessionId = `${taskSpec.id}-${fw}`;
 
+  // The C + LVGL track exists for all 4 tasks and gets the C/LVGL-mapped prompts.
+  const LVGL_PROMPTS: Record<TaskId, { system: string; phases: string[] }> = {
+    clear: { system: LVGL_SYSTEM_PROMPT, phases: [LVGL_PHASE1_PROMPT, LVGL_PHASE2_PROMPT, LVGL_PHASE3_PROMPT] },
+    lody: {
+      system: LVGL_LODY_SYSTEM_PROMPT,
+      phases: [LVGL_LODY_PHASE1_PROMPT, LVGL_LODY_PHASE2_PROMPT, LVGL_LODY_PHASE3_PROMPT],
+    },
+    linear: {
+      system: LVGL_LINEAR_SYSTEM_PROMPT,
+      phases: [LVGL_LINEAR_PHASE1_PROMPT, LVGL_LINEAR_PHASE2_PROMPT, LVGL_LINEAR_PHASE3_PROMPT],
+    },
+    affine: {
+      system: LVGL_AFFINE_SYSTEM_PROMPT,
+      phases: [LVGL_AFFINE_PHASE1_PROMPT, LVGL_AFFINE_PHASE2_PROMPT, LVGL_AFFINE_PHASE3_PROMPT],
+    },
+  };
+  const HD_PROMPTS: Record<TaskId, { system: string; phases: string[] }> = {
+    clear: { system: HD_SYSTEM_PROMPT, phases: [HD_PHASE1_PROMPT, HD_PHASE2_PROMPT, HD_PHASE3_PROMPT] },
+    lody: {
+      system: HD_LODY_SYSTEM_PROMPT,
+      phases: [HD_LODY_PHASE1_PROMPT, HD_LODY_PHASE2_PROMPT, HD_LODY_PHASE3_PROMPT],
+    },
+    linear: {
+      system: HD_LINEAR_SYSTEM_PROMPT,
+      phases: [HD_LINEAR_PHASE1_PROMPT, HD_LINEAR_PHASE2_PROMPT, HD_LINEAR_PHASE3_PROMPT],
+    },
+    affine: {
+      system: HD_AFFINE_SYSTEM_PROMPT,
+      phases: [HD_AFFINE_PHASE1_PROMPT, HD_AFFINE_PHASE2_PROMPT, HD_AFFINE_PHASE3_PROMPT],
+    },
+  };
+  const MOONBIT_PROMPTS: Record<TaskId, { system: string; phases: string[] }> = {
+    clear: { system: MOONBIT_SYSTEM_PROMPT, phases: [MOONBIT_PHASE1_PROMPT, MOONBIT_PHASE2_PROMPT, MOONBIT_PHASE3_PROMPT] },
+    lody: {
+      system: MOONBIT_LODY_SYSTEM_PROMPT,
+      phases: [MOONBIT_LODY_PHASE1_PROMPT, MOONBIT_LODY_PHASE2_PROMPT, MOONBIT_LODY_PHASE3_PROMPT],
+    },
+    linear: {
+      system: MOONBIT_LINEAR_SYSTEM_PROMPT,
+      phases: [MOONBIT_LINEAR_PHASE1_PROMPT, MOONBIT_LINEAR_PHASE2_PROMPT, MOONBIT_LINEAR_PHASE3_PROMPT],
+    },
+    affine: {
+      system: MOONBIT_AFFINE_SYSTEM_PROMPT,
+      phases: [MOONBIT_AFFINE_PHASE1_PROMPT, MOONBIT_AFFINE_PHASE2_PROMPT, MOONBIT_AFFINE_PHASE3_PROMPT],
+    },
+  };
+  const nativePrompts =
+    fw === "lvgl"
+      ? LVGL_PROMPTS[taskSpec.id]
+      : fw === "hd"
+        ? HD_PROMPTS[taskSpec.id]
+        : fw === "moonbit"
+          ? MOONBIT_PROMPTS[taskSpec.id]
+          : undefined;
+  const systemPrompt = nativePrompts ? nativePrompts.system : taskSpec.systemPrompt;
+  const phasePrompts = nativePrompts ? nativePrompts.phases : taskSpec.phasePrompts;
+
   console.log(`[${taskSpec.id}/${fw}] scaffolding hermetic workspace...`);
   taskSpec.scaffold(fw, workspaceDir, difficulty);
   await verifyStarterWorkspace(taskSpec.id, fw, workspaceDir);
 
-  const totalPhases = Math.min(difficulty.phases, taskSpec.phasePrompts.length) as 1 | 2 | 3;
+  const totalPhases = Math.min(difficulty.phases, phasePrompts.length) as 1 | 2 | 3;
   const phases: PhaseRecord[] = [];
   let prevSnap: Record<string, string> | null = null;
 
@@ -317,8 +460,8 @@ async function runFrameworkTrial(
       provider,
       model,
       thinking,
-      systemPrompt: taskSpec.systemPrompt,
-      prompt: taskSpec.phasePrompts[idx]!,
+      systemPrompt,
+      prompt: phasePrompts[idx]!,
       transcriptPath: join(fwRoot, `phase${phaseNum}-transcript.jsonl`),
       timeoutMs,
       maxTurns: difficulty.maxTurnsPerPhase,

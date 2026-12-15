@@ -15,10 +15,14 @@
 //   Plus strict HostOps/liveNodes perf gate & real Sony PSP 333MHz gate!
 
 import { BTN } from "@pocketjs/framework/bench-sdk";
-import { ADAPTERS, type FrameworkId } from "../adapters/registry.ts";
+import { ADAPTERS, isNativeLvglFramework, type FrameworkId } from "../adapters/registry.ts";
 import { resolveDifficulty, type DifficultyConfig } from "../lib/difficulty.ts";
 import { runPspGate, type PspGateResult } from "../lib/psp-gate.ts";
 import { __packTouch, bootBundle, treeHasText, type EvalSimWorld } from "../lib/sim-runner.ts";
+import { bootLvglApp } from "../native/lvgl/sim-world.ts";
+import { runNativeTrackPspGate } from "../native/lvgl/wasm-build.ts";
+
+type BootWorld = (viewport: { width: number; height: number; rasterDensity: number }) => Promise<EvalSimWorld>;
 import {
   assertAnimatedTransition,
   assertBoxesDisjoint,
@@ -141,7 +145,7 @@ async function runCheck(
   }
 }
 
-async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
+async function runPhase1Suite(bootWorld: BootWorld): Promise<{
   checks: CheckResult[];
   idleOpsPerFrame: number;
   activeOpsPerFrame: number;
@@ -152,13 +156,7 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
   let activeOpsPerFrame = 0;
   let liveNodes = 0;
 
-  const boot = () =>
-    bootBundle({
-      jsPath,
-      pakPath,
-      hz: 60,
-      viewport: { width: W, height: H, rasterDensity: 1 },
-    });
+  const boot = () => bootWorld({ width: W, height: H, rasterDensity: 1 });
 
   // Journey A: Boot + windowing + 0ms optimistic mutation + concurrent selective rollback + Retry
   {
@@ -360,15 +358,9 @@ async function runPhase1Suite(jsPath: string, pakPath: string): Promise<{
   return { checks, idleOpsPerFrame, activeOpsPerFrame, liveNodes };
 }
 
-async function runPhase2Suite(jsPath: string, pakPath: string): Promise<CheckResult[]> {
+async function runPhase2Suite(bootWorld: BootWorld): Promise<CheckResult[]> {
   const checks: CheckResult[] = [];
-  const boot = () =>
-    bootBundle({
-      jsPath,
-      pakPath,
-      hz: 60,
-      viewport: { width: W, height: H, rasterDensity: 1 },
-    });
+  const boot = () => bootWorld({ width: W, height: H, rasterDensity: 1 });
 
   // P2 Check 1: Command Palette
   {
@@ -458,15 +450,9 @@ async function runPhase2Suite(jsPath: string, pakPath: string): Promise<CheckRes
   return checks;
 }
 
-async function runPhase3Suite(jsPath: string, pakPath: string): Promise<CheckResult[]> {
+async function runPhase3Suite(bootWorld: BootWorld): Promise<CheckResult[]> {
   const checks: CheckResult[] = [];
-  const boot = () =>
-    bootBundle({
-      jsPath,
-      pakPath,
-      hz: 60,
-      viewport: { width: W, height: H, rasterDensity: 1 },
-    });
+  const boot = () => bootWorld({ width: W, height: H, rasterDensity: 1 });
 
   // P3 Check 1: Deep scroll to LIN-60 in Backlog + anchored mutation + node budget
   {
@@ -805,9 +791,12 @@ export async function gradeLinearWorkspace(
     };
   }
 
-  const p1 = await runPhase1Suite(built.jsPath, built.pakPath);
-  const p2 = includePhase2 ? await runPhase2Suite(built.jsPath, built.pakPath) : [];
-  const p3 = includePhase3 ? await runPhase3Suite(built.jsPath, built.pakPath) : [];
+  const bootWorld: BootWorld = isNativeLvglFramework(fw)
+    ? (viewport) => bootLvglApp({ dylibPath: built.jsPath, viewport })
+    : (viewport) => bootBundle({ jsPath: built.jsPath, pakPath: built.pakPath, hz: 60, viewport });
+  const p1 = await runPhase1Suite(bootWorld);
+  const p2 = includePhase2 ? await runPhase2Suite(bootWorld) : [];
+  const p3 = includePhase3 ? await runPhase3Suite(bootWorld) : [];
   const allChecks = [...p1.checks, ...p2, ...p3];
 
   const p1Score = p1.checks.reduce((s, c) => s + (c.passed ? c.weight : 0), 0);
@@ -840,7 +829,14 @@ export async function gradeLinearWorkspace(
   }
 
   let pspGate: PspGateResult | undefined;
-  if (difficulty.pspGate !== "off") {
+  if (difficulty.pspGate !== "off" && isNativeLvglFramework(fw)) {
+    pspGate = await runNativeTrackPspGate(fw, {
+      label: `linear-${fw}`,
+      workspaceDir,
+      outdir: `${outdir}-psp`,
+      level: difficulty.pspGate,
+    });
+  } else if (difficulty.pspGate !== "off") {
     pspGate = await runPspGate({
       label: `linear-${fw}`,
       jsPath: built.jsPath,

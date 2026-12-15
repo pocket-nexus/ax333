@@ -20,6 +20,115 @@ import {
   workspacePackageJson,
 } from "../../lib/scaffold-common.ts";
 import { KEYPAD_TS, METRICS_TS, MODEL_TS, PALETTE_TS } from "./domain-files.ts";
+import { KEYPAD_C, KEYPAD_H, METRICS_H, MODEL_C, MODEL_H, PALETTE_C, PALETTE_H } from "./domain-files-c.ts";
+import { DOMAIN_MOD_HD, KEYPAD_HD, METRICS_HD, MODEL_HD, PALETTE_HD } from "./domain-files-hd.ts";
+import { DOMAIN_MOON_PKG, KEYPAD_MBT, METRICS_MBT, MODEL_MBT, PALETTE_MBT } from "./domain-files-moonbit.ts";
+import {
+  lvglCompileFlags,
+  lvglFrameworkGuide,
+  lvglStarterFiles,
+  lvglWorkspacePackageJson,
+} from "../../lib/lvgl-scaffold.ts";
+import {
+  hdFrameworkGuide,
+  hdStarterFiles,
+  hdWorkspacePackageJson,
+} from "../../lib/hd-scaffold.ts";
+import {
+  moonbitFrameworkGuide,
+  moonbitStarterFiles,
+  moonbitWorkspacePackageJson,
+} from "../../lib/moonbit-scaffold.ts";
+
+/** C + LVGL workspace: same task inputs as the PocketJS tracks, ported to C. */
+function scaffoldLvglWorkspace(workspaceDir: string, opts: { dualModality?: boolean }): void {
+  writeFileSync(
+    join(workspaceDir, "FRAMEWORK_GUIDE.md"),
+    lvglFrameworkGuide({ viewportWidth: 320, viewportHeight: 480, includeButtons: opts.dualModality ?? true }),
+    "utf8",
+  );
+  const domain: Record<string, string> = {
+    "model.h": MODEL_H,
+    "model.c": MODEL_C,
+    "palette.h": PALETTE_H,
+    "palette.c": PALETTE_C,
+    "metrics.h": METRICS_H,
+    "keypad.h": KEYPAD_H,
+    "keypad.c": KEYPAD_C,
+  };
+  for (const [name, content] of Object.entries(domain)) {
+    writeFileSync(join(workspaceDir, "src/domain", name), content, "utf8");
+  }
+  for (const [rel, content] of Object.entries(lvglStarterFiles("Pocket Clear Starter"))) {
+    const full = join(workspaceDir, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, content, "utf8");
+  }
+  writeFileSync(join(workspaceDir, "compile_flags.txt"), lvglCompileFlags(), "utf8");
+  writeFileSync(
+    join(workspaceDir, "package.json"),
+    lvglWorkspacePackageJson({ name: "pocket-clear-eval-lvgl", width: 320, height: 480 }),
+    "utf8",
+  );
+}
+
+/** hd-lang + LVGL workspace: same task inputs as the PocketJS/LVGL tracks, ported to hd-lang. */
+function scaffoldHdWorkspace(workspaceDir: string, opts: { dualModality?: boolean }): void {
+  writeFileSync(
+    join(workspaceDir, "FRAMEWORK_GUIDE.md"),
+    hdFrameworkGuide({ viewportWidth: 320, viewportHeight: 480, includeButtons: opts.dualModality ?? true }),
+    "utf8",
+  );
+  const domain: Record<string, string> = {
+    "mod.hd": DOMAIN_MOD_HD,
+    "model.hd": MODEL_HD,
+    "palette.hd": PALETTE_HD,
+    "metrics.hd": METRICS_HD,
+    "keypad.hd": KEYPAD_HD,
+  };
+  for (const [name, content] of Object.entries(domain)) {
+    writeFileSync(join(workspaceDir, "src/domain", name), content, "utf8");
+  }
+  for (const [rel, content] of Object.entries(hdStarterFiles("Pocket Clear Starter"))) {
+    const full = join(workspaceDir, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, content, "utf8");
+  }
+  writeFileSync(
+    join(workspaceDir, "package.json"),
+    hdWorkspacePackageJson({ name: "pocket-clear-eval-hd", width: 320, height: 480 }),
+    "utf8",
+  );
+}
+
+/** MoonBit + LVGL workspace: same task inputs as the PocketJS/LVGL tracks, ported to MoonBit. */
+function scaffoldMoonbitWorkspace(workspaceDir: string, opts: { dualModality?: boolean }): void {
+  writeFileSync(
+    join(workspaceDir, "FRAMEWORK_GUIDE.md"),
+    moonbitFrameworkGuide({ viewportWidth: 320, viewportHeight: 480, includeButtons: opts.dualModality ?? true }),
+    "utf8",
+  );
+  const domain: Record<string, string> = {
+    "moon.pkg": DOMAIN_MOON_PKG,
+    "model.mbt": MODEL_MBT,
+    "palette.mbt": PALETTE_MBT,
+    "metrics.mbt": METRICS_MBT,
+    "keypad.mbt": KEYPAD_MBT,
+  };
+  for (const [name, content] of Object.entries(domain)) {
+    writeFileSync(join(workspaceDir, "src/domain", name), content, "utf8");
+  }
+  for (const [rel, content] of Object.entries(moonbitStarterFiles("Pocket Clear Starter", true))) {
+    const full = join(workspaceDir, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, content, "utf8");
+  }
+  writeFileSync(
+    join(workspaceDir, "package.json"),
+    moonbitWorkspacePackageJson({ name: "pocket-clear-eval-moonbit", width: 320, height: 480 }),
+    "utf8",
+  );
+}
 
 export function scaffoldWorkspace(
   fw: FrameworkId,
@@ -29,6 +138,19 @@ export function scaffoldWorkspace(
   rmSync(workspaceDir, { recursive: true, force: true });
   mkdirSync(join(workspaceDir, "src/domain"), { recursive: true });
   mkdirSync(join(workspaceDir, "scripts"), { recursive: true });
+
+  if (fw === "lvgl") {
+    scaffoldLvglWorkspace(workspaceDir, { dualModality: opts.dualModality });
+    return;
+  }
+  if (fw === "hd") {
+    scaffoldHdWorkspace(workspaceDir, { dualModality: opts.dualModality });
+    return;
+  }
+  if (fw === "moonbit") {
+    scaffoldMoonbitWorkspace(workspaceDir, { dualModality: opts.dualModality });
+    return;
+  }
 
   writeFileSync(
     join(workspaceDir, "FRAMEWORK_GUIDE.md"),

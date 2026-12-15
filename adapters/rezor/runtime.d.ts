@@ -1,0 +1,14 @@
+export declare function component(render: any, view: any): any;
+export declare function Fragment(props: any): any;
+export declare function pure<T extends (...args: any[]) => any>(fn: T): T;
+export declare function isPure(value: unknown): boolean;
+export declare function mount(def: any, container: any, props?: any): { update(next: any): void; unmount(): void };
+export declare function flushSync<T>(fn?: () => T): T;
+export declare function useState<T>(initial: T | (() => T)): [T, (next: T | ((prev: T) => T)) => void];
+export declare function useReducer<S, A>(reducer: (state: S, action: A) => S, initialArg: S, init?: any): [S, (action: A) => void];
+export declare function useRef<T>(initial: T): { current: T };
+export declare function useMemo<T>(factory: () => T, deps: readonly unknown[]): T;
+export declare function useCallback<T extends (...args: any[]) => any>(fn: T, deps: readonly unknown[]): T;
+export declare function useEffect(fn: () => void | (() => void), deps?: readonly unknown[]): void;
+export declare function useLayoutEffect(fn: () => void | (() => void), deps?: readonly unknown[]): void;
+export declare function useEffectEvent<T extends (...args: any[]) => any>(fn: T): T;
