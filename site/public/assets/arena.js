@@ -8,6 +8,7 @@
 // #wb-psp-template. `ms` is total work per frame; null is a cold eval that
 // timed out. `kb` is the unminified bundle.
 const PSP_STRESS = {
+  rezor: { ms: 5.78, kb: 182 },
   vanilla: { ms: 6.26, kb: 136 },
   solid: { ms: 6.78, kb: 188 },
   'vue-vapor': { ms: 7.2, kb: 352 },
@@ -16,10 +17,11 @@ const PSP_STRESS = {
   react: { ms: 29.3, kb: 588 },
   angular: { ms: null, kb: 2330 }
 };
-const ORDER = ['solid', 'vue-vapor', 'svelte', 'react', 'effect-ui', 'angular', 'vanilla'];
+const ORDER = ['solid', 'rezor', 'vue-vapor', 'svelte', 'react', 'effect-ui', 'angular', 'vanilla'];
 const MODELS = {
   frontier: { name: 'Gemini 4 Neon High' },
-  deepseek: { name: 'DeepSeek-V4.1-Flash' },
+  deepseek: { name: 'DeepSeek-V4.1-Flash (1017)' },
+  deepseek1214: { name: 'DeepSeek-V4.1-Flash (1214, n=3)' },
   minimax: { name: 'MiniMax-M4' }
 };
 const BUDGET_MS = 16.67;
@@ -28,9 +30,12 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const f1 = (n) => n.toFixed(1);
 const millions = (n) => `${(n / 1e6).toFixed(2)}M`;
 
+const fmtChecks = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
 function contenders(data, model) {
-  return ORDER.map((fw) => {
-    const row = data[model].find((r) => r.fw === fw);
+  const list = data[model] || [];
+  return ORDER.filter((fw) => list.some((r) => r.fw === fw)).map((fw) => {
+    const row = list.find((r) => r.fw === fw);
     return {
       id: fw,
       name: row.label,
@@ -88,11 +93,11 @@ function renderContenders(rows, score, total) {
   const cards = rows.map((c) => {
     const s = score(c);
     const speed = c.psp == null ? '<b>Did not boot</b><span>timed out</span>' : `<b>${c.psp.toFixed(2)} ms</b><span>per frame on PSP</span>`;
-    const label = `${c.name}: ${c.checks} of ${total} checks; ${c.psp == null ? 'did not boot on PSP' : `${c.psp.toFixed(2)} ms per frame on PSP`}; ${millions(c.tokens)} tokens per app.`;
+    const label = `${c.name}: ${fmtChecks(c.checks)} of ${total} checks; ${c.psp == null ? 'did not boot on PSP' : `${c.psp.toFixed(2)} ms per frame on PSP`}; ${millions(c.tokens)} tokens per app.`;
     return `<article class="ct${c.baseline ? ' base' : ''}${c.psp == null ? ' fallen' : ''}">`
       + `<header><h3>${esc(c.name)}</h3>${c.baseline ? '<span>No framework</span>' : ''}</header>`
       + radar([s.correct, s.fast, s.frugal], label)
-      + `<dl><div><dt>I</dt><dd><b>${c.checks}/${total}</b><span>checks passed</span></dd></div>`
+      + `<dl><div><dt>I</dt><dd><b>${fmtChecks(c.checks)}/${total}</b><span>checks passed</span></dd></div>`
       + `<div><dt>II</dt><dd>${speed}</dd></div>`
       + `<div><dt>III</dt><dd><b>${millions(c.tokens)}</b><span>tokens per app</span></dd></div></dl></article>`;
   }).join('');
@@ -217,7 +222,7 @@ function pareto(rows, total, model, frame) {
   const marks = runs.map((r) => {
     const x = sx(r.tokens / 1e6), y = sy(r.checks);
     const on = front.includes(r);
-    const tip = `${r.c.name}|${r.checks} of ${total} checks|${millions(r.tokens)} tokens per app${on ? '|On the frontier' : ''}`;
+    const tip = `${r.c.name}|${fmtChecks(r.checks)} of ${total} checks|${millions(r.tokens)} tokens per app${on ? '|On the frontier' : ''}`;
     return `<g class="pt${on ? ' on' : ''}${r.c.baseline ? ' base' : ''}" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip.replace(/\|/g, ', '))}">`
       + `<circle class="hit" cx="${x}" cy="${y}" r="14"/><circle class="dot" cx="${x}" cy="${y}" r="${on ? 6 : 5}"/></g>`;
   }).join('') + labels;
@@ -258,10 +263,13 @@ function runtime(rows, frame) {
 
 function runtimeNote(rows) {
   const floor = rows.find((c) => c.baseline);
-  const solid = rows.find((c) => c.id === 'solid');
+  const nonBase = rows.filter((c) => !c.baseline && c.psp != null).sort((a, b) => a.psp - b.psp);
+  const fastestFw = nonBase[0];
   const over = rows.filter((c) => c.psp != null && c.psp > BUDGET_MS).sort((a, b) => a.psp - b.psp).map((c) => c.name);
-  const pct = Math.round(((solid.psp - floor.psp) / floor.psp) * 100);
-  return `<p class="pf-note"><b>${esc(solid.name)}</b> runs within <b>${pct}%</b> of Vanilla's hand-written native calls. ${esc(over.join(' and '))} need more than a whole 60 fps frame of work for every frame.</p>`
+  const lead = fastestFw.psp < floor.psp
+    ? `<b>${esc(fastestFw.name)}</b> runs faster than Vanilla's hand-written native calls (<b>${fastestFw.psp.toFixed(2)} ms</b> vs ${floor.psp.toFixed(2)} ms).`
+    : `<b>${esc(fastestFw.name)}</b> runs within <b>${Math.round(((fastestFw.psp - floor.psp) / floor.psp) * 100)}%</b> of Vanilla's hand-written native calls.`;
+  return `<p class="pf-note">${lead} ${esc(over.join(' and '))} need more than a whole 60 fps frame of work for every frame.</p>`
     + rows.filter((c) => c.psp == null).map((c) => `<p class="pf-note dim">${esc(c.name)}'s ${(c.kb / 1000).toFixed(1)} MB bundle timed out before its first frame.</p>`).join('');
 }
 

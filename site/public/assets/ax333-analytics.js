@@ -4,6 +4,7 @@
 
 const FW_COLOR = {
   solid: '#4f88c6',
+  rezor: '#8b5cf6',
   svelte: '#ff7a45',
   react: '#3fd0e8',
   'effect-ui': '#ffd23f',
@@ -14,6 +15,7 @@ const FW_COLOR = {
 
 const FW_TEXT = {
   solid: '#7cb3eb',
+  rezor: '#b794f4',
   svelte: '#ff9b70',
   react: '#5ce1f6',
   'effect-ui': '#ffd23f',
@@ -27,6 +29,7 @@ const TASKS = ['clear', 'linear', 'lody', 'affine'];
 const fmtM = (n) => `${(n / 1e6).toFixed(2)}M`;
 const fmtK = (n) => `${Math.round(n / 1e3)}k`;
 const fmtMs = (v) => (v == null ? '—' : v >= 1000 ? `${(v / 1000).toFixed(2)}s` : `${Math.round(v)}ms`);
+const fmtChk = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 const scoreOf = (row, mode) => (mode === 'modern' ? row.modernAvg : row.physics333Avg);
 const cellScoreOf = (cell, mode) => (mode === 'modern' ? cell.modernPct : cell.physics333Pct);
 
@@ -54,18 +57,19 @@ export async function initAX333Analytics() {
 
   const MODEL_META = {
     frontier: { key: 'frontier', label: 'Frontier (Gemini 4 Neon High)', short: 'Frontier', code: 'FR' },
-    deepseek: { key: 'deepseek', label: 'DeepSeek-V4.1-Flash', short: 'DeepSeek', code: 'DS' },
+    deepseek: { key: 'deepseek', label: 'DeepSeek-V4.1-Flash (1017)', short: 'DS 1017', code: '1017' },
+    deepseek1214: { key: 'deepseek1214', label: 'DeepSeek-V4.1-Flash (1214 · n=3)', short: 'DS 1214', code: '1214' },
     minimax: { key: 'minimax', label: 'MiniMax-M4 (thinking=high)', short: 'MiniMax-M4', code: 'M4' },
   };
   const modelRows = (key) => DATA[key] || DATA.frontier;
 
   // Shared reactive state
   const state = {
-    wbTab: 'fr',         // fr | ds | m4 | tok | psp
+    wbTab: 'fr',         // fr | ds | ds1214 | m4 | tok | psp
     wbMode: 'modern',    // modern | physics333
     wbExpanded: null,    // fw id for inline task drawer
     shiftModel: 'frontier',
-    flipBase: 'deepseek',
+    flipBase: 'ds1017-to-1214',
     flipMode: 'modern',
     baseModel: 'frontier',
     baseMode: 'modern',
@@ -99,6 +103,7 @@ export async function initAX333Analytics() {
     if (state.wbTab === 'tok') {
       meta.textContent = `Token Usage Leaderboard · sorted by Avg Total Tokens / App on Frontier (lower is less token burn; ${modeLabel} score shown)`;
       const dMap = Object.fromEntries(DATA.deepseek.map((r) => [r.fw, r]));
+      const d12Map = DATA.deepseek1214 ? Object.fromEntries(DATA.deepseek1214.map((r) => [r.fw, r])) : null;
       const mMap = DATA.minimax ? Object.fromEntries(DATA.minimax.map((r) => [r.fw, r])) : null;
       const ordered = [...DATA.frontier].sort(
         (a, b) => a.avgTokensPerTask - b.avgTokensPerTask,
@@ -107,6 +112,7 @@ export async function initAX333Analytics() {
       let html = `<div class="ds-list">`;
       ordered.forEach((fr, idx) => {
         const ds = dMap[fr.fw];
+        const ds12 = d12Map ? d12Map[fr.fw] : null;
         const m4 = mMap ? mMap[fr.fw] : null;
         const col = FW_COLOR[fr.fw] || '#a9a3b8';
         const barW = Math.max(8, Math.min(100, (fr.avgTokensPerTask / maxTok) * 100));
@@ -117,16 +123,16 @@ export async function initAX333Analytics() {
                 <span class="ds-rank">#${idx + 1}</span>
                 <i class="ds-dot" style="background:${col}"></i>
                 <strong>${fr.label}</strong>
-                <span class="ds-tag">FR ${scoreOf(fr, state.wbMode).toFixed(1)}% · DS ${scoreOf(ds, state.wbMode).toFixed(1)}%${m4 ? ` · M4 ${scoreOf(m4, state.wbMode).toFixed(1)}%` : ''}</span>
+                <span class="ds-tag">FR ${scoreOf(fr, state.wbMode).toFixed(1)}% · 1017 ${scoreOf(ds, state.wbMode).toFixed(1)}%${ds12 ? ` · 1214 ${scoreOf(ds12, state.wbMode).toFixed(1)}%` : ''}${m4 ? ` · M4 ${scoreOf(m4, state.wbMode).toFixed(1)}%` : ''}</span>
               </div>
               <div class="ds-score-big" style="color:${FW_TEXT[fr.fw]}">${fmtM(fr.avgTokensPerTask)} <small>/ app</small></div>
             </div>
             <div class="ds-bar-track"><div class="ds-bar-fill" style="width:${barW.toFixed(1)}%;background:${col};opacity:0.88"></div></div>
             <div class="ds-sub">
-              <span>FR <b>${fmtM(fr.avgTokensPerTask)}</b>/app (${fmtM(fr.tokens.total)})</span>
-              <span>Out <b>${fmtK(fr.tokens.output)}</b></span>
-              <span>DS <b>${fmtM(ds.avgTokensPerTask)}</b>/app (${fmtM(ds.tokens.total)})</span>
-              ${m4 ? `<span>M4 <b>${fmtM(m4.avgTokensPerTask)}</b>/app (${fmtM(m4.tokens.total)})</span>` : ''}
+              <span>FR <b>${fmtM(fr.avgTokensPerTask)}</b>/app</span>
+              <span>1017 <b>${fmtM(ds.avgTokensPerTask)}</b>/app</span>
+              ${ds12 ? `<span>1214 <b>${fmtM(ds12.avgTokensPerTask)}</b>/app</span>` : ''}
+              ${m4 ? `<span>M4 <b>${fmtM(m4.avgTokensPerTask)}</b>/app</span>` : ''}
             </div>
           </div>`;
       });
@@ -135,18 +141,28 @@ export async function initAX333Analytics() {
       return;
     }
 
-    const tabModelKey = state.wbTab === 'fr' ? 'frontier' : state.wbTab === 'm4' ? 'minimax' : 'deepseek';
+    const tabModelKey =
+      state.wbTab === 'fr'
+        ? 'frontier'
+        : state.wbTab === 'm4'
+          ? 'minimax'
+          : state.wbTab === 'ds1214'
+            ? 'deepseek1214'
+            : 'deepseek';
     const rows = [...modelRows(tabModelKey)].sort(
       (a, b) => scoreOf(b, state.wbMode) - scoreOf(a, state.wbMode) || b.rawAvg - a.rawAvg,
     );
-    meta.textContent = `${MODEL_META[tabModelKey].label} · 7 frameworks × 4 apps (${totalChecks} checks) · ${modeLabel}`;
+    const isMulti = rows.some((r) => r.reps > 1);
+    meta.textContent = `${MODEL_META[tabModelKey].label} · ${rows.length} frameworks × 4 apps (${totalChecks} checks${isMulti ? ', 3-rep mean' : ''}) · ${modeLabel}`;
 
     let html = `<div class="ds-list">`;
     rows.forEach((r, idx) => {
       const col = FW_COLOR[r.fw] || '#a9a3b8';
       const sc = scoreOf(r, state.wbMode);
+      const sd = state.wbMode === 'modern' ? r.modernStd : r.physStd;
       const delta = r.physics333Avg - r.modernAvg;
       const expanded = state.wbExpanded === r.fw;
+      const pspDenom = r.pspTotal ?? 4;
       html += `
         <div class="ds-card ${expanded ? 'open' : ''}" data-expand-fw="${r.fw}">
           <div class="ds-card-head">
@@ -154,7 +170,7 @@ export async function initAX333Analytics() {
               <span class="ds-rank">#${idx + 1}</span>
               <i class="ds-dot" style="background:${col}"></i>
               <strong>${r.label}</strong>
-              <span class="ds-tag">${r.checksPassed}/${r.checksTotal} checks</span>
+              <span class="ds-tag">${fmtChk(r.checksPassed)}/${r.checksTotal} checks${sd != null ? ` · ±${sd.toFixed(1)}` : ''}</span>
               ${state.wbMode === 'physics333' && delta < -0.5 ? `<span class="ds-delta neg">${delta.toFixed(1)} vs modern</span>` : ''}
             </div>
             <div class="ds-score-big">${sc.toFixed(1)}<small>%</small></div>
@@ -168,17 +184,17 @@ export async function initAX333Analytics() {
             <span>Out <b>${fmtK(r.avgOutPerTask)}</b>/app</span>
             <span>Work/f <b>${r.meanAvgWorkMs != null ? r.meanAvgWorkMs.toFixed(1) + 'ms' : 'timeout'}</b></span>
             <span>Boot <b>${fmtMs(r.meanEvalMs)}</b></span>
-            <span>PSP <b>${r.pspCount}/4</b></span>
+            <span>PSP <b>${r.pspCount}/${pspDenom}</b></span>
           </div>
           ${expanded ? `
             <div class="ds-detail">
               ${TASKS.map((t) => {
                 const c = r.cells[t];
                 const csc = cellScoreOf(c, state.wbMode);
-                const status = !c.buildOk ? 'boot err' : !c.pspPass ? `PSP ${c.avgWorkMs != null ? c.avgWorkMs.toFixed(1) + 'ms / ' + c.maxWorkMs.toFixed(0) + 'ms pk' : 'timeout'}` : !c.perfPass ? c.perfFailures.join(', ') : `60fps (${c.avgWorkMs.toFixed(1)}ms)`;
+                const status = !c.buildOk ? 'boot err' : !c.pspPass ? `PSP ${c.avgWorkMs != null ? c.avgWorkMs.toFixed(1) + 'ms / ' + c.maxWorkMs.toFixed(0) + 'ms pk' : 'timeout'}` : !c.perfPass ? (c.perfFailures.length ? c.perfFailures.join(', ') : 'perf gate') : `60fps (${c.avgWorkMs.toFixed(1)}ms)`;
                 return `<div class="ds-detail-cell">
                   <div class="ds-dc-top"><span>${t}</span><b>${csc.toFixed(1)}%</b></div>
-                  <div class="ds-dc-sub">${c.passed}/${c.total} · ${status}</div>
+                  <div class="ds-dc-sub">${fmtChk(c.passed)}/${c.total} · ${status}</div>
                 </div>`;
               }).join('')}
             </div>` : ''}
@@ -240,8 +256,9 @@ export async function initAX333Analytics() {
 
     const leftLbls = series.map((s) => ({ ...s, x: X1, y: yOf(s.left), ly: yOf(s.left) }));
     const rightLbls = series.map((s) => ({ ...s, x: X2, y: yOf(s.right), ly: yOf(s.right) }));
-    relaxLabels(leftLbls, 18, TOP, BOT);
-    relaxLabels(rightLbls, 18, TOP, BOT);
+    const gap = series.length >= 8 ? 16 : 18;
+    relaxLabels(leftLbls, gap, TOP, BOT);
+    relaxLabels(rightLbls, gap, TOP, BOT);
     const lMap = Object.fromEntries(leftLbls.map((x) => [x.fw, x.ly]));
     const rMap = Object.fromEntries(rightLbls.map((x) => [x.fw, x.ly]));
 
@@ -283,34 +300,45 @@ export async function initAX333Analytics() {
   }
 
   function renderModelFlip() {
-    const baseKey = state.flipBase;
-    const baseRows = modelRows(baseKey);
-    const baseMeta = MODEL_META[baseKey];
-    const bMap = Object.fromEntries(baseRows.map((r) => [r.fw, r]));
-    const sortedFr = [...DATA.frontier].sort((a, b) => scoreOf(b, state.flipMode) - scoreOf(a, state.flipMode));
-    const rankMap = Object.fromEntries(sortedFr.map((r, i) => [r.fw, `#${i + 1}`]));
-    const series = DATA.frontier.map((fr) => {
-      const base = bMap[fr.fw];
+    const isDsCompare = state.flipBase === 'ds1017-to-1214';
+    const leftKey = isDsCompare ? 'deepseek' : state.flipBase;
+    const rightKey = isDsCompare ? 'deepseek1214' : 'frontier';
+    const leftRows = modelRows(leftKey);
+    const rightRows = modelRows(rightKey);
+    const leftMeta = MODEL_META[leftKey];
+    const rightMeta = MODEL_META[rightKey];
+    const lMap = Object.fromEntries(leftRows.map((r) => [r.fw, r]));
+    const commonRight = rightRows.filter((r) => lMap[r.fw]);
+    const sortedRight = [...commonRight].sort((a, b) => scoreOf(b, state.flipMode) - scoreOf(a, state.flipMode));
+    const rankMap = Object.fromEntries(sortedRight.map((r, i) => [r.fw, `#${i + 1}`]));
+    const series = commonRight.map((rt) => {
+      const lt = lMap[rt.fw];
       return {
-        fw: fr.fw,
-        name: fr.label,
-        left: scoreOf(base, state.flipMode),
-        right: scoreOf(fr, state.flipMode),
-        col: FW_COLOR[fr.fw],
-        tCol: FW_TEXT[fr.fw],
-        rRank: rankMap[fr.fw],
+        fw: rt.fw,
+        name: rt.label,
+        left: scoreOf(lt, state.flipMode),
+        right: scoreOf(rt, state.flipMode),
+        col: FW_COLOR[rt.fw],
+        tCol: FW_TEXT[rt.fw],
+        rRank: rankMap[rt.fw],
       };
     });
     const titleEl = document.getElementById('flip-title');
     if (titleEl) {
-      titleEl.innerHTML = `Symmetric Model Flip (${baseMeta.code} → Frontier<sup class="fn">1</sup>)`;
+      titleEl.innerHTML = isDsCompare
+        ? `Symmetric Model Flip (DS 1017 → DS 1214 n=3)`
+        : `Symmetric Model Flip (${leftMeta.code} → Frontier<sup class="fn">1</sup>)`;
     }
-    renderSlope('flip-svg', series, baseMeta.short === 'DeepSeek' ? 'DeepSeek-V4.1-Flash' : 'MiniMax-M4', 'Frontier¹');
+    const leftHead =
+      leftKey === 'deepseek' ? 'DeepSeek 1017' : leftKey === 'deepseek1214' ? 'DeepSeek 1214 (n=3)' : 'MiniMax-M4';
+    const rightHead = isDsCompare ? 'DeepSeek 1214 (n=3)' : 'Frontier¹';
+    renderSlope('flip-svg', series, leftHead, rightHead);
     const foot = document.getElementById('flip-foot');
     if (foot) {
-      const baseTop = [...baseRows].sort((a, b) => scoreOf(b, state.flipMode) - scoreOf(a, state.flipMode))[0];
-      const frTop = sortedFr[0];
-      foot.innerHTML = `100% symmetric 7×4 matrix (${totalChecks} checks): ${baseMeta.short} #1 is <b>${baseTop.label}</b> (${scoreOf(baseTop, state.flipMode).toFixed(1)}), while Frontier #1 is <b>${frTop.label}</b> (${scoreOf(frTop, state.flipMode).toFixed(1)}).`;
+      const commonLeft = leftRows.filter((r) => commonRight.some((x) => x.fw === r.fw));
+      const leftTop = [...commonLeft].sort((a, b) => scoreOf(b, state.flipMode) - scoreOf(a, state.flipMode))[0];
+      const rightTop = sortedRight[0];
+      foot.innerHTML = `Symmetric ${series.length}×4 matrix (${totalChecks} checks): ${leftMeta.short} #1 is <b>${leftTop.label}</b> (${scoreOf(leftTop, state.flipMode).toFixed(1)}), while ${rightMeta.short} #1 is <b>${rightTop.label}</b> (${scoreOf(rightTop, state.flipMode).toFixed(1)}).`;
     }
   }
 
@@ -350,6 +378,7 @@ export async function initAX333Analytics() {
     const maxTok = Math.max(...rows.map((r) => r.avgTokensPerTask || 0), 1);
 
     const L1 = 114, R1 = 480, L2 = 640, R2 = 842, TOP = 34, ROW_H = 34;
+    svg.setAttribute('viewBox', `0 0 920 ${TOP + rows.length * ROW_H + 24}`);
     const xScore = (s) => L1 + (s / 100) * (R1 - L1);
     const xBase = xScore(baseScore);
     const xTok = (t) => L2 + Math.min(1, t / maxTok) * (R2 - L2);
@@ -464,6 +493,7 @@ export async function initAX333Analytics() {
     if (!svg) return;
     const fMap = Object.fromEntries(DATA.frontier.map((r) => [r.fw, r]));
     const dMap = Object.fromEntries(DATA.deepseek.map((r) => [r.fw, r]));
+    const d12Map = DATA.deepseek1214 ? Object.fromEntries(DATA.deepseek1214.map((r) => [r.fw, r])) : null;
     const mMap = DATA.minimax ? Object.fromEntries(DATA.minimax.map((r) => [r.fw, r])) : null;
     const order = ['solid', 'svelte', 'vue-vapor', 'react', 'effect-ui', 'vanilla', 'angular'];
     const cx = 190, cy = 122, R = 82;
@@ -485,10 +515,14 @@ export async function initAX333Analytics() {
     const frPoly = order.map((fw, i) => pt(i, Math.max(0.06, (fMap[fw]?.modernAvg ?? 0) / 100)).map((v) => v.toFixed(1)).join(',')).join(' ');
     if (mMap) {
       const m4Poly = order.map((fw, i) => pt(i, Math.max(0.06, (mMap[fw]?.modernAvg ?? 0) / 100)).map((v) => v.toFixed(1)).join(',')).join(' ');
-      html += `<polygon points="${m4Poly}" fill="rgba(255,95,158,0.16)" stroke="#ff5f9e" stroke-width="2.1"/>`;
+      html += `<polygon points="${m4Poly}" fill="rgba(255,95,158,0.14)" stroke="#ff5f9e" stroke-width="2"/>`;
     }
-    html += `<polygon points="${dsPoly}" fill="rgba(63,208,232,0.16)" stroke="#3fd0e8" stroke-width="2.2"/>`;
-    html += `<polygon points="${frPoly}" fill="rgba(255,210,63,0.15)" stroke="#ffd23f" stroke-width="2.4"/>`;
+    html += `<polygon points="${dsPoly}" fill="rgba(63,208,232,0.14)" stroke="#3fd0e8" stroke-width="2"/>`;
+    if (d12Map) {
+      const d12Poly = order.map((fw, i) => pt(i, Math.max(0.06, (d12Map[fw]?.modernAvg ?? 0) / 100)).map((v) => v.toFixed(1)).join(',')).join(' ');
+      html += `<polygon points="${d12Poly}" fill="rgba(168,85,247,0.16)" stroke="#a855f7" stroke-width="2.2"/>`;
+    }
+    html += `<polygon points="${frPoly}" fill="rgba(255,210,63,0.14)" stroke="#ffd23f" stroke-width="2.4"/>`;
 
     order.forEach((fw, i) => {
       const [lx, ly] = pt(i, 1.22);
@@ -498,9 +532,10 @@ export async function initAX333Analytics() {
     });
 
     html += `
-      <rect x="10" y="10" width="9" height="9" rx="2" fill="#ffd23f"/><text x="24" y="18" fill="#f6f3fb" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Frontier¹ (Modern)</text>
-      <rect x="10" y="24" width="9" height="9" rx="2" fill="#3fd0e8"/><text x="24" y="32" fill="#a9a3b8" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">DeepSeek (Modern)</text>${mMap ? `
-      <rect x="10" y="38" width="9" height="9" rx="2" fill="#ff5f9e"/><text x="24" y="46" fill="#ffb0cf" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">MiniMax-M4 (Modern)</text>` : ''}`;
+      <rect x="10" y="10" width="9" height="9" rx="2" fill="#ffd23f"/><text x="24" y="18" fill="#f6f3fb" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Frontier¹</text>
+      <rect x="10" y="24" width="9" height="9" rx="2" fill="#3fd0e8"/><text x="24" y="32" fill="#a9a3b8" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">DS 1017</text>${d12Map ? `
+      <rect x="10" y="38" width="9" height="9" rx="2" fill="#a855f7"/><text x="24" y="46" fill="#d8b4fe" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">DS 1214 (n=3)</text>` : ''}${mMap ? `
+      <rect x="10" y="52" width="9" height="9" rx="2" fill="#ff5f9e"/><text x="24" y="60" fill="#ffb0cf" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">MiniMax-M4</text>` : ''}`;
     svg.innerHTML = html;
   }
 

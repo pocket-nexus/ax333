@@ -16,6 +16,7 @@ import { buildEffectUiApp } from "./effect-ui/build.ts";
 import { buildVanillaApp } from "./vanilla/build.ts";
 import { buildReactApp } from "./react/build.ts";
 import { buildAngularApp } from "./angular/build.ts";
+import { buildRezorApp } from "./rezor/build.ts";
 import { buildLvglSimApp } from "../native/lvgl/build.ts";
 import { buildHdSimApp, buildMoonbitSimApp } from "../native/lvgl/wasm-build.ts";
 
@@ -30,6 +31,8 @@ export type FrameworkId =
   | "vanilla"
   | "react"
   | "angular"
+  /** @rezor/web compiled-template + React-hooks adapter (opt-in via --frameworks=rezor). */
+  | "rezor"
   /** Pure C + LVGL v9.6 (native track; opt-in via --frameworks=lvgl). */
   | "lvgl"
   /** hd-lang -> WASM -> wasm2c + LVGL v9.6 (opt-in via --frameworks=hd). */
@@ -404,6 +407,45 @@ export const ADAPTERS: Record<FrameworkId, FrameworkAdapter> = {
           ok: false,
           jsPath: join(outdir, "app.angular.js"),
           pakPath: join(outdir, "app.angular.pak"),
+          jsBytes: 0,
+          pakBytes: 0,
+          stdout: "",
+          stderr: err instanceof Error ? err.stack || err.message : String(err),
+          durationMs: Math.round(performance.now() - start),
+        };
+      }
+    },
+  },
+  rezor: {
+    id: "rezor",
+    label: "Rezor",
+    entryFile: "src/main.tsx",
+    kind: "external",
+    async build(workspaceDir, outdir, opts) {
+      const start = performance.now();
+      try {
+        const res = await buildRezorApp({
+          entry: join(workspaceDir, "src", "main.tsx"),
+          scanDir: join(workspaceDir, "src"),
+          outdir,
+          outputName: "app.rezor",
+          density: opts?.density,
+        });
+        return {
+          ok: true,
+          jsPath: res.jsPath,
+          pakPath: res.pakPath,
+          jsBytes: res.jsBytes,
+          pakBytes: res.pakBytes,
+          stdout: `Built Rezor bundle (${res.jsBytes} bytes, ${res.styleCount} styles)`,
+          stderr: "",
+          durationMs: Math.round(performance.now() - start),
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          jsPath: join(outdir, "app.rezor.js"),
+          pakPath: join(outdir, "app.rezor.pak"),
           jsBytes: 0,
           pakBytes: 0,
           stdout: "",

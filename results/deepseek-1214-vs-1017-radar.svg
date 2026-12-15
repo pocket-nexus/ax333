@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920">
+  <rect width="1600" height="920" fill="#ffffff"/>
+  <text x="64" y="62" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="700" fill="#111827">AX333: DeepSeek-V4.1-Flash 1214 (n=3) vs 1017</text>
+  <text x="64" y="94" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="400" fill="#6b7280">96 trials for 1214 (3 reps × 8 frameworks × 4 tasks) on strictly identical protocol (0–100 scale)</text>
+  <text x="430" y="152" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937">Modern Hardware (PSP Gate Off)</text>
+  <polygon points="430.0,425.6 462.8,439.2 476.4,472.0 462.8,504.8 430.0,518.4 397.2,504.8 383.6,472.0 397.2,439.2" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="437.0" y="429.6" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">20</text>
+  <polygon points="430.0,379.2 495.6,406.4 522.8,472.0 495.6,537.6 430.0,564.8 364.4,537.6 337.2,472.0 364.4,406.4" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="437.0" y="383.2" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">40</text>
+  <polygon points="430.0,332.8 528.4,373.6 569.2,472.0 528.4,570.4 430.0,611.2 331.6,570.4 290.8,472.0 331.6,373.6" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="437.0" y="336.8" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">60</text>
+  <polygon points="430.0,286.4 561.2,340.8 615.6,472.0 561.2,603.2 430.0,657.6 298.8,603.2 244.4,472.0 298.8,340.8" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="437.0" y="290.4" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">80</text>
+  <polygon points="430.0,240.0 594.0,308.0 662.0,472.0 594.0,636.0 430.0,704.0 266.0,636.0 198.0,472.0 266.0,308.0" fill="#f9fafb" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="437.0" y="244.0" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">100</text>
+  <line x1="430" y1="472" x2="430.0" y2="240.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="430.0" y="208.0" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Vanilla</text>
+  <line x1="430" y1="472" x2="594.0" y2="308.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="619.8" y="288.2" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Rezor</text>
+  <line x1="430" y1="472" x2="662.0" y2="472.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="698.0" y="478.0" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">SolidJS</text>
+  <line x1="430" y1="472" x2="594.0" y2="636.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="619.8" y="667.8" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">React 19</text>
+  <line x1="430" y1="472" x2="430.0" y2="704.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="430.0" y="750.0" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Effect UI</text>
+  <line x1="430" y1="472" x2="266.0" y2="636.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="240.2" y="667.8" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Angular 22</text>
+  <line x1="430" y1="472" x2="198.0" y2="472.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="162.0" y="478.0" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Svelte 5</text>
+  <line x1="430" y1="472" x2="266.0" y2="308.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="240.2" y="288.2" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Vue Vapor</text>
+  <polygon points="430.0,272.9 569.3,332.7 550.4,472.0 561.7,603.7 430.0,661.8 307.8,594.2 242.5,472.0 316.6,358.6" fill="#94a3b8" fill-opacity="0.14" stroke="#64748b" stroke-width="2.5" stroke-dasharray="7,5" stroke-linejoin="round"/>
+  <circle cx="430.0" cy="272.9" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="569.3" cy="332.7" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="550.4" cy="472.0" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="561.7" cy="603.7" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="430.0" cy="661.8" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="307.8" cy="594.2" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="242.5" cy="472.0" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="316.6" cy="358.6" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <polygon points="430.0,276.7 567.3,334.7 590.5,472.0 575.2,617.2 430.0,653.4 310.7,591.3 276.6,472.0 344.5,386.5" fill="#4f46e5" fill-opacity="0.17" stroke="#4f46e5" stroke-width="3.2"  stroke-linejoin="round"/>
+  <circle cx="430.0" cy="276.7" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="567.3" cy="334.7" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="590.5" cy="472.0" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="575.2" cy="617.2" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="430.0" cy="653.4" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="310.7" cy="591.3" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="276.6" cy="472.0" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="344.5" cy="386.5" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="1170" y="152" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937">333MHz Physics (PSP 60fps Gate On)</text>
+  <polygon points="1170.0,425.6 1202.8,439.2 1216.4,472.0 1202.8,504.8 1170.0,518.4 1137.2,504.8 1123.6,472.0 1137.2,439.2" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="1177.0" y="429.6" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">20</text>
+  <polygon points="1170.0,379.2 1235.6,406.4 1262.8,472.0 1235.6,537.6 1170.0,564.8 1104.4,537.6 1077.2,472.0 1104.4,406.4" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="1177.0" y="383.2" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">40</text>
+  <polygon points="1170.0,332.8 1268.4,373.6 1309.2,472.0 1268.4,570.4 1170.0,611.2 1071.6,570.4 1030.8,472.0 1071.6,373.6" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="1177.0" y="336.8" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">60</text>
+  <polygon points="1170.0,286.4 1301.2,340.8 1355.6,472.0 1301.2,603.2 1170.0,657.6 1038.8,603.2 984.4,472.0 1038.8,340.8" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="1177.0" y="290.4" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">80</text>
+  <polygon points="1170.0,240.0 1334.0,308.0 1402.0,472.0 1334.0,636.0 1170.0,704.0 1006.0,636.0 938.0,472.0 1006.0,308.0" fill="#f9fafb" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="1177.0" y="244.0" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">100</text>
+  <line x1="1170" y1="472" x2="1170.0" y2="240.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="1170.0" y="208.0" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Vanilla</text>
+  <line x1="1170" y1="472" x2="1334.0" y2="308.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="1359.8" y="288.2" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Rezor</text>
+  <line x1="1170" y1="472" x2="1402.0" y2="472.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="1438.0" y="478.0" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">SolidJS</text>
+  <line x1="1170" y1="472" x2="1334.0" y2="636.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="1359.8" y="667.8" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">React 19</text>
+  <line x1="1170" y1="472" x2="1170.0" y2="704.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="1170.0" y="750.0" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Effect UI</text>
+  <line x1="1170" y1="472" x2="1006.0" y2="636.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="980.2" y="667.8" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Angular 22</text>
+  <line x1="1170" y1="472" x2="938.0" y2="472.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="902.0" y="478.0" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Svelte 5</text>
+  <line x1="1170" y1="472" x2="1006.0" y2="308.0" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="980.2" y="288.2" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600" fill="#111827">Vue Vapor</text>
+  <line x1="1170.0" y1="289.4" x2="1170.0" y2="255.8" stroke="#818cf8" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+  <line x1="1293.7" y1="348.3" x2="1324.4" y2="317.6" stroke="#818cf8" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+  <line x1="1308.0" y1="472.0" x2="1349.3" y2="472.0" stroke="#818cf8" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+  <line x1="1270.9" y1="572.9" x2="1280.1" y2="582.1" stroke="#818cf8" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+  <line x1="1170.0" y1="574.5" x2="1170.0" y2="640.7" stroke="#818cf8" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+  <line x1="1075.8" y1="472.0" x2="995.8" y2="472.0" stroke="#818cf8" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+  <line x1="1141.3" y1="443.3" x2="1071.9" y2="373.9" stroke="#818cf8" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+  <polygon points="1170.0,272.9 1309.3,332.7 1278.8,472.0 1263.2,565.2 1170.0,609.8 1170.0,472.0 1024.8,472.0 1076.0,378.0" fill="#94a3b8" fill-opacity="0.14" stroke="#64748b" stroke-width="2.5" stroke-dasharray="7,5" stroke-linejoin="round"/>
+  <circle cx="1170.0" cy="272.9" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1309.3" cy="332.7" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1278.8" cy="472.0" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1263.2" cy="565.2" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1170.0" cy="609.8" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1170.0" cy="472.0" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1024.8" cy="472.0" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1076.0" cy="378.0" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+  <polygon points="1170.0,276.7 1307.3,334.7 1321.7,472.0 1275.2,577.2 1170.0,608.4 1170.0,472.0 1043.3,472.0 1101.4,403.4" fill="#4f46e5" fill-opacity="0.17" stroke="#4f46e5" stroke-width="3.2"  stroke-linejoin="round"/>
+  <circle cx="1170.0" cy="276.7" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1307.3" cy="334.7" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1321.7" cy="472.0" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1275.2" cy="577.2" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1170.0" cy="608.4" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1170.0" cy="472.0" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1043.3" cy="472.0" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1101.4" cy="403.4" r="4.8" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>
+  <line x1="800" y1="145" x2="800" y2="755" stroke="#f1f5f9" stroke-width="1.5"/>
+  <line x1="130" y1="818" x2="164" y2="818" stroke="#4f46e5" stroke-width="3.2" />
+  <circle cx="147" cy="818" r="4.2" fill="#4f46e5" stroke="#ffffff" stroke-width="1.4"/>
+  <text x="178" y="823" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#111827">DeepSeek-V4.1-Flash (1214, n=3 mean)</text>
+  <text x="495" y="823" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="14.5" fill="#6b7280">7-fw Avg: Modern 73.0 · 333MHz 52.7  |  8-fw: 74.3 / 56.6  |  Tokens 355.8M (-10.4%)</text>
+  <line x1="130" y1="854" x2="164" y2="854" stroke="#64748b" stroke-width="2.5" stroke-dasharray="7,5"/>
+  <circle cx="147" cy="854" r="4.2" fill="#64748b" stroke="#ffffff" stroke-width="1.4"/>
+  <text x="178" y="859" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#111827">DeepSeek-V4.1-Flash (1017, n=1)</text>
+  <text x="495" y="859" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="14.5" fill="#6b7280">7-fw Avg: Modern 74.9 · 333MHz 52.7  |  8-fw: 76.1 / 56.7  |  Tokens 397.2M</text>
+  <text x="64" y="898" font-family="PingFang SC, Hiragino Sans GB, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#9ca3af">Shaded indigo bars on the right panel show 1214 min–max range across the 3 independent reps. Identical preset=hard + PPSSPPHeadless 333MHz 60fps gate.</text>
+</svg>

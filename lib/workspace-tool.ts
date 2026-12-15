@@ -11,6 +11,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import { compile as svelteCompile } from "svelte/compiler";
+import { compileRezorSource } from "../adapters/rezor/build.ts";
 import { ADAPTERS, isNativeLvglFramework, type FrameworkId } from "../adapters/registry.ts";
 import { AX333_ROOT } from "./pocket-root.ts";
 import { bootBundle, type EvalSimWorld } from "./sim-runner.ts";
@@ -68,6 +69,22 @@ async function runCheck(fw: FrameworkId, cwd: string): Promise<number> {
         } as any);
       } catch (err: any) {
         console.error(`Svelte compile error in ${file}:\n${err?.message || String(err)}`);
+        ok = false;
+      }
+    }
+  }
+
+  // For Rezor, compile every .tsx/.jsx file first to catch Rezor template/compiler errors.
+  if (fw === "rezor") {
+    const rezorFiles = [
+      ...collectFiles(join(cwd, "src"), ".tsx"),
+      ...collectFiles(join(cwd, "src"), ".jsx"),
+    ];
+    for (const file of rezorFiles) {
+      try {
+        compileRezorSource(readFileSync(file, "utf8"), file);
+      } catch (err: any) {
+        console.error(`Rezor compile error in ${file}:\n${err?.message || String(err)}`);
         ok = false;
       }
     }

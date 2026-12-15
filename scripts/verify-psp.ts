@@ -462,6 +462,51 @@ class AppComponent {
 mount(AppComponent);
 `,
     );
+  } else if (fw === "rezor") {
+    writeFileSync(
+      join(dir, "src/main.tsx"),
+      `import { component, mount, useState, useMemo, useRef, useFrame, BTN } from "@pocketjs/rezor-adapter";
+
+const App = component(
+  () => {
+    const [items, setItems] = useState(${initItems});
+    const [selected, setSelected] = useState(0);
+    const [tick, setTick] = useState(0);
+    const prevRef = useRef(0);
+
+    useFrame((buttons) => {
+      const down = buttons & ~prevRef.current;
+      prevRef.current = buttons;
+      setTick((t) => t + 1);
+      if (down & BTN.DOWN) setSelected((i) => Math.min(29, i + 1));
+      if (down & BTN.UP) setSelected((i) => Math.max(0, i - 1));
+      if (down & BTN.CIRCLE) {
+        setItems((xs) => xs.map((it, i) => (i === selected ? { ...it, done: !it.done } : it)));
+      }
+    });
+
+    const visible = useMemo(() => {
+      const start = Math.max(0, Math.min(${maxStart}, selected - 4));
+      return items.slice(start, start + ${visibleRows});
+    }, [items, selected]);
+
+    return { selected, tick, visible };
+  },
+  ($) => (
+    <view class="w-full h-full bg-[#111318] flex-col p-2">
+      <text class="text-sm font-bold text-white">PSP Bench Rezor | sel={$.selected} f={$.tick}</text>
+      {$.visible.map((item) => (
+        <view key={item.id} class="flex-row justify-between px-2 py-1 bg-[#1e222b]">
+          <text class="text-xs text-white">{(item.done ? "[x] " : "[ ] ") + item.title}</text>
+        </view>
+      ))}
+    </view>
+  ),
+);
+
+mount(App);
+`,
+    );
   }
 }
 

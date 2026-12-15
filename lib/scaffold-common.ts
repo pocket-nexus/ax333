@@ -421,6 +421,97 @@ export class AppComponent {
 4. **Frame Loop, Buttons, Gestures, Scroller, Animation, Clock**:
 - Call \`onFrame((buttons) => ...)\` and \`createGesture({ ... })\` inside \`constructor()\` so they auto-dispose via \`DestroyRef\`.
 `;
+
+    case "rezor":
+      return `# PocketJS + Rezor (\`@rezor/web\`) Guide
+
+${shared}
+
+## Rezor (\`@rezor/web\`) Specifics
+
+1. **Mount entry** (\`src/main.tsx\`):
+\`\`\`tsx
+import { mount } from "@pocketjs/rezor-adapter";
+import { App } from "./App.tsx";
+mount(App);
+\`\`\`
+
+2. **Two-Function Components & PocketJS Host Elements** (\`@pocketjs/rezor-adapter\` or \`@rezor/web\`):
+Rezor splits every component into **two functions** passed to \`component(render, view)\`: \`render(props)\` runs React-style hooks and returns a plain object, and \`view\` is a compiled template arrow function whose single parameter is literally \`$\`.
+\`\`\`tsx
+import {
+  component,
+  Fragment,
+  pure,
+  useState,
+  useMemo,
+  useRef,
+  useEffect,
+  useFrame,
+  useGesture,
+  createScroller,
+  animate,
+  jump,
+  after,
+  BTN,
+  type NodeMirror,
+} from "@pocketjs/rezor-adapter";
+
+const Row = component(
+  (props: { label: string; active: boolean }) => ({}),
+  ($) => (
+    <view
+      class={$.props.active ? "flex-row px-2 py-1 bg-[#1e3a8a]" : "flex-row px-2 py-1 bg-[#1f2937]"}
+    >
+      <text class="text-xs text-white">{$.props.label}</text>
+    </view>
+  ),
+);
+
+export const App = component(
+  () => {
+    const [count, setCount] = useState(0);
+    const [items, setItems] = useState([{ id: 1, label: "First", y: 0 }]);
+    const boxRef = useRef<NodeMirror | null>(null);
+    useGesture({
+      region: { rect: () => ({ x: 0, y: 0, w: ${w}, h: ${h} }) },
+      onTap: () => setCount((c) => c + 1),
+    });
+    return {
+      count,
+      items,
+      boxRef,
+      open: count > 0,
+    };
+  },
+  ($) => (
+    <view ref={$.boxRef} class="w-full h-full bg-[#0f1117] flex-col p-2">
+      <text class="text-sm font-bold text-white">Count: {$.count}</text>
+      {$.open ? <text class="text-xs text-gray-300">Active</text> : null}
+      {$.items.map((item) => (
+        <view key={item.id} class="flex-row" style={{ height: 32, translateY: item.y }}>
+          <text class="text-xs text-white">{item.label}</text>
+        </view>
+      ))}
+    </view>
+  ),
+);
+\`\`\`
+
+3. **Strict Rezor Compiler Rules (IMPORTANT)**:
+- **Exact \`$\` parameter**: The view function MUST be an inline arrow function \`($) => (...)\` with parameter literally named \`$\`. Never destructure \`({ count }) => ...\`, and never declare variables/statements inside the view body (compute all derived values in \`render\` and return them in the object).
+- **Never return a \`props\` key from \`render\`**: \`$.props\` is reserved for reading component props inside the view.
+- **JSX ONLY inside \`view\`**: Never write JSX inside \`render\` or pass JSX to helper functions.
+- **Ternaries ONLY for conditionals**: Always write \`{$.cond ? <view>...</view> : null}\`. Logical \`&&\` with JSX (\`{$.cond && <view />}\`) is a **compile error**.
+- **Keyed lists with \`.map\`**: Always use \`{$.items.map((item) => <view key={item.id}>...</view>)}\` (or \`<Fragment key={item.id}>...</Fragment>\`).
+- **Functions in templates**: Unmarked functions on \`$\` are event handlers and are NOT tracked if called inside JSX. Either precompute derived values in \`render\`, or wrap helper functions with \`useMemo(() => pure((x) => ...), [deps])\`.
+- **Host elements**: Use lowercase \`<view>\`, \`<text>\`, \`<image>\`. Capture \`NodeMirror\` refs via \`ref={$.myRef}\` or \`ref={(el) => { ... }}\`. Dynamic Tailwind \`class\` must be a ternary of full static literals.
+- **Auto-memoized children**: Child components only re-render when a non-function prop changes; passing inline callbacks never triggers child re-renders.
+
+4. **Frame Loop, Buttons, Gestures, Scroller, Animation, Clock**:
+- Use \`useFrame((buttons) => ...)\` and \`useGesture({ ... })\` inside \`render\` (they keep closures fresh across re-renders).
+- Keep high-frequency drag/scroll state and \`NodeMirror\` maps in \`useRef\` + \`jump()\`/\`animate()\` so idle/drag frames emit 0 idle HostOps!
+`;
   }
 }
 
@@ -457,6 +548,9 @@ export function tsconfigFor(fw: FrameworkId): Record<string, unknown> {
     "@pocketjs/vanilla-adapter": [join(EVAL_ROOT, "adapters/vanilla/index.ts")],
     "@pocketjs/react-adapter": [join(EVAL_ROOT, "adapters/react/index.ts")],
     "@pocketjs/angular-adapter": [join(EVAL_ROOT, "adapters/angular/index.ts")],
+    "@pocketjs/rezor-adapter": [join(EVAL_ROOT, "adapters/rezor/index.ts")],
+    "@pocketjs/rezor-adapter/jsx-runtime": [join(EVAL_ROOT, "adapters/rezor/jsx-runtime.d.ts")],
+    "@rezor/web": [join(EVAL_ROOT, "adapters/rezor/index.ts")],
   };
 
   return {
@@ -474,7 +568,9 @@ export function tsconfigFor(fw: FrameworkId): Record<string, unknown> {
         ? { jsx: "preserve", jsxImportSource: "solid-js" }
         : fw === "react"
           ? { jsx: "react-jsx", jsxImportSource: "react" }
-          : {}),
+          : fw === "rezor"
+            ? { jsx: "preserve", jsxImportSource: "@pocketjs/rezor-adapter", types: [] }
+            : {}),
       paths: basePaths,
     },
     include: [
@@ -632,6 +728,28 @@ export default function App() {
 `,
       "src/main.tsx": `import { mount } from "@pocketjs/react-adapter";
 import App from "./App.tsx";
+
+mount(App);
+`,
+    };
+  }
+  if (fw === "rezor") {
+    return {
+      "src/App.tsx": `import { component } from "@pocketjs/rezor-adapter";
+
+export const App = component(
+  () => ({}),
+  ($) => (
+    <view class="w-full h-full bg-[#0f1117] items-center justify-center">
+      <text class="text-base font-bold text-white">${title}</text>
+    </view>
+  ),
+);
+
+export default App;
+`,
+      "src/main.tsx": `import { mount } from "@pocketjs/rezor-adapter";
+import { App } from "./App.tsx";
 
 mount(App);
 `,
