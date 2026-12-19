@@ -123,6 +123,30 @@ import {
   MOONBIT_AFFINE_PHASE3_PROMPT,
   MOONBIT_AFFINE_SYSTEM_PROMPT,
 } from "../tasks/affine/prompts-moonbit.ts";
+import {
+  QML_PHASE1_PROMPT,
+  QML_PHASE2_PROMPT,
+  QML_PHASE3_PROMPT,
+  QML_SYSTEM_PROMPT,
+} from "../tasks/clear/prompts-qml.ts";
+import {
+  QML_LODY_PHASE1_PROMPT,
+  QML_LODY_PHASE2_PROMPT,
+  QML_LODY_PHASE3_PROMPT,
+  QML_LODY_SYSTEM_PROMPT,
+} from "../tasks/lody/prompts-qml.ts";
+import {
+  QML_LINEAR_PHASE1_PROMPT,
+  QML_LINEAR_PHASE2_PROMPT,
+  QML_LINEAR_PHASE3_PROMPT,
+  QML_LINEAR_SYSTEM_PROMPT,
+} from "../tasks/linear/prompts-qml.ts";
+import {
+  QML_AFFINE_PHASE1_PROMPT,
+  QML_AFFINE_PHASE2_PROMPT,
+  QML_AFFINE_PHASE3_PROMPT,
+  QML_AFFINE_SYSTEM_PROMPT,
+} from "../tasks/affine/prompts-qml.ts";
 import { scaffoldWorkspace as scaffoldClear } from "../tasks/clear/scaffold.ts";
 import {
   LINEAR_PHASE1_PROMPT,
@@ -426,8 +450,26 @@ async function runFrameworkTrial(
       phases: [MOONBIT_AFFINE_PHASE1_PROMPT, MOONBIT_AFFINE_PHASE2_PROMPT, MOONBIT_AFFINE_PHASE3_PROMPT],
     },
   };
+  // The QML (Qt Quick 6) track gets the QML-mapped prompts.
+  const QML_PROMPTS: Record<TaskId, { system: string; phases: string[] }> = {
+    clear: { system: QML_SYSTEM_PROMPT, phases: [QML_PHASE1_PROMPT, QML_PHASE2_PROMPT, QML_PHASE3_PROMPT] },
+    lody: {
+      system: QML_LODY_SYSTEM_PROMPT,
+      phases: [QML_LODY_PHASE1_PROMPT, QML_LODY_PHASE2_PROMPT, QML_LODY_PHASE3_PROMPT],
+    },
+    linear: {
+      system: QML_LINEAR_SYSTEM_PROMPT,
+      phases: [QML_LINEAR_PHASE1_PROMPT, QML_LINEAR_PHASE2_PROMPT, QML_LINEAR_PHASE3_PROMPT],
+    },
+    affine: {
+      system: QML_AFFINE_SYSTEM_PROMPT,
+      phases: [QML_AFFINE_PHASE1_PROMPT, QML_AFFINE_PHASE2_PROMPT, QML_AFFINE_PHASE3_PROMPT],
+    },
+  };
   const nativePrompts =
-    fw === "lvgl"
+    fw === "qml"
+      ? QML_PROMPTS[taskSpec.id]
+      : fw === "lvgl"
       ? LVGL_PROMPTS[taskSpec.id]
       : fw === "hd"
         ? HD_PROMPTS[taskSpec.id]

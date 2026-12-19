@@ -24,17 +24,30 @@ if (args[0] === "--one") {
   // Child: grade one bundle. The adapter's build step hands back the bundle
   // the trial already built, so the grader sees exactly what was published.
   const [, task, fw, dist, difficultyJson] = args as [string, TaskName, FrameworkId, string, string];
-  const files = readdirSync(dist);
-  const js = files.find((f) => f.endsWith(".js"));
-  const pak = files.find((f) => f.endsWith(".pak"));
-  if (!js || !pak) throw new Error(`regrade: no bundle in ${dist}`);
-  (ADAPTERS[fw] as { build: unknown }).build = async () => ({
-    ok: true,
-    jsPath: join(dist, js),
-    pakPath: join(dist, pak),
-    stdout: "",
-    stderr: "",
-  });
+  if (fw === "qml") {
+    // QML trials publish their copied sources; the entry is the bundle.
+    const mainQml = join(dist, "src", "main.qml");
+    if (!existsSync(mainQml)) throw new Error(`regrade: no src/main.qml in ${dist}`);
+    (ADAPTERS[fw] as { build: unknown }).build = async () => ({
+      ok: true,
+      jsPath: mainQml,
+      pakPath: "",
+      stdout: "",
+      stderr: "",
+    });
+  } else {
+    const files = readdirSync(dist);
+    const js = files.find((f) => f.endsWith(".js"));
+    const pak = files.find((f) => f.endsWith(".pak"));
+    if (!js || !pak) throw new Error(`regrade: no bundle in ${dist}`);
+    (ADAPTERS[fw] as { build: unknown }).build = async () => ({
+      ok: true,
+      jsPath: join(dist, js),
+      pakPath: join(dist, pak),
+      stdout: "",
+      stderr: "",
+    });
+  }
   const difficulty: DifficultyConfig = { ...JSON.parse(difficultyJson), pspGate: "off" };
   const graders = {
     clear: async () => (await import("../graders/clear-grader.ts")).gradeWorkspace,

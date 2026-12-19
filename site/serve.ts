@@ -1,6 +1,7 @@
 // Local preview server for site/public (serves gzipped assets + WASM/pak MIME types).
 // Usage: bun run site:preview [--port=4333]
 
+import { statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -28,8 +29,17 @@ const server = Bun.serve({
   hostname: "127.0.0.1",
   async fetch(req) {
     const url = new URL(req.url);
-    const rel = url.pathname === "/" ? "/index.html" : url.pathname;
-    let file = Bun.file(join(root, rel));
+    let rel = url.pathname.endsWith("/") ? `${url.pathname}index.html` : url.pathname;
+    let full = join(root, rel);
+    try {
+      if (statSync(full).isDirectory()) {
+        rel = `${url.pathname}/index.html`;
+        full = join(root, rel);
+      }
+    } catch {
+      // Fall through to file.exists() / 404 below.
+    }
+    let file = Bun.file(full);
     let status = 200;
     let ext = rel.split(".").pop() || "";
 

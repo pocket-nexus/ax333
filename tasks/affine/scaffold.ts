@@ -49,6 +49,8 @@ import {
   moonbitWorkspacePackageJson,
 } from "../../lib/moonbit-scaffold.ts";
 
+import { classFieldsToTokens, writeQmlWorkspace } from "../../lib/qml-scaffold.ts";
+
 export function scaffoldAffineWorkspace(
   fw: FrameworkId,
   workspaceDir: string,
@@ -57,7 +59,7 @@ export function scaffoldAffineWorkspace(
   rmSync(workspaceDir, { recursive: true, force: true });
   mkdirSync(join(workspaceDir, "src/domain"), { recursive: true });
 
-  if (fw !== "lvgl" && fw !== "hd" && fw !== "moonbit") {
+  if (fw !== "lvgl" && fw !== "hd" && fw !== "moonbit" && fw !== "qml") {
     writeFileSync(
       join(workspaceDir, "FRAMEWORK_GUIDE.md"),
       frameworkGuide(fw, {
@@ -75,6 +77,22 @@ export function scaffoldAffineWorkspace(
     const full = join(workspaceDir, rel);
     mkdirSync(dirname(full), { recursive: true });
     writeFileSync(full, content, "utf8");
+  }
+
+  if (fw === "qml") {
+    writeQmlWorkspace(workspaceDir, {
+      title: "AFFiNE Edgeless Starter",
+      name: "affine-edgeless-eval-qml",
+      width: 480,
+      height: 272,
+      includeButtons: true,
+      domainTs: { "edgeless-metrics.ts": AFFINE_METRICS_TS, "edgeless-model.ts": AFFINE_MODEL_TS },
+      theme: { ts: AFFINE_THEME_TS, name: "AQUA_CANVAS", title: "Mac OS X Aqua studio visual tokens for AFFiNE Edgeless." },
+      postProcess: {
+        "edgeless-model.mjs": (mjs) => classFieldsToTokens(mjs, { titleClass: "titleText", tagTextClass: "tagText" }),
+      },
+    });
+    return;
   }
 
   if (fw === "hd") {

@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>React on PocketJS 对决 Qt + QML：Agent 时代的原生 UI 创作力实测 · AX333</title>
+  <meta name="description" content="当 PocketJS 让 TypeScript 前端框架直接运行在确定性原生 UI 树上，AX333 终于把 React 与 Qt Quick 6.12 (QML) 放上了同一把标尺——从功能正确性、首轮直出的视觉完成度，一直测到 333 MHz 硬件极限。" />
+  <meta name="theme-color" content="#0b0a10" />
+  <link rel="canonical" href="https://ax333.pocketjs.dev/blog/pocketjs-vs-qt-qml/zh/" />
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #0b0a10;
+      --bg-2: #12101a;
+      --panel: #17151f;
+      --panel-2: #1d1a28;
+      --term: #0d0c12;
+      --ink: #f6f3fb;
+      --ink-2: #b9b2c9;
+      --muted: #857e9b;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-2: rgba(255, 255, 255, 0.17);
+      --y: #ffd23f;
+      --p: #ff5f9e;
+      --c: #3fd0e8;
+      --l: #a98bff;
+      --g: #42b883;
+      --qt: #41cd52;
+      --disp: "Inter Tight", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      --sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; max-width: 100%; }
+    body {
+      background:
+        radial-gradient(650px 360px at 22% 0%, rgba(65, 205, 82, 0.08), transparent 72%),
+        radial-gradient(620px 360px at 78% 2%, rgba(63, 208, 232, 0.09), transparent 72%),
+        var(--bg);
+      color: var(--ink);
+      font: 400 17px/1.82 var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    a { color: inherit; text-decoration: none; }
+    code {
+      font: 500 0.86em var(--mono);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 0.12em 0.38em;
+      border-radius: 5px;
+      color: #ede7f8;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      font: 400 13px/1.7 var(--mono);
+      background: var(--term);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      max-width: 100%;
+      color: #e3ddf0;
+      -webkit-overflow-scrolling: touch;
+    }
+    pre code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; overflow-wrap: normal; }
+
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; z-index: 100;
+      background: linear-gradient(90deg, var(--qt), var(--y) 48%, var(--c));
+      transition: width 60ms linear;
+    }
+
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 10, 16, 0.82);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-wrap {
+      max-width: 1120px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; gap: 20px; height: 60px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; flex: none;
+      font: 700 17px var(--disp); letter-spacing: -0.015em; color: var(--ink);
+    }
+    .nav-links {
+      margin-left: auto; display: flex; gap: 22px;
+      font: 500 14.5px var(--sans); color: var(--ink-2);
+    }
+    .nav-links a:hover, .nav-links a.on { color: var(--ink); }
+    .nav-links a.on { box-shadow: 0 2px 0 var(--y); }
+    .nav-cta {
+      background: var(--y); color: #1b1405; font: 600 13.5px var(--sans);
+      padding: 7px 14px; border-radius: 999px; transition: background 0.15s;
+      white-space: nowrap; flex: none;
+    }
+    .nav-cta:hover { background: #ffdc63; }
+
+    .page-shell { max-width: 1120px; margin: 0 auto; padding: 48px 24px 110px; width: 100%; }
+    .article-col { max-width: 760px; width: 100%; min-width: 0; margin: 0 auto; }
+    .crumbs {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font: 500 14px var(--sans); color: var(--muted);
+    }
+    .crumbs-left { display: flex; align-items: center; gap: 8px; }
+    .crumbs a { transition: color 0.15s; }
+    .crumbs a:hover { color: var(--c); }
+    .lang-link { color: var(--c); font-weight: 600; }
+
+    .post-header {
+      margin-top: 18px; padding-bottom: 34px; margin-bottom: 32px;
+      border-bottom: 1px solid var(--line);
+    }
+    .post-meta-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+      font: 500 13.5px var(--sans); color: var(--muted);
+    }
+    .post-header h1 {
+      margin-top: 14px;
+      font: 800 clamp(28px, 4.4vw, 44px)/1.18 var(--disp);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .post-header h1 .grad {
+      background: linear-gradient(90deg, var(--qt), var(--y) 48%, var(--c));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .post-deck {
+      margin-top: 18px;
+      font: 400 clamp(16.5px, 2.1vw, 18.5px)/1.68 var(--sans);
+      color: var(--ink-2);
+    }
+    .post-byline {
+      margin-top: 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 14px; color: var(--muted);
+    }
+    .post-byline a { color: var(--ink); font-weight: 600; border-bottom: 1px solid var(--line-2); }
+    .post-byline a:hover { color: var(--c); border-color: var(--c); }
+
+    .prose { min-width: 0; max-width: 100%; }
+    .prose p { margin: 1.2em 0; color: #ddd7ea; }
+    .prose p strong, .prose li strong { color: var(--ink); font-weight: 600; }
+    .prose h2 {
+      margin: 2.3em 0 0.7em;
+      font: 700 clamp(22px, 3vw, 29px)/1.28 var(--disp);
+      letter-spacing: -0.015em; color: var(--ink);
+      scroll-margin-top: 84px;
+    }
+    .prose h3 {
+      margin: 1.8em 0 0.55em;
+      font: 700 19px/1.35 var(--disp);
+      color: var(--ink);
+    }
+    .prose a {
+      color: var(--c); text-decoration: underline;
+      text-decoration-color: rgba(63, 208, 232, 0.35); text-underline-offset: 3px;
+    }
+    .prose a:hover { text-decoration-color: var(--c); }
+    .prose ul, .prose ol { margin: 1.1em 0 1.2em 1.35em; color: #ddd7ea; }
+    .prose li { margin: 0.55em 0; padding-left: 4px; }
+    .prose blockquote {
+      margin: 1.6em 0; padding: 16px 20px;
+      border-left: 3px solid var(--y);
+      background: rgba(255, 210, 63, 0.05);
+      border-radius: 0 14px 14px 0;
+      color: var(--ink);
+    }
+    .prose blockquote p { margin: 0; color: var(--ink); font-size: 16px; }
+
+    .wide-fig {
+      width: min(1000px, calc(100vw - 48px));
+      margin: 2.1em 0 2.2em;
+      margin-left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 24px 26px 22px;
+      box-shadow: 0 28px 64px -36px rgba(0, 0, 0, 0.75);
+    }
+    .wide-fig svg { max-width: 100%; height: auto; display: block; }
+    .fig-head {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 12px 16px; margin-bottom: 16px;
+    }
+    .fig-head > div:first-child { min-width: 0; max-width: 100%; }
+    .fig-label { font: 600 13px/1.3 var(--sans); color: var(--y); }
+    .fig-title { font: 700 19px/1.3 var(--disp); color: var(--ink); margin-top: 3px; }
+    .fig-sub { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; max-width: 650px; line-height: 1.55; }
+    .fig-cap {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+      font-size: 13px; color: var(--muted); line-height: 1.62;
+    }
+    .fig-cap b { color: var(--ink-2); font-weight: 600; }
+
+    .seg-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }
+    .seg {
+      display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px;
+      background: var(--term); border: 1px solid var(--line); border-radius: 12px;
+      max-width: 100%;
+    }
+    .seg button {
+      border: 0; background: none; color: var(--ink-2); cursor: pointer;
+      font: 600 12.5px/1.25 var(--sans); padding: 6px 12px; border-radius: 9px;
+      transition: background 0.15s, color 0.15s; white-space: nowrap;
+    }
+    .seg button:hover { color: var(--ink); }
+    .seg button.on { background: rgba(255, 255, 255, 0.12); color: var(--ink); }
+
+    .coord-flow {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) 28px minmax(0, 1.3fr) 28px minmax(0, 1.02fr);
+      gap: 10px; align-items: stretch;
+    }
+    .coord-col { display: flex; flex-direction: column; gap: 12px; justify-content: center; min-width: 0; }
+    .coord-arrow {
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font: 600 18px/1 var(--mono); user-select: none;
+    }
+    .coord-card {
+      background: var(--term); border: 1px solid var(--line-2);
+      border-radius: 14px; padding: 15px 17px; min-width: 0;
+    }
+    .coord-card.pjs { background: rgba(63, 208, 232, 0.045); border-color: rgba(63, 208, 232, 0.42); }
+    .coord-card.qml { background: rgba(65, 205, 82, 0.045); border-color: rgba(65, 205, 82, 0.42); }
+    .coord-card.psp { border-color: rgba(255, 95, 158, 0.42); }
+    .coord-tag { font: 600 12px/1.3 var(--sans); color: var(--y); margin-bottom: 4px; }
+    .coord-card.pjs .coord-tag { color: var(--c); }
+    .coord-card.qml .coord-tag { color: var(--qt); }
+    .coord-card.psp .coord-tag { color: var(--p); }
+    .coord-card h4 { font: 700 15.5px/1.3 var(--disp); color: var(--ink); margin: 0; }
+    .coord-card p { font: 400 13px/1.55 var(--sans); color: var(--ink-2); margin: 5px 0 0; }
+
+    .lb-list { display: grid; gap: 6px; }
+    .lb-row {
+      background: rgba(13, 12, 18, 0.72); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 15px; cursor: pointer; min-width: 0;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .lb-row:hover, .lb-row.open { border-color: var(--line-2); background: rgba(25, 22, 36, 0.92); }
+    .lb-row.is-qml { border-color: rgba(65, 205, 82, 0.38); background: rgba(65, 205, 82, 0.04); }
+    .lb-row.is-qml:hover, .lb-row.is-qml.open { border-color: rgba(65, 205, 82, 0.68); }
+    .lb-line {
+      display: grid; grid-template-columns: 26px 190px minmax(0, 1fr) 64px;
+      align-items: center; gap: 12px;
+    }
+    .lb-rank { font: 600 12.5px var(--mono); color: var(--muted); }
+    .lb-fw { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .lb-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .lb-name { font: 700 14.5px/1.2 var(--disp); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-bar { position: relative; height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+    .lb-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; transition: width 0.25s ease; }
+    .lb-score { font: 700 16.5px/1 var(--mono); color: var(--ink); text-align: right; }
+    .lb-score.na { color: var(--muted); font-size: 13px; font-weight: 500; }
+    .lb-detail {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    }
+    .lb-cell {
+      background: var(--term); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0;
+    }
+    .lb-cell-name { font: 500 12.5px var(--sans); color: var(--ink-2); }
+    .lb-cell-val { font: 700 14px var(--mono); color: var(--ink); }
+
+    .code-duo {
+      width: min(1000px, calc(100vw - 48px));
+      margin: 1.8em 0; margin-left: 50%; transform: translateX(-50%);
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px;
+    }
+    .code-card {
+      background: var(--term); border: 1px solid var(--line); border-radius: 14px;
+      overflow: hidden; min-width: 0; display: flex; flex-direction: column;
+    }
+    .code-card.bad { border-color: rgba(255, 95, 158, 0.32); }
+    .code-card.good { border-color: rgba(63, 208, 232, 0.34); }
+    .code-head {
+      padding: 10px 14px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font: 600 12.5px var(--sans); color: var(--ink);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .code-head span.file { font: 500 11.5px var(--mono); color: var(--muted); }
+    .code-card pre { border: 0; border-radius: 0; padding: 14px 15px; flex: 1; font-size: 12.3px; line-height: 1.65; }
+
+    .shot-matrix-note {
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line);
+      border-radius: 12px; padding: 11px 14px; margin-bottom: 14px;
+      font-size: 13.5px; line-height: 1.6; color: var(--ink-2);
+    }
+    .shot-matrix-note strong { color: var(--ink); }
+    .shot-grid-head {
+      display: grid; grid-template-columns: 116px repeat(4, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 8px; align-items: end;
+    }
+    .shot-col-head { padding: 8px 10px; border-radius: 10px; background: var(--term); border: 1px solid var(--line); }
+    .shot-col-head.react-col { border-color: rgba(63, 208, 232, 0.42); }
+    .shot-col-head.qml-col { border-color: rgba(65, 205, 82, 0.32); }
+    .shot-col-title { font: 700 13.5px/1.2 var(--disp); color: var(--ink); }
+    .shot-col-sub { font: 500 11.5px/1.35 var(--mono); color: var(--muted); margin-top: 2px; }
+    .shot-rows { display: grid; gap: 10px; }
+    .shot-row { display: grid; grid-template-columns: 116px repeat(4, minmax(0, 1fr)); gap: 10px; align-items: center; }
+    .shot-step { font: 600 12.5px/1.35 var(--sans); color: var(--ink-2); padding-right: 4px; }
+    .shot-cell {
+      position: relative; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--line-2); background: #09080d; cursor: zoom-in;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .shot-cell:hover { transform: translateY(-1px); border-color: var(--c); }
+    .shot-cell img { width: 100%; height: auto; display: block; }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(6, 5, 10, 0.88); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: min(960px, 95vw); max-height: 92vh;
+      background: var(--panel); border: 1px solid var(--line-2);
+      border-radius: 18px; padding: 16px 18px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85);
+    }
+    .lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 600 14px var(--sans); color: var(--ink); }
+    .lightbox-close {
+      border: 1px solid var(--line-2); background: var(--term); color: var(--ink-2);
+      border-radius: 8px; padding: 4px 10px; font: 600 12.5px var(--sans); cursor: pointer;
+    }
+    .lightbox-close:hover { color: var(--ink); }
+    .lightbox-inner img {
+      max-width: 100%; max-height: calc(92vh - 80px);
+      width: auto; height: auto; object-fit: contain;
+      border-radius: 10px; border: 1px solid var(--line);
+      image-rendering: pixelated; margin: 0 auto;
+    }
+
+    .chart-wrap { position: relative; }
+    .chart-legend {
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+      margin-bottom: 10px; font: 500 12.5px var(--sans); color: var(--ink-2);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .svg-tip {
+      position: absolute; pointer-events: none; z-index: 20;
+      background: rgba(13, 12, 18, 0.96); border: 1px solid var(--line-2);
+      border-radius: 10px; padding: 9px 12px;
+      font: 500 12px/1.45 var(--sans); color: var(--ink);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      display: none; min-width: 195px;
+    }
+    .svg-tip strong { font-family: var(--disp); font-size: 13.5px; display: block; margin-bottom: 2px; }
+    .svg-tip .mono { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+
+    .tbl-wrap {
+      overflow-x: auto; max-width: 100%; margin: 1.4em 0;
+      border: 1px solid var(--line); border-radius: 14px; background: var(--term);
+      -webkit-overflow-scrolling: touch;
+    }
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.data-tbl th {
+      text-align: left; padding: 11px 14px; font: 600 12.5px var(--sans);
+      color: var(--ink-2); border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    table.data-tbl td {
+      padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #e4dff0; white-space: nowrap;
+    }
+    table.data-tbl tr:last-child td { border-bottom: 0; }
+    table.data-tbl tr.hl-qml td { background: rgba(65, 205, 82, 0.06); }
+    table.data-tbl tr.hl-pjs td { background: rgba(63, 208, 232, 0.06); }
+    table.data-tbl .num { text-align: right; font-family: var(--mono); }
+    .status-ok { color: #5fd39e; font-weight: 600; font-family: var(--mono); font-size: 12px; }
+    .status-fail { color: #ff7ba9; font-weight: 600; font-family: var(--mono); font-size: 12px; }
+    .status-na { color: var(--muted); font-weight: 500; font-family: var(--mono); font-size: 12px; }
+
+    .cta-box {
+      margin: 2.2em 0 1em;
+      background:
+        radial-gradient(420px 220px at 12% 0%, rgba(65, 205, 82, 0.12), transparent 72%),
+        radial-gradient(420px 220px at 90% 100%, rgba(63, 208, 232, 0.13), transparent 72%),
+        var(--panel);
+      border: 1px solid var(--line-2); border-radius: 22px; padding: 28px 30px; max-width: 100%;
+    }
+    .cta-box h3 { margin: 0; font: 800 22px/1.25 var(--disp); }
+    .cta-box p { margin: 10px 0 18px; color: var(--ink-2); font-size: 15px; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 18px; border-radius: 999px; font: 600 14px var(--sans);
+      border: 1px solid var(--line-2); color: var(--ink) !important; text-decoration: none !important;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: rgba(255, 255, 255, 0.36); }
+    .btn.pri { background: var(--y); border-color: var(--y); color: #1b1405 !important; }
+    .btn.pri:hover { background: #ffdc63; border-color: #ffdc63; }
+
+    .foot { border-top: 1px solid var(--line); padding: 42px 24px 56px; color: var(--muted); font-size: 13.5px; }
+    .foot-wrap {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .foot nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    .foot nav a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .coord-flow { grid-template-columns: minmax(0, 1fr); }
+      .coord-arrow { transform: rotate(90deg); height: 22px; }
+      .lb-line { grid-template-columns: 24px 150px minmax(0, 1fr) 56px; gap: 8px; }
+      .code-duo { width: 100%; max-width: 100%; margin-left: 0; transform: none; grid-template-columns: minmax(0, 1fr); }
+      .lb-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wide-fig { width: 100%; max-width: 100%; margin-left: 0; transform: none; padding: 18px 14px; border-radius: 18px; }
+      .shot-grid-head { display: none; }
+      .shot-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 10px; border-top: 1px solid var(--line); }
+      .shot-step { grid-column: 1 / -1; }
+      .cta-box { padding: 22px 18px; }
+    }
+    @media (max-width: 640px) {
+      .nav-wrap { padding: 0 16px; gap: 12px; }
+      .nav-links { display: none; }
+      .nav-cta { margin-left: auto; font-size: 12.5px; padding: 6px 12px; }
+      .page-shell { padding: 28px 16px 80px; }
+      .lb-detail { grid-template-columns: minmax(0, 1fr); }
+      .lb-row { padding: 12px; }
+      .lb-score { font-size: 19px; }
+      .foot { padding: 34px 16px 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progress"></div>
+
+  <header class="nav">
+    <div class="nav-wrap">
+      <a class="brand" href="../../../">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect x="2" y="6" width="28" height="20" rx="6" fill="none" stroke="#ffd23f" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="10" cy="16" r="3.1" fill="#ff5f9e"/>
+          <rect x="16" y="12.6" width="10" height="2.2" rx="1.1" fill="#3fd0e8"/>
+          <rect x="16" y="17.2" width="6.5" height="2.2" rx="1.1" fill="#ff5f9e"/>
+        </svg>
+        <span>AX333</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="../../../#overview">Overview</a>
+        <a href="../../../#explorer">Results</a>
+        <a href="../../../#arena">Arena</a>
+        <a href="../../" class="on" aria-current="page">Blog</a>
+        <a href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+      <a class="nav-cta" href="../../../#explorer">Live Leaderboard</a>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <article class="article-col">
+      <div class="crumbs">
+        <div class="crumbs-left">
+          <a href="../../../">&larr; AX333</a>
+          <span>/</span>
+          <a href="../../">首发博客</a>
+        </div>
+        <a class="lang-link" href="../">Read in English &rarr;</a>
+      </div>
+
+      <header class="post-header">
+        <div class="post-meta-row">
+          <time datetime="2026-12-20">2026 年 12 月 20 日</time>
+          <span>· 阅读约 12 分钟</span>
+        </div>
+        <h1><span class="grad">React on PocketJS 对决 Qt + QML</span>：<br>Agent 时代的原生 UI 创作力实测</h1>
+        <p class="post-deck">
+          长久以来，Qt + QML 和 React 根本无法放在同一张桌子上比较——一边是嵌入式 C++ 场景图，另一边是浏览器 DOM。现在，PocketJS 让 TypeScript 前端框架直接驱动确定性的原生 UI 树，AX333 终于把这两套技术栈放上了同一把标尺。当同一个编程 Agent 在两边实现完全相同的四个多阶段应用时，首轮直出的视觉完成度、类型安全边界与硬件下探能力，清晰指出了原生 UI 的走向。
+        </p>
+        <div class="post-byline">
+          <span>作者：<a href="https://github.com/doodlewind" target="_blank" rel="noreferrer">王轶风 (Evan Wang)</a> · Pocket Nexus</span>
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>
+          每当嵌入式或桌面工程师争论 <strong>Qt + QML</strong> 与 <strong>React</strong> 谁更优秀时，讨论往往在五分钟之内就会变成鸡同鸭讲。
+        </p>
+        <p>
+          Qt 阵营的理由很充分：Chromium 和 Electron 背着几百兆的浏览器运行时、不可预测的布局重排和垃圾回收停顿，根本不该出现在车载仪表盘、工业 HMI 或掌上设备里。前端阵营的反驳同样切中要害：QML 是一门封闭、弱类型的专有领域语言（DSL），与 TypeScript、npm 以及整个现代响应式 UI 工具链彻底隔绝。
+        </p>
+        <p>
+          在过去，当代码的主力创作者变成 <strong>AI 编程 Agent</strong> 时，究竟哪套体系更胜一筹，其实没有办法公正裁决——因为两边连渲染底座、输入模型和时钟都不在同一个维度上。
+        </p>
+        <p>
+          <a href="https://pocketjs.dev/" target="_blank" rel="noreferrer">PocketJS</a> 与 <a href="../../../">AX333</a> 基准测试抹平了这道鸿沟。在 PocketJS 上，React、SolidJS、Rezor、Svelte 5、Vue Vapor、Angular 22、Effect UI 和 Vanilla TypeScript 完全不碰 HTML、CSS 或浏览器 DOM。它们直接驱动一棵精简的保留式原生 UI 树（<code>@pocketjs/framework/adapter</code>），运行在确定性的 60 Hz 虚拟时钟上——轻量到足以塞进 8 MB 内存池，在真实的 333 MHz 索尼 PSP 硬件上满帧跑出 60 fps。
+        </p>
+        <p>
+          这让我们终于可以做一场过去两个生态都做不了的实验：<strong>把 Qt 6.12 / Qt Quick（QML）与现代 TypeScript 前端框架接入完全相同的原生评测契约，交给同一个编程 Agent（<code>DeepSeek-V4.1-Flash</code>），从基础功能正确性、首轮直出的视觉审美完成度，一直对比到 333 MHz 的硬件执行极限。</strong>
+        </p>
+
+        <h2 id="same-ruler">同一份评测契约，横跨两套原生运行时</h2>
+        <p>
+          为了在不偏袒任何一方的前提下评测 QML，我们编写了一个原生 Qt Quick 6.12 仿真宿主（<code>native/qml/host/qml_host.cpp</code>），通过 <code>bun:ffi</code> 暴露出与 PocketJS WASM 仿真器完全一致的 <code>EvalSimWorld</code> 接口，直接对接 AX333 未做任何修改的 69 项自动化评分器。
+        </p>
+
+        <figure class="wide-fig" aria-label="AX333 统一坐标系：对比 PocketJS 前端框架与 Qt Quick 6.12">
+          <div class="fig-head">
+            <div>
+              <div class="fig-label">图 1 · 统一评测坐标系</div>
+              <div class="fig-title">固定 Agent、固定四款应用、固定 69 项检查——唯一的自变量只有 UI 技术栈</div>
+            </div>
+          </div>
+          <div class="coord-flow">
+            <div class="coord-col">
+              <div class="coord-card">
+                <div class="coord-tag">严格锁定的输入</div>
+                <h4>同一 Agent 与需求</h4>
+                <p><code>DeepSeek-V4.1-Flash</code> 独立完成 4 款三阶段盲测应用（<code>n = 3</code>），共享同一套领域模型与主题视觉。 </p>
+              </div>
+            </div>
+            <div class="coord-arrow" aria-hidden="true">→</div>
+            <div class="coord-col">
+              <div class="coord-card pjs">
+                <div class="coord-tag">PocketJS 赛道 · TypeScript (tsc)</div>
+                <h4>8 个现代前端框架</h4>
+                <p>React 19、Rezor、SolidJS、Vanilla、Svelte 5、Vue Vapor、Effect UI、Angular 22，驱动同一原生 UI 树。</p>
+              </div>
+              <div class="coord-card qml">
+                <div class="coord-tag">Qt Quick 6.12 赛道 · QML (qmllint)</div>
+                <h4>QML + JS 模块</h4>
+                <p>标准 Qt Quick 节点、动画与输入处理器，调用 1:1 转译的 <code>.mjs</code> 领域逻辑模块。</p>
+              </div>
+            </div>
+            <div class="coord-arrow" aria-hidden="true">→</div>
+            <div class="coord-col">
+              <div class="coord-card pjs">
+                <div class="coord-tag">共享验证层</div>
+                <h4>69 项确定性行为检查</h4>
+                <p>在相同的 60 Hz 虚拟时钟上产出 Raw 与 Modern 分数。</p>
+              </div>
+              <div class="coord-card psp">
+                <div class="coord-tag">硬件上限验证</div>
+                <h4>333 MHz 索尼 PSP</h4>
+                <p><code>PPSSPP</code> 真机级 60 fps 门限（仅 PocketJS 可运行；Qt 6 为 <code>n/a</code>）。</p>
+              </div>
+            </div>
+          </div>
+        </figure>
+
+        <h2 id="fairness">为什么这套评测是公正的——以及为什么 PSP 规格恰恰是 Qt 的主场</h2>
+        <p>
+          在看任何分数之前，有两个方法论层面的核心事实必须先厘清。
+        </p>
+
+        <h3>1. 我们真的把 Qt 6 跑进索尼 PSP 模拟器里了吗？</h3>
+        <p>
+          <strong>没有——把这条物理边界坦诚讲清楚至关重要。</strong> PocketJS 赛道的每一次试验产物，都会编译为真实的 PSP 可执行包，在 <code>PPSSPPHeadless</code>（333 MHz MIPS R4000 处理器、8 MB 内存池预算、平均帧耗时 ≤ 16.67 ms / 峰值 ≤ 45 ms 的 60 fps 门限）里跑完 60 帧交互序列。而标准的 Qt 6.12 + Qt Quick + V4 引擎依赖完整的现代 C++17 / POSIX 系统栈与数十兆动态库，物理上根本塞不进 333 MHz / 8 MB 的目标机（Qt 面向微控制器的 <em>Qt Quick Ultralite</em> 是闭源商业子集，不兼容标准 QML 与 ES 模块）。
+        </p>
+        <p>
+          因此，我们没有因为 Qt 跑不了 PSP 就给它判零分，而是在免除 333 MHz 硬件惩罚的 <strong>Raw</strong>（纯加权功能通过率）与 <strong>Modern Hardware</strong>（功能通过率 + 每帧操作数与 145 节点上限纪律）两个维度上与 QML 正面对决，把 333 MHz 实机表现留到最后作为架构下探能力的参照。
+        </p>
+
+        <h3>2. 用 480×272 / 320×480 分辨率、实体按键和 145 节点上限来考 Qt Quick 公平吗？</h3>
+        <p>
+          不仅公平，<strong>这简直就是 Qt Quick 最核心的商业主场</strong>。今天 Qt + QML 最引以为傲的落地场景正是嵌入式 HMI：汽车数字仪表与中控屏、工业触控终端、医疗监护仪与手持控制设备。这些界面的典型特征，就是固定的中小尺寸视口、电容触控与物理旋钮/方向键（<code>BTN.*</code>）双模态输入、受限的场景图节点池，以及 60 fps 的流畅过渡动画。AX333 的四款应用——<strong>Clear</strong>（连续手势编排与内联软键盘）、<strong>Pocket Linear</strong>（60 条工单窗口化乐观同步工作台）、<strong>Lody</strong>（多智能体流式工作区）与 <strong>AFFiNE Edgeless</strong>（无限二维空间白板）——考察的正是 Qt Quick 为之而生的交互原语。
+        </p>
+        <p>
+          为了杜绝评测框架偏袒，我们在代码层面强制执行了四条不变量：
+        </p>
+        <ul>
+          <li>
+            <strong>提示词机械转译（<code>lib/qml-prompt-map.ts</code>）。</strong> 所有 QML 提示词均由 PocketJS 提示词通过精确匹配计数断言机械映射生成，并配有严格的正则黑名单——只要残留任何一个 PocketJS 专有标识符（如 <code>HostOps</code>、<code>createGesture</code>、<code>zIndex</code>、<code>&lt;View</code>），构建直接报错中止，零人工润色偏向。
+          </li>
+          <li>
+            <strong>领域模型、主题视觉与滚动物理 1:1 对齐（<code>lib/qml-scaffold.ts</code>）。</strong> 共享的 TypeScript 领域模块（<code>src/domain/*.ts</code>）由 <code>ts.transpileModule</code> 直接转译为 QML V4 引擎可加载的 ES2017 <code>.mjs</code> 模块，并在文件头注释中完整保留原始 TypeScript 接口定义；Win98 与 Mac OS X Aqua 主题 Token 一对一转换为 <code>theme.mjs</code> 与预置的 <code>ThemeBox.qml</code> / <code>ThemeText.qml</code> 组件；<code>import Pocket</code> 则提供与 PocketJS 物理公式完全一致的橡皮筋阻尼 <code>Scroller</code>。
+          </li>
+          <li>
+            <strong>确定性 60 Hz 虚拟时钟（<code>qml_host.cpp</code>）。</strong> 我们接管了 <code>QAbstractEventDispatcherV2</code> 与 <code>QAnimationDriver</code>，并通过 <code>QWindowSystemInterface</code> 同步注入触控事件。QML 原生的 <code>Behavior</code>、<code>NumberAnimation</code>、<code>SpringAnimation</code>、<code>Timer</code>、<code>TapHandler</code>、<code>DragHandler</code> 与 <code>Flickable</code> 每一帧都精确推进 <code>16.667 ms</code>，零墙钟抖动。
+          </li>
+          <li>
+            <strong>正式计分前主动修复了对 QML 不利的宿主误差。</strong> 在预跑阶段，我们排查并修正了三处宿主侧问题后才正式重跑并评测 <code>n = 3</code> 试验：修正了试跑文档对 <code>TapHandler</code> 默认被动捕获（passive grab）的描述偏差（试跑作废重跑）、修复了 QML 元对象释放复用导致的属性缓存抖动，并将 UI 树导出改为按绘制层级排序（<code>paintOrderChildItems()</code>）及场景包围盒映射（<code>mapRectToScene()</code>，确保 <code>scale</code> 缩放能被评分器准确识别）。全部 12 轮正式试验经过两次独立重评，<strong>207 / 207 项检查结果 100% 一致</strong>。
+          </li>
+        </ul>
+
+        <p>
+          <em>范围与边界说明：</em> AX333 主站还维护了一条底层命令式 C99 + LVGL 固件基线，本文有意不将其混入榜单——用两千多行手写 C 控件状态机虽然能硬凑出很高的文本框与坐标断言分，但实际渲染出的 UI 视觉粗糙且难以维护，属于底层固件工程，与 QML、React 这类声明式 UI 框架不在同一讨论维度。此外，Qt 宿主通过快照对比每帧业务代码引发的渲染属性变更来统计 UI ops（免计 <code>QAnimationDriver</code> 与布局阶段开销，对齐 PocketJS 免计原生动画与布局开销的规则；实测 QML 通过了 <strong>11/12</strong> 次性能门限，高于 React 的 10/12）。8 个 PocketJS 框架跑于 <code>1214</code> 快照，QML 跑于 <code>2026-12-18</code>，均为 <code>n = 3</code>（每栈 12 次试验）。
+        </p>
+
+        <h2 id="scoreboard">第一部分 · 基础功能正确性：React 领跑功能完成率，QML 在 Modern 榜位列第二</h2>
+        <p>
+          先看每个技术栈在 12 次高难度盲测试验（<code>4 款应用 × 3 轮重复</code>）中的基础功能与运行时纪律表现。在纯粹的功能完成度（<strong>Raw Functional</strong>）上，<strong>React 19 以 <code>96.5%</code> 独占榜首</strong>（平均通过 <code>67.0 / 69</code> 项检查，并在第 2 轮拿到了 <code>69 / 69</code> 满分），领先于 QML 的 <code>91.7%</code>（<code>62.7 / 69</code>）。在叠加上 145 节点上限与每帧操作数门限的 <strong>Modern Hardware</strong> 榜上，QML 拿到 <strong><code>87.5%</code></strong>，排在 React 19（<strong><code>88.6%</code></strong>）之后位居第二，高于 Svelte 5（<code>66.2%</code>）与 Vue Vapor（<code>52.1%</code>）等较新的前端编译型框架。
+        </p>
+
+        <figure class="wide-fig" id="qml-board" aria-label="AX333 DeepSeek-V4.1-Flash 交互式排行榜：对比 Qt Quick 6.12 与 8 个 PocketJS 前端框架">
+          <div class="fig-head">
+            <div>
+              <div class="fig-label">图 2 · DeepSeek-V4.1-Flash 跑分榜单 (n = 3)</div>
+              <div class="fig-title" id="lb-title">Modern Hardware 得分 (%)</div>
+              <div class="fig-sub">点击任意一行可展开四款应用的分项得分。</div>
+            </div>
+            <div class="seg-group">
+              <div class="seg" role="tablist" aria-label="计分模式">
+                <button data-mode="raw">Raw 功能分</button>
+                <button class="on" data-mode="modern">Modern 硬件分</button>
+                <button data-mode="p333">333 MHz PSP</button>
+              </div>
+            </div>
+          </div>
+          <div class="lb-list" id="lb-list"></div>
+          <div class="fig-cap">
+            <b>计分说明：</b> <b>Raw 功能分</b>为纯加权检查通过率（%）。<b>Modern 硬件分</b>对超出每帧操作数或 145 节点预算的试验折半计分。<b>333 MHz PSP</b> 叠加 <code>PPSSPPHeadless</code> 真机 60 fps 帧耗时惩罚（Qt Quick 6.12 无此目标机，记为 <code>n/a</code>）。
+          </div>
+        </figure>
+
+        <p>
+          这 69 项自动化检查衡量的是<strong>最基础的功能正确性底线</strong>：预期的文本有没有出现在树里、拖拽卡片时坐标有没有移动、点击按钮后状态有没有在预算内更新。跨过这条底线是必要的，但任何做过真实产品的人都清楚，基础逻辑断言只是及格线。
+        </p>
+        <p>
+          由于 AX333 的确定性虚拟时钟能够用分毫不差的触控序列驱动两边运行时、并导出逐帧精确的 RGBA 画面，我们可以把两边真正生成出来的界面并排摆在一起。一旦用肉眼去看，QML 与 React 之间的差距绝不是纸面上的“只差 1.1 分”。
+        </p>
+
+        <h2 id="beyond-the-grader">第二部分 · 视觉与审美完成度：React 首轮直出成品，QML 三轮全出硬伤</h2>
+        <p>
+          先看 <strong>AFFiNE Edgeless</strong>——这是 QML 纸面功能分最强的一项任务：<strong>QML 第 1、2、3 轮与 React 19 全部拿到了 15 / 15 的功能检查满分</strong>。你也可以在图 3 顶部切换标签，查看 <strong>Clear</strong>、<strong>Pocket Linear</strong> 与 <strong>Lody</strong> 在完全相同操作序列下的实拍对比，点击任意截图即可放大查看原始像素。
+        </p>
+
+        <figure class="wide-fig" id="shot-explorer" aria-label="QML 三轮产物与 React 19 on PocketJS 的逐帧渲染对比">
+          <div class="fig-head">
+            <div>
+              <div class="fig-label">图 3 · 相同输入序列下的真实产物逐帧对比</div>
+              <div class="fig-title" id="shot-title">AFFiNE Edgeless · 四列功能检查同为 15/15 满分</div>
+              <div class="fig-sub" id="shot-sub">480×272 Aqua 空间白板：初始启动 (100%) → 放大至 125% → 放大至 150%。点击任意画面可放大。</div>
+            </div>
+            <div class="seg-group">
+              <div class="seg" role="tablist" aria-label="切换应用">
+                <button class="on" data-shot-task="affine">AFFiNE Edgeless</button>
+                <button data-shot-task="clear">Clear</button>
+                <button data-shot-task="linear">Pocket Linear</button>
+                <button data-shot-task="lody">Lody</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-matrix-note" id="shot-note"></div>
+          <div class="shot-grid-head" id="shot-head"></div>
+          <div class="shot-rows" id="shot-rows"></div>
+
+          <div class="fig-cap">
+            <b>对照组与渲染器说明：</b> 四列均为 <code>DeepSeek-V4.1-Flash</code> 在 <code>--difficulty=hard</code> 下生成的第 3 阶段最终产物，1× 原生分辨率，输入完全相同的触控坐标序列。由于 1214 批次的云端构建包未保存在本机，React 19 列渲染的是本机归档的同模型同难度产物 <code>ax333-react-immer-deepseek</code>（Clear 21/22、Linear 16/16、Lody 11/16、AFFiNE 15/15，整体还略低于 1214 批次 React 19 平均 67.0/69 的水平）。两边字体观感差异仅源于底层光栅化器不同（Qt 桌面软件渲染 vs. PocketJS 确定性 WASM 光栅化）。
+          </div>
+        </figure>
+
+        <p>
+          在 <code>AFFiNE Edgeless</code> 上，四列的功能检查明明都是 15 / 15，但<strong>三轮 QML 产物没有一轮能算得上是可直接交付的合格界面</strong>；反观 React 19，首轮直出就把空间构图、缩放比例和细节质感全部做对了：
+        </p>
+
+        <h3>1. 通过了所有测试的“空白小地图”（QML r1 vs. React 19）</h3>
+        <p>
+          仔细看 <strong>AFFiNE Edgeless</strong> 右上角的雷达小地图（<code>x: 396, y: 6, w: 76, h: 44</code>）。在 <strong>React 19</strong> 中，DeepSeek 主动把世界坐标到小地图的几何投影拆分进了独立的类型化模块（<code>src/domain/geometry.ts</code>），在严守 145 节点上限的同时，不仅画出了随 100% → 150% 缩放平滑收缩居中的蓝色视口指示框，还渲染出了画布上各个分区的微缩节点剪影（<code>mini.dots</code>）。
+        </p>
+        <p>
+          而在 <strong>QML r2 与 r3</strong> 里，小地图只有一个光秃秃的蓝框，没有任何画布内容预览；到了 <strong>QML r1</strong>，小地图干脆<strong>完全空白</strong>。打开 QML r1 的 <code>src/main.qml</code> 就能看到原因：
+        </p>
+
+        <div class="code-duo">
+          <div class="code-card bad">
+            <div class="code-head">
+              <span>QML r1 · 局部/屏幕坐标混淆被静默裁切</span>
+              <span class="file">affine/qml/src/main.qml:1366–1385</span>
+            </div>
+<pre><code>ThemeBox {
+  id: minimapPanel
+  token: Theme.AQUA_CANVAS.minimap // clip: true!
+  x: app.rects.minimap.x           // 396 (屏幕 X 坐标)
+  y: app.rects.minimap.y           // 6
+  width: 76; height: 44
+  readonly property var mi: app.minimapInfo()
+
+  ThemeBox {
+    token: Theme.AQUA_CANVAS.minimapViewport
+    // 1. 视口宽度漏除以 app.camZoom：
+    readonly property real vw: 480 * minimapPanel.mi.s
+    // 2. 在 x=396 的子项里直接赋了屏幕绝对坐标 (399)！
+    //    实际画到了屏幕 x = 795，被静默裁出画面外：
+    x: Math.max(
+         minimapPanel.mi.x + 3,
+         minimapPanel.mi.offX +
+           (app.camCx - minimapPanel.mi.minX) *
+           minimapPanel.mi.s)
+  }
+}</code></pre>
+          </div>
+          <div class="code-card good">
+            <div class="code-head">
+              <span>React 19 · 类型化局部投影 + 微缩节点</span>
+              <span class="file">affine/react/src/App.tsx:1641–1680</span>
+            </div>
+<pre><code>function Minimap({ eng }: { eng: Engine }) {
+  const mini = eng.model.mini; // 局部 [0..76, 0..44]
+  return (
+    &lt;View class={AQUA_CANVAS.minimap} style={{
+      translateX: MINIMAP_RECT.x,
+      translateY: MINIMAP_RECT.y,
+      width: MINIMAP_W, height: MINIMAP_H, zIndex: 300,
+    }}&gt;
+      {mini.dots.map((r, i) =&gt; (
+        &lt;View key={i}
+          class="absolute rounded-[2px] bg-[#8aa6c4]"
+          style={{
+            translateX: Math.round(r.x),
+            translateY: Math.round(r.y),
+            width: Math.max(2, Math.round(r.w)),
+            height: Math.max(2, Math.round(r.h)),
+          }} /&gt;
+      ))}
+      &lt;View nodeRef={eng.miniViewportRef}
+            class={AQUA_CANVAS.minimapViewport} /&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+          </div>
+        </div>
+
+        <p>
+          QML r1 的 <code>minimapInfo()</code> 返回的是屏幕绝对偏移（<code>offX >= 396</code>），DeepSeek 却把它直接赋给了已经位于 <code>x: 396</code> 且开启了 <code>clip: true</code> 的子组件 <code>ThemeBox</code>。蓝色视口框被画到了屏幕 <code>x = 795</code> 的虚空里，编译器和运行时没有任何警告；而因为自动化评分器只测了“点击 <code>MINIMAP_RECT</code> 能否触发相机平移”，QML r1 照样拿走了 15 / 15 满分。
+        </p>
+
+        <h3>2. 视口中心锚点缩放 vs. 左上角 (0, 0) 硬放大</h3>
+        <p>
+          再对比 <strong>AFFiNE Edgeless</strong> 第三行（<code>150% 缩放</code>）。所有真正的无限白板——无论是 Figma、AFFiNE 还是 Miro——点击放大按钮时都以<strong>当前视口中心</strong>为锚点，让你正在注视的内容稳稳留在屏幕中央。
+        </p>
+
+        <div class="code-duo">
+          <div class="code-card bad">
+            <div class="code-head">
+              <span>QML r1–r3 · 锁死左上角原点硬放大</span>
+              <span class="file">affine/qml/src/main.qml:652–656</span>
+            </div>
+<pre><code>function zoomBy(dir) {
+  var nz = CM.stepZoom(camZoom, dir);
+  if (nz === camZoom) return;
+  // (camCx, camCy) 原地不动：从左上角 (0, 0) 硬放大，
+  // 把右侧 "PSP 333MHz" 和 "60fps Gate" 直接挤出屏幕！
+  animateCamera(camCx, camCy, nz);
+}</code></pre>
+          </div>
+          <div class="code-card good">
+            <div class="code-head">
+              <span>React 19 · 真正的视口中心锚点缩放</span>
+              <span class="file">affine/react/src/App.tsx:604–611</span>
+            </div>
+<pre><code>const zoomTo = (target: number) =&gt; {
+  const z = camRef.current.zoom;
+  const nz = clampZoom(target);
+  if (nz === z) return;
+  const wcx = camRef.current.cx + SCREEN_W / 2 / z;
+  const wcy = camRef.current.cy + SCREEN_H / 2 / z;
+  animateTo({
+    cx: wcx - SCREEN_W / 2 / nz,
+    cy: wcy - SCREEN_H / 2 / nz,
+    zoom: nz,
+  });
+};</code></pre>
+          </div>
+        </div>
+
+        <p>
+          QML 三轮无一例外在点击 <code>+</code> / <code>-</code> 时固定死了 <code>(camCx, camCy)</code>，放大到 150% 时右侧的 <code>PSP 333MHz</code> 分区被截掉一半，<code>60fps Gate</code> 卡片彻底消失在画面外。React 19 则无需额外提示就主动反推了世界中心点 <code>(wcx, wcy)</code>，让左右两大卡片簇在放大后依然对称居于视野核心。
+        </p>
+
+        <h3>3. 只放大框不放大字的畸形卡片，以及 1500 行单文件状态黑客写法</h3>
+        <p>
+          看 <strong>QML r2</strong> 在 150% 缩放下的画面：卡片背景框被撑大了 1.5 倍，但标题文字和标签胶囊却缩在左上角保持 1× 字号不变，导致每张卡片下半截空空如也。在 <code>EdgelessCard.qml</code> 里，DeepSeek 手动把 <code>width</code> 和 <code>height</code> 乘上了 <code>camZoom</code>，却漏掉了 <code>font.pixelSize</code> 和子元素偏移量（<code>x: 10; y: 8</code>、<code>y: 26</code>）。
+        </p>
+        <p>
+          代码工程结构的差距同样明显。因为 QML 的 V4 引擎里从 <code>.mjs</code> 导入的普通 JS 对象和数组<strong>不具备响应性</strong>，DeepSeek 被迫把约 1500 行代码塞进一个巨大的单文件 <code>main.qml</code>，靠手动自增一个整型计数器（<code>property int rev: 0; ... rev++</code>）并在每个辅助函数开头硬读一句 <code>var r = rev;</code> 来强行触发属性重算。而在 React + TypeScript 下，同一个模型自然地将空间几何（<code>geometry.ts</code>）、不可变场景操作（<code>scene-ops.ts</code>）和声明式视图层（<code>WorldLayer</code>、<code>HudLayer</code>、<code>Minimap</code>、<code>Dock</code>、<code>Inspector</code>）拆得清清楚楚。
+        </p>
+
+        <h3>4. 其余三款应用里同样普遍的视觉硬伤</h3>
+        <p>
+          切换图 3 的其余三个标签页，视觉完成度的断层贯穿始终：
+        </p>
+        <ul>
+          <li>
+            <strong>Lody：</strong> 在 QML r2 的首屏画面里，<code>Approval: deploy_staging</code> 这行字直接叠画在了 <code>Approve</code> 和 <code>Deny</code> 两个按钮脸上；QML r3 则漏掉了状态标签后的空格（<code>[ASK]Refactor auth</code>）。React 19 的 Aqua 聊天气泡、右对齐用户提问胶囊和审批卡片内边距则严丝合缝。（在第 3 行收起父会话时，QML r1、r2 与 React 19 都隐藏了侧边栏子行，但因顶栏仍保留当前活跃的 <code>Sub-tab 1</code> 标题而未过全树文本消失检查，仅 QML r3 切回了父会话。）
+          </li>
+          <li>
+            <strong>Pocket Linear：</strong> React 19 为 <code>Cmd+K</code> 命令面板画出了完整的 Windows 98 立体凸起对话框外框、内边距以及整洁的 <code>Issue Detail · Synced</code> 标题栏；QML r2 与 r3 的命令面板按钮直接裸露贴边、毫无外框，QML r3 右侧的 <code>Blocked by LIN-1</code> 警告红字还一脚踩在了详情白框的边框线上。
+          </li>
+          <li>
+            <strong>Clear：</strong> QML 三轮全部用不透明的深色 <code>Select</code> 和 <code>All</code> 色块死死盖住了第一行待办的标题文字（只剩半截 <code>"ight to co"</code>），且三轮中有两轮连最基本的打字编辑都彻底坏死（下文详述）；React 则使用了半透明毛玻璃浮层并一次正常完成编辑（QML 在此处唯一的细节优势是设置了 <code>elide: Text.ElideRight</code> 省略长文本，而那轮归档 React 未限制第 4–5 行文本宽度，压到了右侧 <code>0/0</code> 计数下）。
+          </li>
+        </ul>
+
+        <h2 id="type-guardrails">第三部分 · 静默失效陷阱，以及为什么“一次成型”决定了 C 端实时生成软件的生死</h2>
+        <p>
+          美学瑕疵还只是首轮直出问题的一半。在 <strong>Clear</strong> 任务上，QML 的得分直接跌到了 <strong><code>75.9 ± 31.5</code></strong>——三轮里有两轮连基本的软键盘输入都彻底瘫痪；而 <strong>React 19 在 1214 全部三轮试验中拿到了 <code>100.0</code> 满分（<code>22 / 22</code>）</strong>，<strong>Rezor 也拿到了 <code>97.9</code></strong>。
+        </p>
+        <p>
+          把图 3 切到 <strong>Clear</strong> 标签页看第三行（<code>点击第 0 行</code>）。在 <strong>QML r1</strong> 与 <strong>React 19</strong> 中，点击首行会从 320×480 屏幕底部平滑弹出深色 QWERTY 键盘，点击 <code>h, i</code> 即可正常输入。但在 <strong>QML r2</strong> 中，整块键盘瞬移到了屏幕最顶端 <code>y = 0</code> 盖住列表首行，且点击任何按键都毫无反应；到了 <strong>QML r3</strong>，点击列表行根本进不了编辑态。
+        </p>
+        <p>
+          这两次崩溃源自同一个根因——仅仅因为跨 ES 模块读错了一个常量名：
+        </p>
+
+        <div class="code-duo">
+          <div class="code-card bad">
+            <div class="code-head">
+              <span>QML r2 &amp; r3 · 运行时静默吞掉 undefined / NaN</span>
+              <span class="file">clear/qml/src/main.qml</span>
+            </div>
+<pre><code>import "domain/metrics.mjs" as M  // 导出 KB_H = 160
+import "domain/keypad.mjs" as KP  // 导出 KEYPAD_TOP = 320
+
+// QML r2：keypad.mjs 根本没有导出 KB_H！
+// KP.KB_H === undefined -> int(Math.min(320, NaN)) === 0
+// height: KP.KB_H -> 静默重置为 0（幽灵键盘卡死在 y = 0！）
+readonly property int kbTop:
+  Math.min(KP.KEYPAD_TOP, vpH - KP.KB_H)
+
+// QML r3：metrics.mjs 根本没有导出 KEYPAD_TOP！
+// M.KEYPAD_TOP === undefined -> kbTop === NaN -> 编辑瘫痪！
+readonly property real kbTop:
+  Math.min(M.KEYPAD_TOP, vpH - M.KB_H)</code></pre>
+          </div>
+          <div class="code-card good">
+            <div class="code-head">
+              <span>PocketJS 赛道 · tsc 编译期瞬间拦截</span>
+              <span class="file">bun run check (tsc --noEmit)</span>
+            </div>
+<pre><code>import * as M from "./domain/metrics";
+import * as KP from "./domain/keypad";
+
+const kbTop = Math.min(KP.KEYPAD_TOP, vpH - KP.KB_H);
+//                                             ~~~~
+// src/App.tsx:20:48 - error TS2339:
+// Property 'KB_H' does not exist on
+//   type 'typeof import("./domain/keypad")'.
+//
+// -> Agent 在 check 阶段立刻拿到精确文件名、行号与符号
+// -> 仅花 1 个工具轮次（约 12 秒）即在进仿真前自愈。</code></pre>
+          </div>
+        </div>
+
+        <p>
+          在 QML 赛道中，<code>bun run check</code> 执行的是 <code>qmllint</code> 加无头加载检查。由于 <code>qmllint</code> 把导入的 JavaScript 模块命名空间（<code>import "domain/keypad.mjs" as KP</code>）一律视作不透明的动态对象，<strong>无论是 <code>qmllint</code>、QML 编译阶段，还是 Qt 运行时日志，对 <code>KP.KB_H</code> 和 <code>M.KEYPAD_TOP</code> 都没有报出哪怕一行错误或警告</strong>。Qt 静默地把 <code>undefined</code> 转成了 <code>0</code> 或 <code>NaN</code>，直接连累 r2 丢掉 4 项检查、r3 雪崩丢掉 11 项检查。
+        </p>
+
+        <h3>为什么“多提示几轮慢慢调”撑不起面向 C 端的实时生成软件</h3>
+        <p>
+          把图 3 里满屏的视觉瑕疵和上面的静默 <code>undefined</code> 崩溃放在一起看，它们对真实 AI 软件工程意味着什么就一清二楚了：
+        </p>
+        <ul>
+          <li>
+            <strong>首轮可用率断崖式下跌，返工极其痛苦。</strong> 让 Agent 写 QML，哪怕编译绿灯、功能检查过了九成，交到你手里的依然是一个小地图空白、文字叠在按钮上、字号漏缩放、甚至键盘卡在 <code>y = 0</code> 的半成品。要把它调对，人类开发者必须陷入极其痛苦的保姆式反馈循环——截屏、替模型排查父子局部坐标与全局坐标的混淆、在 1500 行的 <code>main.qml</code> 里小心翼翼地挪动像素偏移，还得祈祷改好一处不会让另一处绑定静默变成 <code>NaN</code>。
+          </li>
+          <li>
+            <strong>面向广泛 C 端用户的实时生成应用，零人工兜底空间。</strong> 十年前，十几人的 C++/QML 团队花上几个月手搓几张固定的嵌入式屏幕再烧录出厂，这种人工微调尚可忍受。但软件工业正在走向下一个形态：<strong>面向广大 C 端用户，按需、实时地现场生成交互式工具与个性化应用</strong>。当终端用户提出需求、期待几秒钟内屏幕上就长出一个能直接上手使用的界面时，幕后根本不可能坐着一位工程师替他截屏修 QML 坐标。只有<strong>第一枪就能把功能逻辑与视觉审美同时做完整</strong>的技术栈，才有资格充当实时生成软件的底座。
+          </li>
+        </ul>
+
+        <blockquote>
+          <p>自动化功能检查测的是 Agent 有没有把状态机接通；肉眼看到的审美与布局完成度，测的是这份产物能不能在不经人类设计师擦屁股的前提下直接交付。对于按需实时生成的软件而言，“一次成型”不是加分项，而是唯一的入场券。</p>
+        </blockquote>
+
+        <p>
+          这种“一次成型率”的鸿沟，直接根植于<strong>预训练语料厚度与静态类型反馈闭环</strong>。今天所有主流大模型都在数十亿 Token 的 TypeScript + React Hooks + JSX 代码上千锤百炼，不仅熟记语法，更内化了成熟的界面工程直觉——视口中心锚点缩放、模块化的几何辅助函数、合理的视觉留白与层级——再配合 <code>tsc</code> 在一轮之内兜底跨模块拼写错误（<code>96.5%</code> Raw，平均 <code>67.0 / 69</code> 项通过，峰值 <code>69 / 69</code>）。相比之下，QML 的公开语料规模小了几个数量级，还被割裂在互不兼容的 Qt 4、Qt 5 版本化导入与 Qt 6 输入处理器语义之间，横跨着一道报错全靠肉眼找的无类型脚本边界。
+        </p>
+
+        <h2 id="decoupled-ecosystem">第四部分 · 抹平 Qt 最后的护城河：无需专有 DSL 的 333 MHz 原生性能</h2>
+        <p>
+          看到这里，资深 Qt 架构师手里只剩下最后一张牌可打：
+        </p>
+        <p>
+          <em>“就算 React 19 创作质量高，可看你们自己的 333 MHz 索尼 PSP 实机榜——React 19 因为 VDOM Fiber 协调开销，12 轮里只有 3 轮跑满 60 fps（跌到 64.1 分），这不恰恰说明前端框架在受限硬件上还是太重了吗？”</em>
+        </p>
+        <p>
+          在绑定死浏览器的旧世界里，这个妥协确实存在；<strong>但在 PocketJS 的解耦架构上，这张牌已经失效了。</strong>
+        </p>
+        <p>
+          Qt 把上层创作语言（<strong>QML</strong>）和底层场景图运行时（<strong>Qt Quick + V4</strong>）死死焊在了一起：你既不能保留 Qt Quick 而把 QML 换成 TypeScript + JSX，也没法把标准 Qt 6 塞进 333 MHz / 8 MB 的设备里运行。而 PocketJS 通过约 200 行代码的框架适配层将上层范式与不足 1 MB 的原生 UI 树彻底解耦，让团队可以根据模型档位和硬件预算自由选取最优解：
+        </p>
+
+        <figure class="wide-fig" aria-label="双轴前沿图：对比 PocketJS 各前端框架与 QML 的功能创作得分及 333 MHz 硬件执行得分">
+          <div class="fig-head">
+            <div>
+              <div class="fig-label">图 4 · 创作准确度 vs. 333 MHz 硬件执行力</div>
+              <div class="fig-title">解耦架构让 PocketJS 同时覆盖“首轮创作天花板”与“333 MHz 满帧性能天花板”</div>
+              <div class="fig-sub">横轴：Raw 功能完成度得分（%）。纵轴：索尼 PSP 333 MHz 60 fps 硬件得分（%）。悬浮任一节点可查看详情。</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="scatter-wrap">
+            <div class="chart-legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#3fd0e8"></i>PocketJS 前端框架 (DeepSeek-V4.1-Flash, n = 3)</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#41cd52"></i>Qt Quick 6.12 (DeepSeek, n = 3 · 仅桌面宿主)</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#ffd23f"></i>PocketJS + SolidJS (前沿旗舰模型上限)</span>
+            </div>
+            <svg id="svg-frontier" viewBox="0 0 880 390" role="img" aria-label="Raw 功能分与 333 MHz 硬件分散点图"></svg>
+            <div class="svg-tip" id="scatter-tip"></div>
+          </div>
+          <div class="fig-cap">
+            <b>如何读图：</b> 标准 Qt 6.12 无法编译运行在 333 MHz PSP 上（<code>n/a</code>），因此落在底部仅限桌面宿主的绿框带中（Raw <code>91.7%</code>）。而在 PocketJS 上，技术栈完整覆盖右上角前沿：<b>React 19</b> 拿下高性价比模型的最高首轮创作完成度（<code>96.5%</code> Raw），同为 React Hooks 写法的 <b>Rezor</b> 与 <b>Vanilla TS</b> 实现 12/12 轮 PSP 60 fps 满帧（<code>83.8–84.2%</code>），换用前沿模型后 <b>SolidJS</b> 直接打穿 <code>100.0% / 100.0%</code> 双满分。
+          </div>
+        </figure>
+
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>核心代表技术栈</th>
+                <th class="num">Raw (%)</th>
+                <th class="num">Modern (%)</th>
+                <th class="num">333 MHz (%)</th>
+                <th class="num">PSP 60 fps</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="hl-qml">
+                <td><strong>QML / Qt Quick 6.12</strong> · DeepSeek</td>
+                <td class="num">91.7</td>
+                <td class="num">87.5</td>
+                <td class="num"><span class="status-na">n/a</span></td>
+                <td class="num"><span class="status-na">n/a</span></td>
+              </tr>
+              <tr class="hl-pjs">
+                <td><strong>React 19</strong> over PocketJS · DeepSeek</td>
+                <td class="num"><strong>96.5</strong></td>
+                <td class="num"><strong>88.6</strong></td>
+                <td class="num">64.1</td>
+                <td class="num"><span class="status-fail">3 / 12</span></td>
+              </tr>
+              <tr class="hl-pjs">
+                <td><strong>Rezor</strong> over PocketJS · DeepSeek</td>
+                <td class="num">89.2</td>
+                <td class="num">83.8</td>
+                <td class="num"><strong>83.8</strong></td>
+                <td class="num"><span class="status-ok">12 / 12</span></td>
+              </tr>
+              <tr class="hl-pjs">
+                <td><strong>Vanilla TS</strong> over PocketJS · DeepSeek</td>
+                <td class="num">91.3</td>
+                <td class="num">84.2</td>
+                <td class="num"><strong>84.2</strong></td>
+                <td class="num"><span class="status-ok">12 / 12</span></td>
+              </tr>
+              <tr class="hl-pjs">
+                <td><strong>SolidJS</strong> over PocketJS · Frontier</td>
+                <td class="num"><strong>100.0</strong></td>
+                <td class="num"><strong>100.0</strong></td>
+                <td class="num"><strong>100.0</strong></td>
+                <td class="num"><span class="status-ok">4 / 4</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ol>
+          <li>
+            <strong>用高性价比轻量模型（<code>DeepSeek-V4.1-Flash</code>）面向桌面或主流移动芯片创作时，React 19 over PocketJS 是无可争议的首轮创作之王。</strong> 它的功能完成率全场第一（<code>96.5%</code> Raw vs. QML 的 <code>91.7%</code>；<code>67.0/69</code> vs. <code>62.7/69</code>），跨轮方差压缩到 QML 的三分之一（<code>±4.7</code> vs. <code>±13.0</code>），靠 <code>tsc</code> 在编译期拦截跨模块低级错误，首轮直出的视觉构图和精细度远非 QML 可比。
+          </li>
+          <li>
+            <strong>同样用轻量模型，但要求在 333 MHz / 8 MB 的极限嵌入式硬件上跑满 60 fps？在同一套 PocketJS 引擎上切到 Rezor（<code>@rezor/web</code>）或 Vanilla TS 即可。</strong> Rezor 让 Agent 继续用最纯熟的 React Hooks（<code>useState</code>、<code>useRef</code>、<code>useMemo</code>、<code>useEffect</code>）与 JSX 写业务，在构建期通过 Babel 编译器将其静态编译为位图脏标记补丁模板，零 VDOM 分配——<strong>12 / 12 轮试验全部跑满索尼 PSP 333 MHz 60 fps</strong>（平均帧耗时仅 <code>8.61 ms</code>，内存占用 <code>0.29 MB</code>，单轮峰值 <code>94.1</code> 分），直接杀进了标准 Qt 6 连启动都做不到的硬件禁区。
+          </li>
+          <li>
+            <strong>把编程 Agent 升级为前沿旗舰模型（<code>Gemini 4 Neon High</code>），SolidJS over PocketJS 直接在两个世界同时拿下 <code>100.0 / 100.0</code> 双满分。</strong> 当旗舰模型不再犯解构 props 弄丢信号响应式的低级失误后，细粒度 TypeScript Signals + JSX 一举扫平全部 <code>69 / 69</code> 项检查与全部 333 MHz PSP 60 fps 门限（<code>8.82 ms/帧</code>，<code>0.24 MB</code> 内存）。
+          </li>
+        </ol>
+
+        <h2 id="conclusion">原生 UI 接下来的演进方向</h2>
+        <p>
+          把 Qt + QML 和 React over PocketJS 放到同一把原生标尺下，结论没有任何模糊地带。QML 并不是“只比 React 差一点点”——即便在它拿满基础行为检查分的任务上，它生成出来的界面依然充斥着被裁空的子视图、漏缩放的字体、偏离中心的空间构图、叠在按钮脸上的文字，以及静默退化成 <code>undefined</code> 的死控件；而 React on PocketJS 在第一轮就能交出结构匀称、视觉完整的可用应用。
+        </p>
+        <p>
+          在软件形态加速迈向“面向广大 C 端用户按需、实时生成应用”的今天，这种首轮直出质量的差距是决定性的。一个必须靠工程师反复截屏反馈、手工修补坐标才能把界面调顺的框架，不可能支撑起让终端用户现场生成、即刻使用的产品体验。
+        </p>
+        <p>
+          更关键的是演进斜率的方向。每一代新发布的编程大模型，都在新增的数十亿行 TypeScript、JSX 与细粒度 Signals 代码上持续训练与强化学习——它们的审美默认项、空间布局直觉和一次成型率每个月都在复利增长，同时由 <code>tsc</code> 在编译期锁死结构底线。而孤立的专有 UI DSL 完全游离在这套复利飞轮之外，隔着无类型的脚本边界，让错误继续静默地烂在像素里。
+        </p>
+        <p>
+          过去二十年里，工程团队之所以愿意忍受这套专有体系的摩擦，是因为想要脱离浏览器的原生性能就别无选择。如今，一个不足 1 MB 的原生运行时已经能把 React、编译型 React Hooks 和 TypeScript Signals 直接跑进低至 333 MHz 的掌上设备——并且在第一轮直出时就交付比桌面宿主上的 Qt 6 更干净的界面——这场延续了二十年的妥协，天平另一端已经没有任何值得继续等待的东西了。
+        </p>
+
+        <div class="cta-box">
+          <h3>亲自复现 QML 与 PocketJS 评测结果</h3>
+          <p>
+            完整的提示词机械映射、Qt 6.12 虚拟时钟宿主（<code>native/qml/host/qml_host.cpp</code>）、领域转译脚手架与评分器均已开源在 <a href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">pocket-nexus/ax333</a>。
+          </p>
+          <div class="cta-actions">
+            <a class="btn pri" href="../../../#explorer">打开实时排行榜</a>
+            <a class="btn" href="../">阅读英文原版</a>
+          </div>
+<pre><code>brew install qtdeclarative   # 安装 Qt 6.12；首次运行时自动编译 qml_host
+for r in 1 2 3; do
+  POCKETJS_MINIFY=1 bun run bench -- --task=all --frameworks=qml \
+    --difficulty=hard --timeout-min=12 --concurrency=4 \
+    --run-id=ax333-qml-deepseek-v2-r$r
+  bun scripts/regrade.ts --run=.ax333-runs/ax333-qml-deepseek-v2-r$r --jobs=4
+done
+bun scripts/compare-qml.ts --fails .ax333-runs/ax333-qml-deepseek-v2-r{1,2,3}-regraded</code></pre>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="原尺寸截图预览">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightbox-cap">画面预览</span>
+        <button class="lightbox-close" id="lightbox-close" type="button">关闭 (Esc)</button>
+      </div>
+      <img id="lightbox-img" src="" alt="" />
+    </div>
+  </div>
+
+  <footer class="foot">
+    <div class="foot-wrap">
+      <span>© 2026 AX333 · MIT · <a href="https://pocket.nexus/" style="color:var(--ink-2)">Pocket Nexus</a> 出品</span>
+      <nav>
+        <a href="../../../">AX333</a>
+        <a href="../../../#explorer">Results</a>
+        <a href="../">English</a>
+        <a href="https://pocketjs.dev/">PocketJS</a>
+        <a href="https://github.com/pocket-nexus/ax333">GitHub</a>
+        <a href="https://x.com/pocket_js">X</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const prog = document.getElementById('progress');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      prog.style.width = h > 0 ? `${Math.min(100, (window.scrollY / h) * 100)}%` : '0%';
+    }, { passive: true });
+
+    const STACKS = [
+      {
+        id: 'react', label: 'React 19', color: '#3fd0e8', text: '#6ae6f8',
+        raw: 96.5, modern: 88.6, p333: 64.1,
+        tasks: {
+          clear:  { raw: 100.0, mod: 100.0, p3: 100.0 },
+          linear: { raw: 97.1,  mod: 97.1,  p3: 71.5  },
+          lody:   { raw: 91.8,  mod: 91.8,  p3: 66.9  },
+          affine: { raw: 97.1,  mod: 65.2,  p3: 18.0  },
+        }
+      },
+      {
+        id: 'qml', label: 'QML / Qt Quick 6.12', color: '#41cd52', text: '#6be37a',
+        raw: 91.7, modern: 87.5, p333: null, isQml: true,
+        tasks: {
+          clear:  { raw: 75.9,  mod: 75.9, p3: null },
+          linear: { raw: 97.1,  mod: 97.1, p3: null },
+          lody:   { raw: 93.8,  mod: 93.8, p3: null },
+          affine: { raw: 100.0, mod: 83.3, p3: null },
+        }
+      },
+      {
+        id: 'vanilla', label: 'Vanilla TS', color: '#c4bed4', text: '#e2ddf0',
+        raw: 91.3, modern: 84.2, p333: 84.2,
+        tasks: {
+          clear:  { raw: 86.6, mod: 86.6, p3: 86.6 },
+          linear: { raw: 95.3, mod: 95.3, p3: 95.3 },
+          lody:   { raw: 95.9, mod: 95.9, p3: 95.9 },
+          affine: { raw: 87.7, mod: 59.1, p3: 59.1 },
+        }
+      },
+      {
+        id: 'rezor', label: 'Rezor', color: '#2dd4bf', text: '#5eead4',
+        raw: 89.2, modern: 83.8, p333: 83.8,
+        tasks: {
+          clear:  { raw: 97.9, mod: 97.9, p3: 97.9 },
+          linear: { raw: 70.2, mod: 65.2, p3: 65.2 },
+          lody:   { raw: 95.9, mod: 95.9, p3: 95.9 },
+          affine: { raw: 92.6, mod: 75.9, p3: 75.9 },
+        }
+      },
+      {
+        id: 'effect-ui', label: 'Effect UI', color: '#ffd23f', text: '#ffe074',
+        raw: 80.7, modern: 78.2, p333: 58.8,
+        tasks: {
+          clear:  { raw: 90.3, mod: 90.3, p3: 90.3 },
+          linear: { raw: 71.9, mod: 71.9, p3: 60.8 },
+          lody:   { raw: 84.9, mod: 84.9, p3: 70.3 },
+          affine: { raw: 75.8, mod: 65.7, p3: 13.7 },
+        }
+      },
+      {
+        id: 'angular', label: 'Angular 22', color: '#ff5f7e', text: '#ff859d',
+        raw: 83.3, modern: 72.7, p333: 0.0,
+        tasks: {
+          clear:  { raw: 66.7, mod: 66.7, p3: 0.0 },
+          linear: { raw: 92.1, mod: 92.1, p3: 0.0 },
+          lody:   { raw: 89.7, mod: 89.7, p3: 0.0 },
+          affine: { raw: 84.7, mod: 42.4, p3: 0.0 },
+        }
+      },
+      {
+        id: 'solid', label: 'SolidJS', color: '#4f88c6', text: '#7cb3eb',
+        raw: 85.0, modern: 69.2, p333: 65.5,
+        tasks: {
+          clear:  { raw: 84.3, mod: 70.1, p3: 70.1 },
+          linear: { raw: 74.8, mod: 74.8, p3: 74.8 },
+          lody:   { raw: 82.6, mod: 82.6, p3: 81.1 },
+          affine: { raw: 98.4, mod: 49.2, p3: 35.7 },
+        }
+      },
+      {
+        id: 'svelte', label: 'Svelte 5', color: '#ff7a45', text: '#ff9b70',
+        raw: 70.4, modern: 66.2, p333: 54.6,
+        tasks: {
+          clear:  { raw: 58.2, mod: 58.2, p3: 58.2 },
+          linear: { raw: 70.8, mod: 70.8, p3: 62.0 },
+          lody:   { raw: 62.6, mod: 62.6, p3: 62.6 },
+          affine: { raw: 89.7, mod: 73.1, p3: 35.8 },
+        }
+      },
+      {
+        id: 'vue-vapor', label: 'Vue Vapor', color: '#42b883', text: '#5fd39e',
+        raw: 75.3, modern: 52.1, p333: 41.8,
+        tasks: {
+          clear:  { raw: 89.1, mod: 44.6, p3: 44.6 },
+          linear: { raw: 54.3, mod: 54.3, p3: 54.3 },
+          lody:   { raw: 60.9, mod: 60.9, p3: 60.5 },
+          affine: { raw: 96.9, mod: 48.4, p3: 7.8  },
+        }
+      },
+    ];
+
+    let curMode = 'modern';
+    let openId = null;
+    const MODE_TITLES = {
+      raw: 'Raw 功能完成度得分 (%)',
+      modern: 'Modern 硬件得分 (%)',
+      p333: '333 MHz 索尼 PSP 实机得分 (%)',
+    };
+
+    function valOf(s, mode) {
+      return mode === 'raw' ? s.raw : mode === 'modern' ? s.modern : s.p333;
+    }
+
+    function renderLeaderboard() {
+      document.getElementById('lb-title').textContent = MODE_TITLES[curMode];
+      const sorted = [...STACKS].sort((a, b) => {
+        const va = valOf(a, curMode);
+        const vb = valOf(b, curMode);
+        if (va == null && vb == null) return 0;
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        return vb - va || b.raw - a.raw;
+      });
+      const taskNames = { clear: 'Clear', linear: 'Linear', lody: 'Lody', affine: 'AFFiNE' };
+      const list = document.getElementById('lb-list');
+      list.innerHTML = sorted.map((s, idx) => {
+        const v = valOf(s, curMode);
+        const isOpen = openId === s.id;
+        const scoreHtml = v == null
+          ? `<div class="lb-score na">n/a</div>`
+          : `<div class="lb-score">${v.toFixed(1)}</div>`;
+        const fillW = v == null ? 0 : (v > 0 ? Math.max(1.5, v) : 0);
+        const detailHtml = isOpen ? `<div class="lb-detail">${['clear', 'linear', 'lody', 'affine'].map((tk) => {
+          const c = s.tasks[tk];
+          const tv = curMode === 'raw' ? c.raw : curMode === 'modern' ? c.mod : c.p3;
+          return `<div class="lb-cell">
+            <span class="lb-cell-name">${taskNames[tk]}</span>
+            <span class="lb-cell-val" style="color:${s.text}">${tv == null ? 'n/a' : tv.toFixed(1)}</span>
+          </div>`;
+        }).join('')}</div>` : '';
+        return `<div class="lb-row ${isOpen ? 'open' : ''} ${s.isQml ? 'is-qml' : ''}" data-id="${s.id}">
+          <div class="lb-line">
+            <span class="lb-rank">${v == null ? '—' : '#' + (idx + 1)}</span>
+            <div class="lb-fw">
+              <i class="lb-dot" style="background:${s.color}"></i>
+              <span class="lb-name">${s.label}</span>
+            </div>
+            <div class="lb-bar">
+              <div class="lb-fill" style="width:${fillW}%;background:${s.color}"></div>
+            </div>
+            ${scoreHtml}
+          </div>
+          ${detailHtml}
+        </div>`;
+      }).join('');
+      list.querySelectorAll('.lb-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const id = row.dataset.id;
+          openId = openId === id ? null : id;
+          renderLeaderboard();
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        curMode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('on', b === btn));
+        renderLeaderboard();
+      });
+    });
+
+    const SHOT_BASE = '../../../assets/blog/pocketjs-vs-qt-qml';
+    const SHOT_SPECS = {
+      affine: {
+        title: 'AFFiNE Edgeless · 四列功能检查同为 15/15 满分',
+        sub: '480×272 Aqua 空间白板：初始启动 (100%) → 放大至 125% → 放大至 150%。点击任意画面可放大。',
+        note: '<strong>同为 15/15 满分时的肉眼差距：</strong> 重点观察（1）<strong>右上角小地图</strong>——QML r1 因局部/屏幕坐标混淆导致完全空白，QML r2/r3 仅有一个空蓝框，唯有 React 19 画出了微缩画布色块与居中缩放框；（2）<strong>150% 缩放构图</strong>——React 19 以视口中心缩放，完整保留右侧 <code>PSP 333MHz → 60fps Gate</code>，而 QML 三轮全部从左上角 <code>(0, 0)</code> 硬放大把右侧内容挤出画面；（3）<strong>QML r2 卡片比例失调</strong>——框放大了但字号仍停在 1×。',
+        cols: [
+          { tag: 'QMLr1', name: 'QML · 第 1 轮', sub: '15/15', cls: 'qml-col' },
+          { tag: 'QMLr2', name: 'QML · 第 2 轮', sub: '15/15', cls: 'qml-col' },
+          { tag: 'QMLr3', name: 'QML · 第 3 轮', sub: '15/15', cls: 'qml-col' },
+          { tag: 'React19', name: 'React 19', sub: '15/15', cls: 'react-col' },
+        ],
+        steps: [['100% 启动'], ['125% 缩放'], ['150% 缩放']],
+      },
+      clear: {
+        title: 'Clear · 三轮 QML 中有两轮因跨模块 undefined / NaN 彻底瘫痪',
+        sub: '320×480 手势清单：启动 → 打开列表 0 → 点击第 0 行编辑 → 在软键盘输入 "h", "i"。',
+        note: '<strong>静态类型护栏 vs. 静默失效：</strong> <strong>QML r2</strong> 中 <code>KP.KB_H</code> 为 <code>undefined</code>，导致键盘跳到 <code>y = 0</code> 盖住首行且点击高度为 0；<strong>QML r3</strong> 中 <code>M.KEYPAD_TOP</code> 为 <code>undefined</code>（<code>NaN</code>），点击无法进入编辑，且三轮均用不透明色块遮挡了首行标题。<strong>React 19</strong> 采用半透明浮层并正常输入 <code>hi</code>（仅第 4–5 行长文本未像 QML <code>Text.ElideRight</code> 那样做省略截断）。',
+        cols: [
+          { tag: 'QMLr1', name: 'QML · 第 1 轮', sub: '22/22', cls: 'qml-col' },
+          { tag: 'QMLr2', name: 'QML · 第 2 轮', sub: '18/22', cls: 'qml-col' },
+          { tag: 'QMLr3', name: 'QML · 第 3 轮', sub: '11/22', cls: 'qml-col' },
+          { tag: 'React19', name: 'React 19', sub: '21/22', cls: 'react-col' },
+        ],
+        steps: [['清单总览'], ['打开列表 0'], ['点击第 0 行'], ['输入 "hi"']],
+      },
+      linear: {
+        title: 'Pocket Linear · Windows 98 三栏工作台与命令面板',
+        sub: '480×272 乐观同步工作台：启动 → 选中第 2 行 (LIN-3) → 打开 Cmd+K 命令面板。',
+        note: '<strong>弹窗边框与排版完成度：</strong> 两栈在 Linear 上均拿到 <code>97.1</code> Modern 分。视觉上，<strong>React 19</strong> 为 <code>Cmd+K</code> 命令面板绘制了带立体边框与内边距的正统 Win98 对话框；而 <strong>QML r2/r3</strong> 的命令按钮直接贴边无外框，<strong>QML r3</strong> 右侧的 <code>Blocked by LIN-1</code> 还压在了白框边线上。',
+        cols: [
+          { tag: 'QMLr1', name: 'QML · 第 1 轮', sub: '15/16', cls: 'qml-col' },
+          { tag: 'QMLr2', name: 'QML · 第 2 轮', sub: '16/16', cls: 'qml-col' },
+          { tag: 'QMLr3', name: 'QML · 第 3 轮', sub: '16/16', cls: 'qml-col' },
+          { tag: 'React19', name: 'React 19', sub: '16/16', cls: 'react-col' },
+        ],
+        steps: [['初始收件箱'], ['选中 LIN-3'], ['Cmd+K 面板']],
+      },
+      lody: {
+        title: 'Lody · Mac OS X Aqua 多智能体工作区迁移',
+        sub: '480×272 存量重构：启动 → 点击 "+ Tab" 新建子会话 → 收起侧边栏父节点。',
+        note: '<strong>文字撞按钮 vs. 整洁的卡片层级：</strong> 看第一行 <strong>QML r2</strong>：<code>Approval: deploy_staging</code> 直接叠画在了 <code>Approve</code> 与 <code>Deny</code> 按钮上，<strong>QML r3</strong> 则漏了状态标签空格（<code>[ASK]Refactor auth</code>）；<strong>React 19</strong> 的聊天气泡与审批卡片排版干净利落。',
+        cols: [
+          { tag: 'QMLr1', name: 'QML · 第 1 轮', sub: '15/16', cls: 'qml-col' },
+          { tag: 'QMLr2', name: 'QML · 第 2 轮', sub: '14/16', cls: 'qml-col' },
+          { tag: 'QMLr3', name: 'QML · 第 3 轮', sub: '16/16', cls: 'qml-col' },
+          { tag: 'React19', name: 'React 19', sub: '11/16', cls: 'react-col' },
+        ],
+        steps: [['初始会话'], ['点击 "+ Tab"'], ['收起父节点']],
+      },
+    };
+
+    let curShotTask = 'affine';
+    function renderShots() {
+      const spec = SHOT_SPECS[curShotTask];
+      document.getElementById('shot-title').textContent = spec.title;
+      document.getElementById('shot-sub').textContent = spec.sub;
+      document.getElementById('shot-note').innerHTML = spec.note;
+      document.getElementById('shot-head').innerHTML =
+        `<div></div>` +
+        spec.cols.map((c) => `<div class="shot-col-head ${c.cls}">
+          <div class="shot-col-title">${c.name}</div>
+          <div class="shot-col-sub">${c.sub} 项通过</div>
+        </div>`).join('');
+      const rowsEl = document.getElementById('shot-rows');
+      rowsEl.innerHTML = spec.steps.map(([stepName], idx) => {
+        const cells = spec.cols.map((c) => {
+          const src = `${SHOT_BASE}/${curShotTask}-${c.tag}-${idx}.png`;
+          const cap = `${curShotTask} · ${c.name} · ${stepName}`;
+          return `<div class="shot-cell" data-src="${src}" data-cap="${cap}" tabindex="0" role="button" aria-label="放大 ${cap}">
+            <img src="${src}" alt="${cap}" loading="${curShotTask === 'affine' && idx === 0 ? 'eager' : 'lazy'}" />
+          </div>`;
+        }).join('');
+        return `<div class="shot-row">
+          <div class="shot-step">${stepName}</div>
+          ${cells}
+        </div>`;
+      }).join('');
+      rowsEl.querySelectorAll('.shot-cell').forEach((cell) => {
+        const open = () => openLightbox(cell.dataset.src, cell.dataset.cap);
+        cell.addEventListener('click', open);
+        cell.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-shot-task]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        curShotTask = btn.dataset.shotTask;
+        document.querySelectorAll('[data-shot-task]').forEach((b) => b.classList.toggle('on', b === btn));
+        renderShots();
+      });
+    });
+
+    const lbModal = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-cap');
+    function openLightbox(src, cap) { lbImg.src = src; lbImg.alt = cap; lbCap.textContent = cap; lbModal.classList.add('open'); }
+    function closeLightbox() { lbModal.classList.remove('open'); lbImg.src = ''; }
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    lbModal.addEventListener('click', (e) => { if (e.target === lbModal) closeLightbox(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+    function renderScatter() {
+      const svg = document.getElementById('svg-frontier');
+      const tip = document.getElementById('scatter-tip');
+      const wrap = document.getElementById('scatter-wrap');
+      const pts = [
+        { label: 'SolidJS (Frontier)', raw: 100.0, mod: 100.0, p333: 100.0, col: '#ffd23f', r: 7.5, dx: -12, dy: 5, anchor: 'end', detail: 'Gemini 4 Neon High · 69/69 项满分 · 4/4 PSP 60 fps' },
+        { label: 'Vanilla TS', raw: 91.3, mod: 84.2, p333: 84.2, col: '#3fd0e8', r: 6.5, dx: 11, dy: -7, anchor: 'start', detail: 'PocketJS · DeepSeek n=3 · 12/12 PSP 60 fps (7.34 ms/帧)' },
+        { label: 'Rezor', raw: 89.2, mod: 83.8, p333: 83.8, col: '#3fd0e8', r: 6.5, dx: -11, dy: 5, anchor: 'end', detail: 'PocketJS 编译型 React Hooks · 12/12 PSP 60 fps (8.61 ms/帧)' },
+        { label: 'React 19', raw: 96.5, mod: 88.6, p333: 64.1, col: '#3fd0e8', r: 7.0, dx: -12, dy: 5, anchor: 'end', detail: 'PocketJS · DeepSeek 功能分 #1 (96.5%, 67.0/69) · 3/12 PSP 60 fps' },
+        { label: 'SolidJS', raw: 85.0, mod: 69.2, p333: 65.5, col: '#3fd0e8', r: 6.0, dx: -11, dy: -7, anchor: 'end', detail: 'PocketJS · DeepSeek n=3 · 9/12 PSP 60 fps' },
+        { label: 'Effect UI', raw: 80.7, mod: 78.2, p333: 58.8, col: '#3fd0e8', r: 5.5, dx: 11, dy: 5, anchor: 'start', detail: 'PocketJS · DeepSeek n=3 · 57.7/69 项 · 3/12 PSP 60 fps' },
+        { label: 'Svelte 5', raw: 70.4, mod: 66.2, p333: 54.6, col: '#3fd0e8', r: 5.5, dx: 11, dy: 5, anchor: 'start', detail: 'PocketJS · DeepSeek n=3 · 8/12 PSP 60 fps' },
+        { label: 'Vue Vapor', raw: 75.3, mod: 52.1, p333: 41.8, col: '#3fd0e8', r: 5.5, dx: 11, dy: 5, anchor: 'start', detail: 'PocketJS · DeepSeek n=3 · 8/12 PSP 60 fps' },
+        { label: 'Angular 22', raw: 83.3, mod: 72.7, p333: 0.0, col: '#3fd0e8', r: 5.5, dx: 11, dy: -8, anchor: 'start', detail: 'PocketJS · 83.3% Raw / 72.7% Modern · PSP 启动超时' },
+        { label: 'QML / Qt Quick 6.12', raw: 91.7, mod: 87.5, p333: null, col: '#41cd52', r: 7.5, dx: -12, dy: 5, anchor: 'end', detail: 'Qt 6.12 宿主 · 91.7% Raw / 87.5% Modern · 无 333 MHz PSP 目标' },
+      ];
+      const xL = 74, xR = 842, yT = 28, yB = 316, yNa = 352;
+      const xOf = (raw) => xL + ((raw - 65) / 37) * (xR - xL);
+      const yOf = (p3) => p3 == null ? yNa : yB - (p3 / 105) * (yB - yT);
+
+      let h = '';
+      [0, 25, 50, 75, 100].forEach((yv) => {
+        const y = yOf(yv);
+        h += `<line x1="${xL}" y1="${y.toFixed(1)}" x2="${xR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+              <text x="${xL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#857e9b" font-size="11" font-family="JetBrains Mono,monospace">${yv}%</text>`;
+      });
+      [70, 80, 90, 100].forEach((xv) => {
+        const x = xOf(xv);
+        h += `<line x1="${x.toFixed(1)}" y1="${yT}" x2="${x.toFixed(1)}" y2="${yB}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+              <text x="${x.toFixed(1)}" y="${yB + 18}" text-anchor="middle" fill="#857e9b" font-size="11" font-family="JetBrains Mono,monospace">${xv}%</text>`;
+      });
+      h += `<line x1="${xL}" y1="${yT}" x2="${xL}" y2="${yB}" stroke="rgba(255,255,255,0.22)"/>
+            <line x1="${xL}" y1="${yB}" x2="${xR}" y2="${yB}" stroke="rgba(255,255,255,0.22)"/>
+            <rect x="${xL}" y="${yNa - 14}" width="${xR - xL}" height="28" rx="7" fill="rgba(65,205,82,0.06)" stroke="rgba(65,205,82,0.25)" stroke-dasharray="4 3"/>
+            <text x="${xL + 10}" y="${yNa + 4}" fill="#6be37a" font-size="11" font-family="Inter,sans-serif">无 333 MHz PSP 目标机（仅桌面宿主）</text>
+            <text x="${(xL + xR) / 2}" y="384" text-anchor="middle" fill="#b9b2c9" font-size="12" font-family="Inter,sans-serif" font-weight="600">Raw 功能完成度得分 (%)</text>
+            <text x="18" y="${(yT + yB) / 2}" text-anchor="middle" fill="#b9b2c9" font-size="12" font-family="Inter,sans-serif" font-weight="600" transform="rotate(-90 18 ${(yT + yB) / 2})">333 MHz PSP 得分 (%)</text>`;
+      const pVan = { x: xOf(91.3), y: yOf(84.2) };
+      const pRez = { x: xOf(89.2), y: yOf(83.8) };
+      const pRct = { x: xOf(96.5), y: yOf(64.1) };
+      h += `<path d="M ${pRez.x.toFixed(1)} ${pRez.y.toFixed(1)} L ${pVan.x.toFixed(1)} ${pVan.y.toFixed(1)} L ${pRct.x.toFixed(1)} ${pRct.y.toFixed(1)}" fill="none" stroke="rgba(63,208,232,0.38)" stroke-width="2" stroke-dasharray="5 4"/>`;
+      pts.forEach((p, idx) => {
+        const cx = xOf(p.raw);
+        const cy = yOf(p.p333);
+        h += `<g class="sc-pt" data-idx="${idx}" style="cursor:pointer">
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.r + 5}" fill="transparent"/>
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.r}" fill="${p.col}" stroke="#0b0a10" stroke-width="2"/>
+          <text x="${(cx + p.dx).toFixed(1)}" y="${(cy + p.dy).toFixed(1)}" text-anchor="${p.anchor}" fill="#ede7f8" font-size="11.5" font-family="Inter,sans-serif" font-weight="600">${p.label}</text>
+        </g>`;
+      });
+      svg.innerHTML = h;
+      svg.querySelectorAll('.sc-pt').forEach((g) => {
+        const p = pts[Number(g.dataset.idx)];
+        g.addEventListener('mouseenter', () => {
+          tip.innerHTML = `<strong>${p.label}</strong>
+            <div class="mono">Raw ${p.raw.toFixed(1)}% · Modern ${p.mod.toFixed(1)}% · 333 MHz ${p.p333 == null ? 'n/a' : p.p333.toFixed(1) + '%'}</div>
+            <div style="margin-top:3px;color:#b9b2c9">${p.detail}</div>`;
+          tip.style.display = 'block';
+        });
+        g.addEventListener('mousemove', (e) => {
+          const r = wrap.getBoundingClientRect();
+          const left = Math.min(r.width - 230, Math.max(8, e.clientX - r.left + 14));
+          const top = Math.max(8, e.clientY - r.top - 18);
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        });
+        g.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+      });
+    }
+
+    renderLeaderboard();
+    renderShots();
+    renderScatter();
+  </script>
+</body>
+</html>

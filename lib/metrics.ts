@@ -11,7 +11,7 @@ import type { PiPhaseMetrics } from "./pi-runner.ts";
 
 export type SourceSnapshot = Record<string, string>;
 
-const CODE_EXTS = new Set([".ts", ".tsx", ".js", ".jsx", ".svelte", ".vue", ".c", ".h", ".hd", ".mbt"]);
+const CODE_EXTS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".svelte", ".vue", ".c", ".h", ".hd", ".mbt", ".qml"]);
 
 /** Snapshot all non-domain source files authored by the agent under `src/`. */
 export function snapshotAuthoredSources(workspaceDir: string): SourceSnapshot {

@@ -1,0 +1,1618 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>React on PocketJS vs. Qt + QML: Benchmarking Native UI Creation in the Agent Era · AX333</title>
+  <meta name="description" content="With PocketJS running TypeScript frameworks directly on a deterministic native UI tree, AX333 finally benchmarks React and Qt Quick 6.12 (QML) on the exact same ruler—measuring functional correctness, first-shot visual quality, and 333 MHz hardware reach." />
+  <meta name="theme-color" content="#0b0a10" />
+  <link rel="canonical" href="https://ax333.pocketjs.dev/blog/pocketjs-vs-qt-qml/" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <!-- Open Graph / Social SEO -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AX333" />
+  <meta property="og:url" content="https://ax333.pocketjs.dev/blog/pocketjs-vs-qt-qml/" />
+  <meta property="og:title" content="React on PocketJS vs. Qt + QML: Benchmarking Native UI Creation in the Agent Era" />
+  <meta property="og:description" content="Putting React and the PocketJS ecosystem head to head against Qt Quick 6.12 (QML) under the same coding agent, the same four apps, and the same native virtual clock." />
+  <meta property="og:image" content="https://ax333.pocketjs.dev/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="React on PocketJS vs. Qt + QML · AX333" />
+  <meta name="twitter:description" content="Putting React and the PocketJS ecosystem head to head against Qt Quick 6.12 (QML) on the same deterministic native ruler." />
+  <meta name="twitter:image" content="https://ax333.pocketjs.dev/assets/og-image.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #0b0a10;
+      --bg-2: #12101a;
+      --panel: #17151f;
+      --panel-2: #1d1a28;
+      --term: #0d0c12;
+      --ink: #f6f3fb;
+      --ink-2: #b9b2c9;
+      --muted: #857e9b;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-2: rgba(255, 255, 255, 0.17);
+      --y: #ffd23f;
+      --p: #ff5f9e;
+      --c: #3fd0e8;
+      --l: #a98bff;
+      --g: #42b883;
+      --qt: #41cd52;
+      --disp: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+      --sans: "Inter", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    body {
+      background:
+        radial-gradient(650px 360px at 22% 0%, rgba(65, 205, 82, 0.08), transparent 72%),
+        radial-gradient(620px 360px at 78% 2%, rgba(63, 208, 232, 0.09), transparent 72%),
+        var(--bg);
+      color: var(--ink);
+      font: 400 17px/1.75 var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    a { color: inherit; text-decoration: none; }
+    code {
+      font: 500 0.86em var(--mono);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 0.12em 0.38em;
+      border-radius: 5px;
+      color: #ede7f8;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      font: 400 13px/1.7 var(--mono);
+      background: var(--term);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      max-width: 100%;
+      color: #e3ddf0;
+      -webkit-overflow-scrolling: touch;
+    }
+    pre code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; overflow-wrap: normal; }
+
+    /* Top progress line */
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; z-index: 100;
+      background: linear-gradient(90deg, var(--qt), var(--y) 48%, var(--c));
+      transition: width 60ms linear;
+    }
+
+    /* Header */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 10, 16, 0.82);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-wrap {
+      max-width: 1120px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; gap: 20px; height: 60px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; flex: none;
+      font: 700 17px var(--disp); letter-spacing: -0.015em; color: var(--ink);
+    }
+    .nav-links {
+      margin-left: auto; display: flex; gap: 22px;
+      font: 500 14.5px var(--sans); color: var(--ink-2);
+    }
+    .nav-links a:hover, .nav-links a.on { color: var(--ink); }
+    .nav-links a.on { box-shadow: 0 2px 0 var(--y); }
+    .nav-cta {
+      background: var(--y); color: #1b1405; font: 600 13.5px var(--sans);
+      padding: 7px 14px; border-radius: 999px; transition: background 0.15s;
+      white-space: nowrap; flex: none;
+    }
+    .nav-cta:hover { background: #ffdc63; }
+
+    /* Article layout */
+    .page-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 24px 110px;
+      width: 100%;
+    }
+    .article-col {
+      max-width: 760px;
+      width: 100%;
+      min-width: 0;
+      margin: 0 auto;
+    }
+    .crumbs {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      font: 500 14px var(--sans); color: var(--muted);
+    }
+    .crumbs a { transition: color 0.15s; }
+    .crumbs a:hover { color: var(--c); }
+
+    .post-header {
+      margin-top: 18px;
+      padding-bottom: 34px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--line);
+    }
+    .post-meta-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+      font: 500 13.5px var(--sans); color: var(--muted);
+    }
+    .post-header h1 {
+      margin-top: 14px;
+      font: 800 clamp(31px, 4.9vw, 48px)/1.09 var(--disp);
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+    .post-header h1 .grad {
+      background: linear-gradient(90deg, var(--qt), var(--y) 48%, var(--c));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .post-deck {
+      margin-top: 18px;
+      font: 400 clamp(17px, 2.2vw, 19.5px)/1.58 var(--sans);
+      color: var(--ink-2);
+    }
+    .post-byline {
+      margin-top: 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 14px; color: var(--muted);
+    }
+    .post-byline a { color: var(--ink); font-weight: 600; border-bottom: 1px solid var(--line-2); }
+    .post-byline a:hover { color: var(--c); border-color: var(--c); }
+
+    /* Prose typography */
+    .prose { min-width: 0; max-width: 100%; }
+    .prose p { margin: 1.2em 0; color: #ddd7ea; }
+    .prose p strong, .prose li strong { color: var(--ink); font-weight: 600; }
+    .prose h2 {
+      margin: 2.3em 0 0.7em;
+      font: 700 clamp(24px, 3.2vw, 32px)/1.16 var(--disp);
+      letter-spacing: -0.028em; color: var(--ink);
+      scroll-margin-top: 84px;
+    }
+    .prose h3 {
+      margin: 1.8em 0 0.55em;
+      font: 700 20px/1.28 var(--disp);
+      letter-spacing: -0.018em; color: var(--ink);
+    }
+    .prose a {
+      color: var(--c); text-decoration: underline;
+      text-decoration-color: rgba(63, 208, 232, 0.35); text-underline-offset: 3px;
+    }
+    .prose a:hover { text-decoration-color: var(--c); }
+    .prose ul, .prose ol { margin: 1.1em 0 1.2em 1.35em; color: #ddd7ea; }
+    .prose li { margin: 0.55em 0; padding-left: 4px; }
+    .prose blockquote {
+      margin: 1.6em 0; padding: 16px 20px;
+      border-left: 3px solid var(--y);
+      background: rgba(255, 210, 63, 0.05);
+      border-radius: 0 14px 14px 0;
+      color: var(--ink);
+    }
+    .prose blockquote p { margin: 0; color: var(--ink); font-size: 16.5px; }
+
+    /* Wide breakout figure containers */
+    .wide-fig {
+      width: min(1000px, calc(100vw - 48px));
+      margin: 2.1em 0 2.2em;
+      margin-left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 24px 26px 22px;
+      box-shadow: 0 28px 64px -36px rgba(0, 0, 0, 0.75);
+    }
+    .wide-fig svg { max-width: 100%; height: auto; display: block; }
+    .fig-head {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 12px 16px; margin-bottom: 16px;
+    }
+    .fig-head > div:first-child { min-width: 0; max-width: 100%; }
+    .fig-label {
+      font: 600 13px/1.3 var(--sans); color: var(--y);
+    }
+    .fig-title {
+      font: 700 20px/1.22 var(--disp); letter-spacing: -0.02em; color: var(--ink); margin-top: 3px;
+    }
+    .fig-sub {
+      font-size: 13.5px; color: var(--ink-2); margin-top: 4px; max-width: 650px; line-height: 1.52;
+    }
+    .fig-cap {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+      font-size: 13px; color: var(--muted); line-height: 1.58;
+    }
+    .fig-cap b { color: var(--ink-2); font-weight: 600; }
+
+    /* Segmented controls */
+    .seg-group {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      max-width: 100%;
+    }
+    .seg {
+      display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px;
+      background: var(--term); border: 1px solid var(--line); border-radius: 12px;
+      max-width: 100%;
+    }
+    .seg button {
+      border: 0; background: none; color: var(--ink-2); cursor: pointer;
+      font: 600 12.5px/1.25 var(--sans); padding: 6px 12px; border-radius: 9px;
+      transition: background 0.15s, color 0.15s; white-space: nowrap;
+    }
+    .seg button:hover { color: var(--ink); }
+    .seg button.on { background: rgba(255, 255, 255, 0.12); color: var(--ink); }
+
+    /* Coordinate system flow diagram (Figure 1) */
+    .coord-flow {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) 28px minmax(0, 1.3fr) 28px minmax(0, 1.02fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+    .coord-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+      min-width: 0;
+    }
+    .coord-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font: 600 18px/1 var(--mono);
+      user-select: none;
+    }
+    .coord-card {
+      background: var(--term);
+      border: 1px solid var(--line-2);
+      border-radius: 14px;
+      padding: 15px 17px;
+      min-width: 0;
+    }
+    .coord-card.pjs {
+      background: rgba(63, 208, 232, 0.045);
+      border-color: rgba(63, 208, 232, 0.42);
+    }
+    .coord-card.qml {
+      background: rgba(65, 205, 82, 0.045);
+      border-color: rgba(65, 205, 82, 0.42);
+    }
+    .coord-card.psp {
+      border-color: rgba(255, 95, 158, 0.42);
+    }
+    .coord-tag {
+      font: 600 12px/1.3 var(--sans);
+      color: var(--y);
+      margin-bottom: 4px;
+    }
+    .coord-card.pjs .coord-tag { color: var(--c); }
+    .coord-card.qml .coord-tag { color: var(--qt); }
+    .coord-card.psp .coord-tag { color: var(--p); }
+    .coord-card h4 {
+      font: 700 15.5px/1.28 var(--disp);
+      color: var(--ink);
+      margin: 0;
+    }
+    .coord-card p {
+      font: 400 13px/1.5 var(--sans);
+      color: var(--ink-2);
+      margin: 5px 0 0;
+    }
+
+    /* Interactive leaderboard rows (Figure 2 — minimal single-metric bars) */
+    .lb-list { display: grid; gap: 6px; }
+    .lb-row {
+      background: rgba(13, 12, 18, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 15px;
+      cursor: pointer;
+      min-width: 0;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .lb-row:hover, .lb-row.open { border-color: var(--line-2); background: rgba(25, 22, 36, 0.92); }
+    .lb-row.is-qml { border-color: rgba(65, 205, 82, 0.38); background: rgba(65, 205, 82, 0.04); }
+    .lb-row.is-qml:hover, .lb-row.is-qml.open { border-color: rgba(65, 205, 82, 0.68); }
+    .lb-line {
+      display: grid;
+      grid-template-columns: 26px 190px minmax(0, 1fr) 64px;
+      align-items: center;
+      gap: 12px;
+    }
+    .lb-rank { font: 600 12.5px var(--mono); color: var(--muted); }
+    .lb-fw { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .lb-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .lb-name { font: 700 14.5px/1.2 var(--disp); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-bar {
+      position: relative; height: 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06); overflow: hidden;
+    }
+    .lb-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; transition: width 0.25s ease; }
+    .lb-score {
+      font: 700 16.5px/1 var(--mono); color: var(--ink); text-align: right;
+    }
+    .lb-score.na { color: var(--muted); font-size: 13px; font-weight: 500; }
+    .lb-detail {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    }
+    .lb-cell {
+      background: var(--term); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      min-width: 0;
+    }
+    .lb-cell-name { font: 500 12.5px var(--sans); color: var(--ink-2); }
+    .lb-cell-val { font: 700 14px var(--mono); color: var(--ink); }
+
+    /* Side-by-side code comparison */
+    .code-duo {
+      width: min(1000px, calc(100vw - 48px));
+      margin: 1.8em 0;
+      margin-left: 50%;
+      transform: translateX(-50%);
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px;
+    }
+    .code-card {
+      background: var(--term); border: 1px solid var(--line); border-radius: 14px;
+      overflow: hidden; min-width: 0; display: flex; flex-direction: column;
+    }
+    .code-card.bad { border-color: rgba(255, 95, 158, 0.32); }
+    .code-card.good { border-color: rgba(63, 208, 232, 0.34); }
+    .code-head {
+      padding: 10px 14px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font: 600 12.5px var(--sans); color: var(--ink);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .code-head span.file { font: 500 11.5px var(--mono); color: var(--muted); }
+    .code-card pre { border: 0; border-radius: 0; padding: 14px 15px; flex: 1; font-size: 12.3px; line-height: 1.65; }
+
+    /* Rendered Frame Matrix */
+    .shot-matrix-note {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+    .shot-matrix-note strong { color: var(--ink); }
+    .shot-grid-head {
+      display: grid;
+      grid-template-columns: 116px repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+      align-items: end;
+    }
+    .shot-col-head {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--term);
+      border: 1px solid var(--line);
+    }
+    .shot-col-head.react-col { border-color: rgba(63, 208, 232, 0.42); }
+    .shot-col-head.qml-col { border-color: rgba(65, 205, 82, 0.32); }
+    .shot-col-title { font: 700 13.5px/1.2 var(--disp); color: var(--ink); }
+    .shot-col-sub { font: 500 11.5px/1.35 var(--mono); color: var(--muted); margin-top: 2px; }
+    .shot-rows { display: grid; gap: 10px; }
+    .shot-row {
+      display: grid;
+      grid-template-columns: 116px repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+    .shot-step {
+      font: 600 12.5px/1.35 var(--sans);
+      color: var(--ink-2);
+      padding-right: 4px;
+    }
+    .shot-step small {
+      display: block;
+      font: 500 11px/1.35 var(--mono);
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .shot-cell {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line-2);
+      background: #09080d;
+      cursor: zoom-in;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .shot-cell:hover {
+      transform: translateY(-1px);
+      border-color: var(--c);
+    }
+    .shot-cell img {
+      width: 100%;
+      height: auto;
+      display: block;
+      image-rendering: auto;
+    }
+
+    /* Lightbox modal */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(6, 5, 10, 0.88);
+      backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: min(960px, 95vw);
+      max-height: 92vh;
+      background: var(--panel);
+      border: 1px solid var(--line-2);
+      border-radius: 18px;
+      padding: 16px 18px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85);
+    }
+    .lightbox-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      font: 600 14px var(--sans); color: var(--ink);
+    }
+    .lightbox-close {
+      border: 1px solid var(--line-2); background: var(--term); color: var(--ink-2);
+      border-radius: 8px; padding: 4px 10px; font: 600 12.5px var(--sans); cursor: pointer;
+    }
+    .lightbox-close:hover { color: var(--ink); }
+    .lightbox-inner img {
+      max-width: 100%; max-height: calc(92vh - 80px);
+      width: auto; height: auto; object-fit: contain;
+      border-radius: 10px; border: 1px solid var(--line);
+      image-rendering: pixelated;
+      margin: 0 auto;
+    }
+
+    /* Scatter tooltip & legend */
+    .chart-wrap { position: relative; }
+    .chart-legend {
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+      margin-bottom: 10px; font: 500 12.5px var(--sans); color: var(--ink-2);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .svg-tip {
+      position: absolute; pointer-events: none; z-index: 20;
+      background: rgba(13, 12, 18, 0.96); border: 1px solid var(--line-2);
+      border-radius: 10px; padding: 9px 12px;
+      font: 500 12px/1.45 var(--sans); color: var(--ink);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      display: none; min-width: 195px;
+    }
+    .svg-tip strong { font-family: var(--disp); font-size: 13.5px; display: block; margin-bottom: 2px; }
+    .svg-tip .mono { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+
+    /* Data tables */
+    .tbl-wrap {
+      overflow-x: auto; max-width: 100%; margin: 1.4em 0;
+      border: 1px solid var(--line); border-radius: 14px; background: var(--term);
+      -webkit-overflow-scrolling: touch;
+    }
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.data-tbl th {
+      text-align: left; padding: 11px 14px; font: 600 12.5px var(--sans);
+      color: var(--ink-2);
+      border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    table.data-tbl td {
+      padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #e4dff0; white-space: nowrap;
+    }
+    table.data-tbl tr:last-child td { border-bottom: 0; }
+    table.data-tbl tr.hl-qml td { background: rgba(65, 205, 82, 0.06); }
+    table.data-tbl tr.hl-pjs td { background: rgba(63, 208, 232, 0.06); }
+    table.data-tbl .num { text-align: right; font-family: var(--mono); }
+    .status-ok { color: #5fd39e; font-weight: 600; font-family: var(--mono); font-size: 12px; }
+    .status-fail { color: #ff7ba9; font-weight: 600; font-family: var(--mono); font-size: 12px; }
+    .status-na { color: var(--muted); font-weight: 500; font-family: var(--mono); font-size: 12px; }
+
+    /* Callout / Quickstart box */
+    .cta-box {
+      margin: 2.2em 0 1em;
+      background:
+        radial-gradient(420px 220px at 12% 0%, rgba(65, 205, 82, 0.12), transparent 72%),
+        radial-gradient(420px 220px at 90% 100%, rgba(63, 208, 232, 0.13), transparent 72%),
+        var(--panel);
+      border: 1px solid var(--line-2);
+      border-radius: 22px;
+      padding: 28px 30px;
+      max-width: 100%;
+    }
+    .cta-box h3 { margin: 0; font: 800 24px/1.18 var(--disp); letter-spacing: -0.025em; }
+    .cta-box p { margin: 10px 0 18px; color: var(--ink-2); font-size: 15.5px; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 18px; border-radius: 999px; font: 600 14.5px var(--sans);
+      border: 1px solid var(--line-2); color: var(--ink) !important; text-decoration: none !important;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: rgba(255, 255, 255, 0.36); }
+    .btn.pri { background: var(--y); border-color: var(--y); color: #1b1405 !important; }
+    .btn.pri:hover { background: #ffdc63; border-color: #ffdc63; }
+
+    /* Footer */
+    .foot {
+      border-top: 1px solid var(--line);
+      padding: 42px 24px 56px;
+      color: var(--muted); font-size: 13.5px;
+    }
+    .foot-wrap {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .foot nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    .foot nav a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .coord-flow { grid-template-columns: minmax(0, 1fr); }
+      .coord-arrow { transform: rotate(90deg); height: 22px; }
+      .lb-line { grid-template-columns: 24px 150px minmax(0, 1fr) 56px; gap: 8px; }
+      .code-duo {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        transform: none;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lb-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wide-fig {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        transform: none;
+        padding: 18px 14px;
+        border-radius: 18px;
+      }
+      .shot-grid-head { display: none; }
+      .shot-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+      }
+      .shot-step { grid-column: 1 / -1; }
+      .cta-box { padding: 22px 18px; }
+    }
+    @media (max-width: 640px) {
+      .nav-wrap { padding: 0 16px; gap: 12px; }
+      .nav-links { display: none; }
+      .nav-cta { margin-left: auto; font-size: 12.5px; padding: 6px 12px; }
+      .page-shell { padding: 28px 16px 80px; }
+      .lb-detail { grid-template-columns: minmax(0, 1fr); }
+      .lb-row { padding: 12px; }
+      .lb-score { font-size: 19px; }
+      .foot { padding: 34px 16px 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progress"></div>
+
+  <header class="nav">
+    <div class="nav-wrap">
+      <a class="brand" href="../../">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect x="2" y="6" width="28" height="20" rx="6" fill="none" stroke="#ffd23f" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="10" cy="16" r="3.1" fill="#ff5f9e"/>
+          <rect x="16" y="12.6" width="10" height="2.2" rx="1.1" fill="#3fd0e8"/>
+          <rect x="16" y="17.2" width="6.5" height="2.2" rx="1.1" fill="#ff5f9e"/>
+        </svg>
+        <span>AX333</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="../../#overview">Overview</a>
+        <a href="../../#explorer">Results</a>
+        <a href="../../#arena">Arena</a>
+        <a href="../" class="on" aria-current="page">Blog</a>
+        <a href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+      <a class="nav-cta" href="../../#explorer">Live Leaderboard</a>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <article class="article-col">
+      <div class="crumbs" style="justify-content:space-between">
+        <span style="display:inline-flex;align-items:center;gap:8px">
+          <a href="../../">&larr; AX333</a>
+          <span>/</span>
+          <a href="../">Launch post</a>
+        </span>
+        <a href="./zh/" style="color:var(--c);font-weight:600">阅读中文版 &rarr;</a>
+      </div>
+
+      <header class="post-header">
+        <div class="post-meta-row">
+          <time datetime="2026-12-20">December 20, 2026</time>
+          <span>· 14 min read</span>
+        </div>
+        <h1><span class="grad">React on PocketJS vs. Qt + QML</span>:<br>Benchmarking Native UI Creation in the Agent Era</h1>
+        <p class="post-deck">
+          For years, Qt + QML and React couldn't be compared head to head—one targeted embedded C++ scene graphs, the other lived inside a browser DOM. With PocketJS running TypeScript frameworks directly on a deterministic native UI tree, AX333 finally puts both stacks on the exact same ruler. When the same coding agent builds the same four applications in each, the gap in first-shot visual quality, type safety, and hardware reach shows clearly where native UI is headed.
+        </p>
+        <div class="post-byline">
+          <span>Written by <a href="https://github.com/doodlewind" target="_blank" rel="noreferrer">Yifeng "Evan" Wang</a> · Pocket Nexus</span>
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>
+          Whenever embedded and desktop engineers debate <strong>Qt + QML</strong> versus <strong>React</strong>, the conversation usually talks past itself within five minutes.
+        </p>
+        <p>
+          Qt advocates point out—rightly—that Chromium and Electron carry hundreds of megabytes of browser machinery, nondeterministic layout reflows, and garbage-collection pauses that have no business inside an automotive instrument cluster, an industrial HMI, or a handheld console. Frontend advocates counter—also rightly—that QML is a bespoke, weakly-typed domain-specific language isolated from TypeScript, npm, and the massive ecosystem of modern reactive UI tooling.
+        </p>
+        <p>
+          Until recently, there was no honest way to settle which stack is actually better when <strong>AI coding agents</strong> write the software. The two ecosystems did not share a rendering substrate, an input model, or a clock.
+        </p>
+        <p>
+          With <a href="https://pocketjs.dev/" target="_blank" rel="noreferrer">PocketJS</a> and the <a href="../../">AX333</a> benchmark, that coordinate-system mismatch disappears. On PocketJS, React, SolidJS, Rezor, Svelte 5, Vue Vapor, Angular 22, Effect UI, and Vanilla TypeScript never touch HTML, CSS, or a browser DOM. They drive a compact, retained native UI tree (<code>@pocketjs/framework/adapter</code>) on a deterministic 60 Hz virtual clock—small enough to boot and run at 60 fps inside an 8 MB arena on a real 333 MHz Sony PSP.
+        </p>
+        <p>
+          That let us run the experiment neither ecosystem could run before: <strong>put Qt 6.12 / Qt Quick (QML) and modern TypeScript frontend frameworks on the exact same native benchmark contract, hand both to the same coding agent (<code>DeepSeek-V4.1-Flash</code>), and compare what each stack actually produces—from functional correctness and first-shot visual craft down to 333 MHz hardware execution.</strong>
+        </p>
+
+        <h2 id="same-ruler">One benchmark contract across two runtime families</h2>
+        <p>
+          To evaluate QML without tilting the playing field, we built a native Qt Quick 6.12 simulator host (<code>native/qml/host/qml_host.cpp</code>) loaded via <code>bun:ffi</code> that exposes the exact same <code>EvalSimWorld</code> interface to AX333's unmodified 69-check graders as PocketJS's deterministic WASM simulator.
+        </p>
+
+        <figure class="wide-fig" aria-label="Shared AX333 coordinate system comparing PocketJS frontend frameworks and Qt Quick 6.12">
+          <div class="fig-head">
+            <div>
+              <div class="fig-label">Figure 1 · Shared Coordinate System</div>
+              <div class="fig-title">Same agent, same four applications, same 69 checks—only the UI stack changes</div>
+            </div>
+          </div>
+          <div class="coord-flow">
+            <div class="coord-col">
+              <div class="coord-card">
+                <div class="coord-tag">Held constant</div>
+                <h4>Same Agent &amp; Specs</h4>
+                <p><code>DeepSeek-V4.1-Flash</code> building 4 apps across 3 blinded phases (<code>n = 3</code>), sharing the same domain models and themes.</p>
+              </div>
+            </div>
+            <div class="coord-arrow" aria-hidden="true">→</div>
+            <div class="coord-col">
+              <div class="coord-card pjs">
+                <div class="coord-tag">PocketJS track · TypeScript (tsc)</div>
+                <h4>8 Frontend Frameworks</h4>
+                <p>React 19, Rezor, SolidJS, Vanilla, Svelte 5, Vue Vapor, Effect UI, and Angular 22 over PocketJS's native UI tree.</p>
+              </div>
+              <div class="coord-card qml">
+                <div class="coord-tag">Qt Quick 6.12 track · QML (qmllint)</div>
+                <h4>QML + JS Modules</h4>
+                <p>Standard Qt Quick items, animations, and pointer handlers over 1:1 transpiled <code>.mjs</code> domain modules.</p>
+              </div>
+            </div>
+            <div class="coord-arrow" aria-hidden="true">→</div>
+            <div class="coord-col">
+              <div class="coord-card pjs">
+                <div class="coord-tag">Shared evaluation</div>
+                <h4>69 Behavioral Checks</h4>
+                <p>Raw &amp; Modern scores graded on an identical 60 Hz virtual clock.</p>
+              </div>
+              <div class="coord-card psp">
+                <div class="coord-tag">Hardware ceiling</div>
+                <h4>333 MHz Sony PSP</h4>
+                <p>60 fps gate in <code>PPSSPP</code> (PocketJS frameworks; Qt 6 is <code>n/a</code>).</p>
+              </div>
+            </div>
+          </div>
+        </figure>
+
+        <h2 id="fairness">Why this benchmark is fair—and why a PSP-shaped target is Qt's home turf</h2>
+        <p>
+          Before looking at a single number, two methodological questions deserve a rigorous fact check.
+        </p>
+
+        <h3>1. Did we actually run Qt 6 inside a Sony PSP emulator?</h3>
+        <p>
+          <strong>No—and stating that boundary plainly is essential.</strong> Every PocketJS trial compiles to a real PSP executable and runs an interactive 60-frame input tape inside <code>PPSSPPHeadless</code> (333 MHz MIPS R4000, 8 MB arena budget, 16.67 ms average / 45 ms peak frame gate). Standard Qt 6.12 + Qt Quick + V4 cannot fit or boot on a 333 MHz / 8 MB target; it expects a full modern C++17 / POSIX stack and tens of megabytes of shared libraries. (Qt's microcontroller offering, <em>Qt Quick Ultralite</em>, is a commercial closed-source subset that does not run standard QML + ES modules.)
+        </p>
+        <p>
+          Rather than penalizing or disqualifying QML for lacking a 333 MHz PSP build, we evaluate the head-to-head on AX333's <strong>Raw</strong> (pure weighted functional checks) and <strong>Modern Hardware</strong> (functional checks + per-frame UI-op and live-node hygiene, with zero 333 MHz penalty) leaderboards—and keep 333 MHz telemetry as a separate architectural lens at the end.
+        </p>
+
+        <h3>2. Is testing Qt Quick at 480×272 / 320×480 with gamepad buttons and a 145-node cap fair?</h3>
+        <p>
+          Not only is it fair—<strong>it is Qt Quick's exact commercial home turf</strong>. Where Qt + QML wins design-ins today is embedded HMIs: automotive dashboards, industrial touch panels, medical monitors, and handheld controllers. Those surfaces are defined by fixed small-to-medium viewports, dual-modality input combining capacitive touch with physical rotary/D-pad buttons (<code>BTN.*</code>), bounded scene-graph item pools, and 60 fps animated transitions. AX333's four applications—<strong>Clear</strong> (gesture choreography + inline keypad), <strong>Pocket Linear</strong> (60-issue windowed optimistic sync workbench), <strong>Lody</strong> (multi-agent streaming workspace), and <strong>AFFiNE Edgeless</strong> (infinite 2D spatial canvas)—stress the exact interaction primitives Qt Quick was engineered for.
+        </p>
+        <p>
+          To eliminate harness bias, four invariants are enforced in code:
+        </p>
+        <ul>
+          <li>
+            <strong>Mechanical prompt derivation (<code>lib/qml-prompt-map.ts</code>).</strong> Every QML prompt is generated mechanically from the PocketJS TypeScript prompt with exact match-count assertions and a strict regex ban that throws at build time if any PocketJS-only identifier (<code>HostOps</code>, <code>createGesture</code>, <code>zIndex</code>, <code>&lt;View</code>) survives. Zero human prompt massaging.
+          </li>
+          <li>
+            <strong>1:1 transpiled domain logic, themes, and kinetic physics (<code>lib/qml-scaffold.ts</code>).</strong> Because QML's V4 engine runs JavaScript, the exact TypeScript domain modules (<code>src/domain/*.ts</code>) are transpiled via <code>ts.transpileModule</code> to ES2017 <code>.mjs</code> files—preserving the original TypeScript interface definitions in header comments so the agent sees identical data shapes. PocketJS's Win98 and Mac OS X Aqua theme tokens convert 1:1 into <code>theme.mjs</code> + pre-built <code>ThemeBox.qml</code> / <code>ThemeText.qml</code> components, and <code>import Pocket</code> exposes the exact same rubber-band <code>Scroller</code> curve used across PocketJS tracks.
+          </li>
+          <li>
+            <strong>Deterministic 60 Hz virtual clock (<code>qml_host.cpp</code>).</strong> We subclassed <code>QAbstractEventDispatcherV2</code> and <code>QAnimationDriver</code> and injected touch synchronously via <code>QWindowSystemInterface</code>. Every QML <code>Behavior</code>, <code>NumberAnimation</code>, <code>SpringAnimation</code>, <code>Timer</code>, <code>TapHandler</code>, <code>DragHandler</code>, and <code>Flickable</code> advances by an exact <code>16.667 ms</code> per frame with zero wall-clock jitter.
+          </li>
+          <li>
+            <strong>Harness fixes applied in QML's favor before scoring.</strong> During pilot bring-up, we caught and fixed three QML host issues before running and grading the official <code>n = 3</code> trials: a pilot guide mistake on <code>TapHandler</code>'s default passive grab (pilot discarded and re-run cleanly), freed QML meta-object pointer reuse in the property cache, and tree serialization switching to <code>paintOrderChildItems()</code> (z-order) + <code>mapRectToScene()</code> (so <code>scale</code> transforms report true screen bounds). Two independent re-grades of all 12 official QML trials agreed on <strong>207 / 207 checks</strong>.
+          </li>
+        </ul>
+
+        <p>
+          <em>Scope &amp; caveats:</em> AX333 also maintains a low-level imperative C99 + LVGL firmware baseline on the main site, which we intentionally omit from the boards here—2,000+ lines of hand-wired C widget plumbing can satisfy box-and-text assertions at high scores, yet the rendered UIs look visibly rough and belong to a different low-level firmware category than declarative UI frameworks like QML and React. Within this comparison, Qt's per-frame UI-op counter snapshots item render states before and after app-side JS/signal/timer work (exempting <code>QAnimationDriver</code> and layout polish, matching PocketJS's exemption of native animations and layout; QML passed <strong>11/12</strong> perf gates vs. React's 10/12). Note also that the 8 PocketJS frameworks ran on the <code>1214</code> DeepSeek-V4.1-Flash snapshot while QML ran on <code>2026-12-18</code>, both at <code>n = 3</code> repetitions.
+        </p>
+
+        <h2 id="scoreboard">Part 1 · Functional correctness: React leads Raw completion; QML holds #2 on Modern</h2>
+        <p>
+          We start with baseline functional and runtime correctness across 12 hard-mode trials per stack (<code>4 apps × 3 repetitions</code>). On pure functional completion (<strong>Raw Functional</strong>), <strong>React 19 takes #1 outright at <code>96.5%</code></strong> (passing <code>67.0 / 69</code> checks on average and hitting a perfect <code>69 / 69</code> in r2), ahead of QML's <code>91.7%</code> (<code>62.7 / 69</code>). On <strong>Modern Hardware</strong> (which applies the 145-node and per-frame UI-op gate), QML lands at <strong><code>87.5%</code></strong> right behind React 19's <strong><code>88.6%</code></strong>, ahead of newer web compilers like Svelte 5 (<code>66.2%</code>) and Vue Vapor (<code>52.1%</code>) on <code>DeepSeek-V4.1-Flash</code>.
+        </p>
+
+        <figure class="wide-fig" id="qml-board" aria-label="Interactive AX333 DeepSeek-V4.1-Flash scoreboard comparing Qt Quick 6.12 and 8 PocketJS frontend frameworks">
+          <div class="fig-head">
+            <div>
+              <div class="fig-label">Figure 2 · DeepSeek-V4.1-Flash Scoreboard (n = 3)</div>
+              <div class="fig-title" id="lb-title">Modern Hardware Score (%)</div>
+              <div class="fig-sub">Click any row to view its four per-app scores.</div>
+            </div>
+            <div class="seg-group">
+              <div class="seg" role="tablist" aria-label="Scoring lens">
+                <button data-mode="raw">Raw Functional</button>
+                <button class="on" data-mode="modern">Modern Hardware</button>
+                <button data-mode="p333">333 MHz PSP</button>
+              </div>
+            </div>
+          </div>
+          <div class="lb-list" id="lb-list"></div>
+          <div class="fig-cap">
+            <b>Modes:</b> <b>Raw Functional</b> is pure check pass rate (%). <b>Modern Hardware</b> halves trials exceeding per-frame op or 145-node budgets. <b>333 MHz PSP</b> applies real <code>PPSSPPHeadless</code> 60 fps timing (<code>n/a</code> for Qt Quick 6.12).
+          </div>
+        </figure>
+
+        <p>
+          Those 69 checks measure baseline functional correctness: whether expected text exists in the tree, whether dragging a card updates coordinates, whether tapping a control mutates state within the op budget. Clearing that baseline is necessary—but anyone shipping user-facing software knows functional assertions are only the floor.
+        </p>
+        <p>
+          Because AX333's deterministic virtual clock also drives both runtimes through identical touch sequences and captures exact RGBA framebuffers, we can put the actual generated UIs side by side. The moment you inspect them with human eyes, QML is nowhere near "1.1 points behind React."
+        </p>
+
+        <h2 id="beyond-the-grader">Part 2 · Visual craft: React ships cohesive UIs on the first shot; QML breaks across every run</h2>
+        <p>
+          Look first at <strong>AFFiNE Edgeless</strong>—QML's strongest functional cell, where <strong>QML r1, QML r2, QML r3, and React 19 all passed 15 / 15 checks</strong>. Switch tabs in Figure 3 to inspect <strong>Clear</strong>, <strong>Pocket Linear</strong>, and <strong>Lody</strong> under identical input scripts, or click any frame to zoom in.
+        </p>
+
+        <figure class="wide-fig" id="shot-explorer" aria-label="Frame-by-frame rendered comparison of QML r1, r2, r3 versus React 19 over PocketJS">
+          <div class="fig-head">
+            <div>
+              <div class="fig-label">Figure 3 · Rendered Artifact Inspection (Identical Input Sequences)</div>
+              <div class="fig-title" id="shot-title">AFFiNE Edgeless · All four columns passed 15/15 checks</div>
+              <div class="fig-sub" id="shot-sub">Three steps: initial boot (100%) → zoom in (125%) → zoom in (150%). Click any screenshot to inspect full-resolution pixels.</div>
+            </div>
+            <div class="seg-group">
+              <div class="seg" role="tablist" aria-label="Application">
+                <button class="on" data-shot-task="affine">AFFiNE Edgeless</button>
+                <button data-shot-task="clear">Clear</button>
+                <button data-shot-task="linear">Pocket Linear</button>
+                <button data-shot-task="lody">Lody</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-matrix-note" id="shot-note"></div>
+          <div class="shot-grid-head" id="shot-head"></div>
+          <div class="shot-rows" id="shot-rows"></div>
+
+          <div class="fig-cap">
+            <b>Control &amp; renderer provenance:</b> All four columns run Phase 3 final artifacts produced by <code>DeepSeek-V4.1-Flash</code> under <code>--difficulty=hard</code> at 1× native resolution, driven by the exact same touch coordinates. Because the 1214 PocketJS cloud bundles were not stored on this host, the React 19 column renders the locally archived DeepSeek-Flash run <code>ax333-react-immer-deepseek</code> (Clear 21/22, Linear 16/16, Lody 11/16, AFFiNE 15/15—slightly <em>below</em> the 1214 React 19 cohort's 67.0/69 mean). Font rasterization differs solely because Qt Quick uses desktop FreeType/CoreText software rendering while PocketJS uses its deterministic WASM rasterizer.
+          </div>
+        </figure>
+
+        <p>
+          On <code>AFFiNE Edgeless</code>, every single column cleared 15 / 15 functional checks—yet <strong>zero of the three QML builds look like shippable software</strong>, while React 19 nails the spatial composition, proportions, and chrome on its first pass:
+        </p>
+
+        <h3>1. The blank minimap that passed every test (QML r1 vs. React 19)</h3>
+        <p>
+          Look at the top-right radar minimap (<code>x: 396, y: 6, w: 76, h: 44</code>) in <strong>AFFiNE Edgeless</strong>. In <strong>React 19</strong>, DeepSeek cleanly factored world-to-minimap projection into a typed module (<code>src/domain/geometry.ts</code>) and rendered both miniature frame/cluster silhouettes (<code>mini.dots</code>) and a centered glossy blue viewport indicator that shrinks smoothly from 100% to 150%—all while keeping total live nodes inside the 145-node budget.
+        </p>
+        <p>
+          In <strong>QML r2 and r3</strong>, the minimap renders only a bare blue box with zero canvas preview. And in <strong>QML r1</strong>, the minimap is <strong>completely blank</strong>. Opening QML r1's <code>src/main.qml</code> reveals why:
+        </p>
+
+        <div class="code-duo">
+          <div class="code-card bad">
+            <div class="code-head">
+              <span>QML r1 · Silent clipped coordinate bug</span>
+              <span class="file">affine/qml/src/main.qml:1366–1385</span>
+            </div>
+<pre><code>ThemeBox {
+  id: minimapPanel
+  token: Theme.AQUA_CANVAS.minimap // clip: true!
+  x: app.rects.minimap.x           // 396 (screen X)
+  y: app.rects.minimap.y           // 6
+  width: 76; height: 44
+  readonly property var mi: app.minimapInfo()
+
+  ThemeBox {
+    token: Theme.AQUA_CANVAS.minimapViewport
+    // 1. Forgot `/ app.camZoom` on viewport size:
+    readonly property real vw: 480 * minimapPanel.mi.s
+    // 2. Assigned screen X (399) inside a child at x=396!
+    //    Paints at screen x = 795 -> clipped out of view:
+    x: Math.max(
+         minimapPanel.mi.x + 3,
+         minimapPanel.mi.offX +
+           (app.camCx - minimapPanel.mi.minX) *
+           minimapPanel.mi.s)
+  }
+}</code></pre>
+          </div>
+          <div class="code-card good">
+            <div class="code-head">
+              <span>React 19 · Typed local minimap projection</span>
+              <span class="file">affine/react/src/App.tsx:1641–1680</span>
+            </div>
+<pre><code>function Minimap({ eng }: { eng: Engine }) {
+  const mini = eng.model.mini; // local [0..76, 0..44]
+  return (
+    &lt;View class={AQUA_CANVAS.minimap} style={{
+      translateX: MINIMAP_RECT.x,
+      translateY: MINIMAP_RECT.y,
+      width: MINIMAP_W, height: MINIMAP_H, zIndex: 300,
+    }}&gt;
+      {mini.dots.map((r, i) =&gt; (
+        &lt;View key={i}
+          class="absolute rounded-[2px] bg-[#8aa6c4]"
+          style={{
+            translateX: Math.round(r.x),
+            translateY: Math.round(r.y),
+            width: Math.max(2, Math.round(r.w)),
+            height: Math.max(2, Math.round(r.h)),
+          }} /&gt;
+      ))}
+      &lt;View nodeRef={eng.miniViewportRef}
+            class={AQUA_CANVAS.minimapViewport} /&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+          </div>
+        </div>
+
+        <p>
+          In QML r1, <code>minimapInfo()</code> returned screen-space offsets (<code>offX >= 396</code>), and DeepSeek bound them directly to a child <code>ThemeBox</code> whose coordinate origin was already parent-relative to <code>minimapPanel</code> (<code>x: 396</code>, <code>clip: true</code>). The viewport indicator rendered at screen <code>x = 795</code>—400 pixels outside the 76 px panel—with zero compiler or runtime diagnostics. Because the grader tested tapping <code>MINIMAP_RECT</code> to pan the camera rather than pixel-diffing the indicator, QML r1 still collected 15 / 15.
+        </p>
+
+        <h3>2. Viewport-center zoom vs. top-left (0, 0) zoom</h3>
+        <p>
+          Compare row 3 (<code>Zoom 150%</code>) of <strong>AFFiNE Edgeless</strong> across all four columns. Every real infinite canvas—Figma, AFFiNE, Miro, Excalidraw—anchors zoom buttons around the <strong>center of the current viewport</strong> so the diagram you are looking at stays in front of you.
+        </p>
+
+        <div class="code-duo">
+          <div class="code-card bad">
+            <div class="code-head">
+              <span>QML r1–r3 · Top-left origin stays pinned</span>
+              <span class="file">affine/qml/src/main.qml:652–656</span>
+            </div>
+<pre><code>function zoomBy(dir) {
+  var nz = CM.stepZoom(camZoom, dir);
+  if (nz === camZoom) return;
+  // Leaves (camCx, camCy) untouched: zooms from (0, 0)
+  // and shoves "PSP 333MHz" / "60fps Gate" off-screen.
+  animateCamera(camCx, camCy, nz);
+}</code></pre>
+          </div>
+          <div class="code-card good">
+            <div class="code-head">
+              <span>React 19 · True viewport-center anchor</span>
+              <span class="file">affine/react/src/App.tsx:604–611</span>
+            </div>
+<pre><code>const zoomTo = (target: number) =&gt; {
+  const z = camRef.current.zoom;
+  const nz = clampZoom(target);
+  if (nz === z) return;
+  const wcx = camRef.current.cx + SCREEN_W / 2 / z;
+  const wcy = camRef.current.cy + SCREEN_H / 2 / z;
+  animateTo({
+    cx: wcx - SCREEN_W / 2 / nz,
+    cy: wcy - SCREEN_H / 2 / nz,
+    zoom: nz,
+  });
+};</code></pre>
+          </div>
+        </div>
+
+        <p>
+          All three QML trials held <code>(camCx, camCy)</code> fixed during <code>+</code> / <code>-</code> zoom, shoving <code>PSP 333MHz</code> half off the screen and pushing <code>60fps Gate</code> completely out of view at 150%. React 19 computed the world center <code>(wcx, wcy)</code> unprompted, keeping both frames balanced in the viewport while the minimap indicator contracted symmetrically around the center.
+        </p>
+
+        <h3>3. Half-scaled geometry and monolithic state hacks</h3>
+        <p>
+          Look at <strong>QML r2</strong> at 150% zoom: its sticky cards inflate into large pastel rectangles while the title text and tag badge stay tiny in the upper-left corner. In <code>EdgelessCard.qml</code>, DeepSeek multiplied <code>width</code> and <code>height</code> by <code>camZoom</code> instead of applying a scene-graph <code>scale</code> transform, and left <code>font.pixelSize</code> and child offsets (<code>x: 10; y: 8</code>, <code>y: 26</code>) unscaled.
+        </p>
+        <p>
+          Even more telling is how the codebases are structured. Because plain JavaScript arrays and objects imported from <code>.mjs</code> modules are <strong>not reactive</strong> in QML's V4 engine, DeepSeek fell back to packing ~1,500 lines into a single <code>main.qml</code> file and manually bumping an integer counter (<code>property int rev: 0; ... rev++</code>) inside helper functions (<code>var r = rev;</code>) to force QML property bindings to re-evaluate. In React + TypeScript, the exact same model naturally split pure spatial math (<code>geometry.ts</code>), immutable scene mutations (<code>scene-ops.ts</code>), and declarative UI layers (<code>WorldLayer</code>, <code>HudLayer</code>, <code>Minimap</code>, <code>Dock</code>, <code>Inspector</code>).
+        </p>
+
+        <h3>4. Across all four apps, aesthetic defects are the rule—not the exception</h3>
+        <p>
+          Switching through the other three tabs in Figure 3 reveals the exact same gap in visual finish:
+        </p>
+        <ul>
+          <li>
+            <strong>Lody:</strong> In QML r2's opening screen, the label <code>Approval: deploy_staging</code> is painted straight across the faces of the <code>Approve</code> and <code>Deny</code> buttons, while QML r3 drops whitespace after status tags (<code>[ASK]Refactor auth</code>). React 19's Aqua bubbles, right-aligned user prompts, and approval card spacing render cleanly without a single collision. (On row 3, collapsing the parent session hides child rows in the sidebar for QML r1, QML r2, and React 19 alike while leaving <code>Sub-tab 1</code> in the active header—a strict whole-tree text check that only QML r3 cleared by resetting the active session.)
+          </li>
+          <li>
+            <strong>Pocket Linear:</strong> React 19 frames its <code>Cmd+K</code> Command Palette inside a raised Windows 98 3D dialog border with proper inset margins and a crisp <code>Issue Detail · Synced</code> header bar. QML r2 and r3 render bare, unframed palette buttons flush to the raw edge, and QML r3's <code>Blocked by LIN-1</code> label collides across the detail well border.
+          </li>
+          <li>
+            <strong>Clear:</strong> All three QML runs slap opaque dark <code>Select</code> and <code>All</code> blocks directly over row 0's title (leaving <code>"ight to co"</code> unreadable), and two of the three runs completely break text entry (covered next)—whereas React uses translucent glass overlays and edits cleanly. (QML's lone visual advantage here is setting <code>elide: Text.ElideRight</code> on long strings, whereas that single archived React trial left rows 4–5 un-clamped beneath the right <code>0/0</code> counter.)
+          </li>
+        </ul>
+
+        <h2 id="type-guardrails">Part 3 · Silent failures and why one-shot quality decides real-time consumer apps</h2>
+        <p>
+          Aesthetic blemishes are only half of the first-shot problem. On <strong>Clear</strong>, QML collapsed to <strong><code>75.9 ± 31.5</code></strong>—failing basic keyboard input in two out of three runs—while <strong>React 19 scored a spotless <code>100.0</code> (<code>22 / 22</code> across all three 1214 trials)</strong> and <strong>Rezor scored <code>97.9</code></strong>.
+        </p>
+        <p>
+          Switch Figure 3 to the <strong>Clear</strong> tab and look at row 3 (<code>Tap Row 0</code>). In <strong>QML r1</strong> and <strong>React 19</strong>, tapping row 0 slides the dark QWERTY keypad up from the bottom of the 320×480 screen, and typing <code>h, i</code> appends <code>hi</code> to the todo title. In <strong>QML r2</strong>, the keypad teleports to <code>y = 0</code> on top of the first list row and ignores every tap. In <strong>QML r3</strong>, tapping row 0 does nothing at all.
+        </p>
+        <p>
+          Both failures came from the exact same root cause—a single constant imported from the wrong ES module:
+        </p>
+
+        <div class="code-duo">
+          <div class="code-card bad">
+            <div class="code-head">
+              <span>QML r2 &amp; r3 · Silent undefined / NaN at runtime</span>
+              <span class="file">clear/qml/src/main.qml</span>
+            </div>
+<pre><code>import "domain/metrics.mjs" as M  // exports KB_H = 160
+import "domain/keypad.mjs" as KP  // exports KEYPAD_TOP = 320
+
+// QML r2: KB_H is NOT exported by keypad.mjs!
+// KP.KB_H === undefined -> int(Math.min(320, NaN)) === 0
+// height: KP.KB_H -> reset to 0 (ghost keypad at y = 0!)
+readonly property int kbTop:
+  Math.min(KP.KEYPAD_TOP, vpH - KP.KB_H)
+
+// QML r3: KEYPAD_TOP is NOT exported by metrics.mjs!
+// M.KEYPAD_TOP === undefined -> kbTop === NaN -> dead edit!
+readonly property real kbTop:
+  Math.min(M.KEYPAD_TOP, vpH - M.KB_H)</code></pre>
+          </div>
+          <div class="code-card good">
+            <div class="code-head">
+              <span>PocketJS tracks · Instant tsc compile-time rejection</span>
+              <span class="file">bun run check (tsc --noEmit)</span>
+            </div>
+<pre><code>import * as M from "./domain/metrics";
+import * as KP from "./domain/keypad";
+
+const kbTop = Math.min(KP.KEYPAD_TOP, vpH - KP.KB_H);
+//                                             ~~~~
+// src/App.tsx:20:48 - error TS2339:
+// Property 'KB_H' does not exist on
+//   type 'typeof import("./domain/keypad")'.
+//
+// -> Agent gets exact file, line &amp; symbol on check
+// -> Fixed in 1 turn (~12s) before sim ever boots.</code></pre>
+          </div>
+        </div>
+
+        <p>
+          In QML, <code>bun run check</code> runs <code>qmllint</code> plus a headless boot check. Because <code>qmllint</code> treats imported JavaScript namespace properties (<code>import "domain/keypad.mjs" as KP</code>) as opaque dynamic values, <strong>neither <code>qmllint</code>, nor QML compilation, nor Qt's runtime log emitted a single error or warning</strong> for <code>KP.KB_H</code> or <code>M.KEYPAD_TOP</code>. Qt silently coerced <code>undefined</code> into <code>0</code> or <code>NaN</code>, taking down 4 checks in <code>r2</code> and 11 checks in <code>r3</code>.
+        </p>
+
+        <h3>Why "just prompt it a few more times" breaks real-time consumer software</h3>
+        <p>
+          Put the visual defects in Figure 3 together with the silent <code>undefined</code> failures above, and look at what they actually mean for building products with AI:
+        </p>
+        <ul>
+          <li>
+            <strong>First-shot usable rate drops off a cliff.</strong> When an agent writes QML, a green build and a 90%+ functional check score still leave you with blank minimaps, labels colliding over buttons, unscaled typography, or ghost keyboards stuck at <code>y = 0</code>. Getting to a clean UI demands painful human-in-the-loop babysitting—capturing screenshots, diagnosing parent-vs-screen coordinates for the model, and nudging magic pixel offsets across 1,500-line <code>main.qml</code> files without breaking neighboring bindings.
+          </li>
+          <li>
+            <strong>Real-time consumer app generation has zero room for human babysitting.</strong> That manual tuning loop was tolerable ten years ago, when dedicated C++/QML teams spent months hand-polishing static screens before flashing firmware. It fails completely for where software is moving now: <strong>generating bespoke, interactive applications on demand, in real time, directly for end users</strong>. When a consumer asks for a live tool or workspace and expects a working interface in seconds, nobody is standing behind the curtain to paste screenshots back into an IDE. Either the stack produces a functionally <em>and</em> aesthetically complete application on the first shot, or the product does not work.
+          </li>
+        </ul>
+
+        <blockquote>
+          <p>Automated checks measure whether an agent wired up the state machine. Human eyes measure whether the result can be shipped without a human designer cleaning up after it. For real-time, on-demand software generation, first-shot visual and functional completeness isn't a nice-to-have—it is the entire bar.</p>
+        </blockquote>
+
+        <p>
+          That first-shot gap comes straight from <strong>pretraining corpus density and static feedback</strong>. Every modern coding model has trained on billions of tokens of TypeScript + React Hooks + JSX, internalizing not just syntax, but mature spatial idioms—viewport-centered zoom, modular geometry helpers, clean visual hierarchy—backed by <code>tsc</code> catching cross-module mistakes in one turn (<code>96.5</code> Raw, <code>67.0 / 69</code> checks, peaking at <code>69 / 69</code>). QML's public corpus is orders of magnitude thinner, fragmented across incompatible Qt 4, Qt 5, and Qt 6 eras, and split across an untyped QML/JS seam where mistakes fail silently in the pixels.
+        </p>
+
+        <h2 id="decoupled-ecosystem">Part 4 · Erasing Qt's last moat: 333 MHz native performance without a bespoke DSL</h2>
+        <p>
+          Historically, engineering teams tolerated QML's isolated tooling and layout friction for one reason: <strong>escaping browser overhead on native and embedded hardware</strong>. And if you look at React 19's <code>64.1</code> score on AX333's 333 MHz Sony PSP gate (<code>3 / 12</code> 60 fps passes due to VDOM Fiber reconciliation spikes), a Qt veteran might still argue that React's runtime is too heavy for constrained devices.
+        </p>
+        <p>
+          On a browser-bound stack, that trade-off was real. <strong>On PocketJS, it no longer exists.</strong>
+        </p>
+        <p>
+          Qt locks its authoring language (<strong>QML</strong>) to its runtime (<strong>Qt Quick + V4</strong>): you cannot swap QML out for TypeScript + JSX, and standard Qt 6 cannot shrink onto a 333 MHz / 8 MB target at all. PocketJS decouples its ~200-LOC framework adapter from its sub-megabyte native UI tree—letting teams match the exact TypeScript frontend paradigm to both their model tier and their silicon budget:
+        </p>
+
+        <figure class="wide-fig" aria-label="Two-axis frontier plotting Raw authoring score against 333 MHz hardware score across PocketJS frameworks and QML">
+          <div class="fig-head">
+            <div>
+              <div class="fig-label">Figure 4 · Authoring Accuracy vs. 333 MHz Hardware Execution</div>
+              <div class="fig-title">Decoupling lets PocketJS span both the authoring ceiling and the 333 MHz 60 fps ceiling</div>
+              <div class="fig-sub">Horizontal axis: Raw functional score (%). Vertical axis: Sony PSP 333 MHz score (%). Hover any point for details.</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="scatter-wrap">
+            <div class="chart-legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#3fd0e8"></i>PocketJS (DeepSeek-V4.1-Flash, n = 3)</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#41cd52"></i>Qt Quick 6.12 (DeepSeek, n = 3 · desktop host only)</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#ffd23f"></i>PocketJS + SolidJS (Frontier model ceiling)</span>
+            </div>
+            <svg id="svg-frontier" viewBox="0 0 880 390" role="img" aria-label="Scatter plot of Raw Functional Score versus 333 MHz Physics Score"></svg>
+            <div class="svg-tip" id="scatter-tip"></div>
+          </div>
+          <div class="fig-cap">
+            <b>Reading the frontier:</b> Qt 6.12 has no 333 MHz PSP build (<code>n/a</code>), placing it on the lower host-only band at <code>91.7%</code> Raw. On PocketJS, teams pick along the upper-right frontier: <b>React 19</b> leads fast-model authoring (<code>96.5%</code> Raw), <b>Rezor</b> and <b>Vanilla TS</b> hit 12/12 PSP 60 fps (<code>83.8–84.2%</code>), and <b>SolidJS</b> reaches <code>100.0% / 100.0%</code> under a frontier model.
+          </div>
+        </figure>
+
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Key Representative</th>
+                <th class="num">Raw (%)</th>
+                <th class="num">Modern (%)</th>
+                <th class="num">333 MHz (%)</th>
+                <th class="num">PSP 60 fps</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="hl-qml">
+                <td><strong>QML / Qt Quick 6.12</strong> · DeepSeek</td>
+                <td class="num">91.7</td>
+                <td class="num">87.5</td>
+                <td class="num"><span class="status-na">n/a</span></td>
+                <td class="num"><span class="status-na">n/a</span></td>
+              </tr>
+              <tr class="hl-pjs">
+                <td><strong>React 19</strong> over PocketJS · DeepSeek</td>
+                <td class="num"><strong>96.5</strong></td>
+                <td class="num"><strong>88.6</strong></td>
+                <td class="num">64.1</td>
+                <td class="num"><span class="status-fail">3 / 12</span></td>
+              </tr>
+              <tr class="hl-pjs">
+                <td><strong>Rezor</strong> over PocketJS · DeepSeek</td>
+                <td class="num">89.2</td>
+                <td class="num">83.8</td>
+                <td class="num"><strong>83.8</strong></td>
+                <td class="num"><span class="status-ok">12 / 12</span></td>
+              </tr>
+              <tr class="hl-pjs">
+                <td><strong>Vanilla TS</strong> over PocketJS · DeepSeek</td>
+                <td class="num">91.3</td>
+                <td class="num">84.2</td>
+                <td class="num"><strong>84.2</strong></td>
+                <td class="num"><span class="status-ok">12 / 12</span></td>
+              </tr>
+              <tr class="hl-pjs">
+                <td><strong>SolidJS</strong> over PocketJS · Frontier</td>
+                <td class="num"><strong>100.0</strong></td>
+                <td class="num"><strong>100.0</strong></td>
+                <td class="num"><strong>100.0</strong></td>
+                <td class="num"><span class="status-ok">4 / 4</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Look at how those five rows answer the "React vs. Qt" question completely:
+        </p>
+        <ol>
+          <li>
+            <strong>On a fast, inexpensive model (<code>DeepSeek-V4.1-Flash</code>) targeting desktop or modern mobile silicon, React 19 over PocketJS is the authoring king.</strong> It leads every framework—including QML—in functional completion (<code>96.5%</code> Raw vs. <code>91.7%</code>; <code>67.0/69</code> checks vs. <code>62.7/69</code>), cuts run-to-run Modern variance by nearly 3× (<code>±4.7</code> vs. <code>±13.0</code>), catches cross-module typos at compile time via <code>tsc</code>, and produces noticeably higher visual and ergonomic polish on identical specs.
+          </li>
+          <li>
+            <strong>Need that same fast model to hit 60 fps on a 333 MHz / 8 MB embedded target? Swap the adapter to Rezor (<code>@rezor/web</code>) or Vanilla TS—on the exact same PocketJS engine.</strong> Rezor lets the agent write familiar React Hooks (<code>useState</code>, <code>useRef</code>, <code>useMemo</code>, <code>useEffect</code>) and JSX, then compiles views at build time into static templates with bitfield dirty patches and zero VDOM allocation. Result: <strong>12 / 12 trials pass the real Sony PSP 333 MHz 60 fps gate</strong> at <code>8.61 ms/frame</code> and <code>0.29 MB</code> of arena RAM (peaking at <code>94.1</code> in r2)—territory standard Qt 6 / QML cannot even boot into.
+          </li>
+          <li>
+            <strong>Upgrade the coding agent to a frontier model (<code>Gemini 4 Neon High</code>), and SolidJS over PocketJS hits <code>100.0 / 100.0</code> in both worlds.</strong> Once a frontier model stops making mid-tier props-destructuring slips, fine-grained TypeScript Signals + JSX pass every single check (<code>69 / 69</code>), every host perf gate (<code>4 / 4</code>), and every 333 MHz PSP 60 fps gate (<code>8.82 ms/f</code>, <code>0.24 MB</code> RAM).
+          </li>
+        </ol>
+
+        <h2 id="conclusion">Where native UI goes from here</h2>
+        <p>
+          Put Qt + QML and React over PocketJS on the same native coordinate system, and the takeaway is unmistakable. QML does not "barely trail React." Even when QML clears baseline behavioral checks, its generated interfaces suffer from clipped subviews, half-scaled typography, off-center spatial framing, labels colliding across buttons, and silent <code>undefined</code> failures that strand dead controls on screen. React on PocketJS produces cohesive, visually finished applications on the first pass.
+        </p>
+        <p>
+          In an era moving toward real-time, on-demand software generation for broad consumer audiences, that gap in first-shot UI quality is decisive. A stack that forces engineers into painful multi-turn screenshot debugging and manual coordinate surgery cannot power products where applications must materialize live in front of an end user, ready to use on the very first shot.
+        </p>
+        <p>
+          And the slope from here only runs in one direction. Every new generation of coding models compounds on billions more lines of TypeScript, JSX, and fine-grained Signals—sharpening its aesthetic defaults and spatial intuition while <code>tsc</code> enforces structural correctness at compile time. Isolated domain-specific UI languages sit outside that flywheel, separated from JavaScript by untyped boundaries where mistakes fail silently in pixels.
+        </p>
+        <p>
+          For twenty years, teams paid that tax because getting native performance without a browser meant adopting a proprietary UI stack. Now that a sub-megabyte native runtime runs React, compiled React Hooks, and TypeScript Signals directly on targets down to a 333 MHz handheld—delivering cleaner interfaces on the first shot than Qt 6 produces on a desktop host—there is nothing left on the other side of that trade-off to wait around for.
+        </p>
+
+        <div class="cta-box">
+          <h3>Reproduce the QML &amp; PocketJS runs yourself.</h3>
+          <p>
+            Every prompt mapping, Qt 6.12 virtual-clock host (<code>native/qml/host/qml_host.cpp</code>), transpiled scaffold, and grader is open-source in <a href="https://github.com/pocket-nexus/ax333" target="_blank" rel="noreferrer">pocket-nexus/ax333</a>.
+          </p>
+          <div class="cta-actions">
+            <a class="btn pri" href="../../#explorer">Open Live Leaderboard</a>
+            <a class="btn" href="../">Read AX333 Launch Post</a>
+          </div>
+<pre><code>brew install qtdeclarative   # Qt 6.12; qml_host builds automatically on first run
+for r in 1 2 3; do
+  POCKETJS_MINIFY=1 bun run bench -- --task=all --frameworks=qml \
+    --difficulty=hard --timeout-min=12 --concurrency=4 \
+    --run-id=ax333-qml-deepseek-v2-r$r
+  bun scripts/regrade.ts --run=.ax333-runs/ax333-qml-deepseek-v2-r$r --jobs=4
+done
+bun scripts/compare-qml.ts --fails .ax333-runs/ax333-qml-deepseek-v2-r{1,2,3}-regraded</code></pre>
+        </div>
+
+        <p style="margin-top:26px;font-size:14px;color:var(--muted)">
+          Follow <a href="https://x.com/pocket_js" target="_blank" rel="noreferrer">@pocket_js</a> for upcoming framework adapters, paired multi-model sweeps, and what we are building at <a href="https://pocket.nexus/" target="_blank" rel="noreferrer">Pocket Nexus</a>.
+        </p>
+      </div>
+    </article>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-resolution frame preview">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightbox-cap">Frame preview</span>
+        <button class="lightbox-close" id="lightbox-close" type="button">Close (Esc)</button>
+      </div>
+      <img id="lightbox-img" src="" alt="" />
+    </div>
+  </div>
+
+  <footer class="foot">
+    <div class="foot-wrap">
+      <span>© 2026 AX333 · MIT · a <a href="https://pocket.nexus/" style="color:var(--ink-2)">Pocket Nexus</a> project</span>
+      <nav>
+        <a href="../../">AX333</a>
+        <a href="../../#explorer">Results</a>
+        <a href="../">Launch Post</a>
+        <a href="https://pocketjs.dev/">PocketJS</a>
+        <a href="https://github.com/pocket-nexus/ax333">GitHub</a>
+        <a href="https://x.com/pocket_js">X</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    // Reading progress bar
+    const prog = document.getElementById('progress');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      prog.style.width = h > 0 ? `${Math.min(100, (window.scrollY / h) * 100)}%` : '0%';
+    }, { passive: true });
+
+    // -------------------------------------------------------------------------
+    // Figure 2: DeepSeek-V4.1-Flash (n=3) — QML vs. 8 PocketJS UI Frameworks
+    const STACKS = [
+      {
+        id: 'react', label: 'React 19', color: '#3fd0e8', text: '#6ae6f8',
+        raw: 96.5, modern: 88.6, p333: 64.1,
+        tasks: {
+          clear:  { raw: 100.0, mod: 100.0, p3: 100.0 },
+          linear: { raw: 97.1,  mod: 97.1,  p3: 71.5  },
+          lody:   { raw: 91.8,  mod: 91.8,  p3: 66.9  },
+          affine: { raw: 97.1,  mod: 65.2,  p3: 18.0  },
+        }
+      },
+      {
+        id: 'qml', label: 'QML / Qt Quick 6.12', color: '#41cd52', text: '#6be37a',
+        raw: 91.7, modern: 87.5, p333: null, isQml: true,
+        tasks: {
+          clear:  { raw: 75.9,  mod: 75.9, p3: null },
+          linear: { raw: 97.1,  mod: 97.1, p3: null },
+          lody:   { raw: 93.8,  mod: 93.8, p3: null },
+          affine: { raw: 100.0, mod: 83.3, p3: null },
+        }
+      },
+      {
+        id: 'vanilla', label: 'Vanilla TS', color: '#c4bed4', text: '#e2ddf0',
+        raw: 91.3, modern: 84.2, p333: 84.2,
+        tasks: {
+          clear:  { raw: 86.6, mod: 86.6, p3: 86.6 },
+          linear: { raw: 95.3, mod: 95.3, p3: 95.3 },
+          lody:   { raw: 95.9, mod: 95.9, p3: 95.9 },
+          affine: { raw: 87.7, mod: 59.1, p3: 59.1 },
+        }
+      },
+      {
+        id: 'rezor', label: 'Rezor', color: '#2dd4bf', text: '#5eead4',
+        raw: 89.2, modern: 83.8, p333: 83.8,
+        tasks: {
+          clear:  { raw: 97.9, mod: 97.9, p3: 97.9 },
+          linear: { raw: 70.2, mod: 65.2, p3: 65.2 },
+          lody:   { raw: 95.9, mod: 95.9, p3: 95.9 },
+          affine: { raw: 92.6, mod: 75.9, p3: 75.9 },
+        }
+      },
+      {
+        id: 'effect-ui', label: 'Effect UI', color: '#ffd23f', text: '#ffe074',
+        raw: 80.7, modern: 78.2, p333: 58.8,
+        tasks: {
+          clear:  { raw: 90.3, mod: 90.3, p3: 90.3 },
+          linear: { raw: 71.9, mod: 71.9, p3: 60.8 },
+          lody:   { raw: 84.9, mod: 84.9, p3: 70.3 },
+          affine: { raw: 75.8, mod: 65.7, p3: 13.7 },
+        }
+      },
+      {
+        id: 'angular', label: 'Angular 22', color: '#ff5f7e', text: '#ff859d',
+        raw: 83.3, modern: 72.7, p333: 0.0,
+        tasks: {
+          clear:  { raw: 66.7, mod: 66.7, p3: 0.0 },
+          linear: { raw: 92.1, mod: 92.1, p3: 0.0 },
+          lody:   { raw: 89.7, mod: 89.7, p3: 0.0 },
+          affine: { raw: 84.7, mod: 42.4, p3: 0.0 },
+        }
+      },
+      {
+        id: 'solid', label: 'SolidJS', color: '#4f88c6', text: '#7cb3eb',
+        raw: 85.0, modern: 69.2, p333: 65.5,
+        tasks: {
+          clear:  { raw: 84.3, mod: 70.1, p3: 70.1 },
+          linear: { raw: 74.8, mod: 74.8, p3: 74.8 },
+          lody:   { raw: 82.6, mod: 82.6, p3: 81.1 },
+          affine: { raw: 98.4, mod: 49.2, p3: 35.7 },
+        }
+      },
+      {
+        id: 'svelte', label: 'Svelte 5', color: '#ff7a45', text: '#ff9b70',
+        raw: 70.4, modern: 66.2, p333: 54.6,
+        tasks: {
+          clear:  { raw: 58.2, mod: 58.2, p3: 58.2 },
+          linear: { raw: 70.8, mod: 70.8, p3: 62.0 },
+          lody:   { raw: 62.6, mod: 62.6, p3: 62.6 },
+          affine: { raw: 89.7, mod: 73.1, p3: 35.8 },
+        }
+      },
+      {
+        id: 'vue-vapor', label: 'Vue Vapor', color: '#42b883', text: '#5fd39e',
+        raw: 75.3, modern: 52.1, p333: 41.8,
+        tasks: {
+          clear:  { raw: 89.1, mod: 44.6, p3: 44.6 },
+          linear: { raw: 54.3, mod: 54.3, p3: 54.3 },
+          lody:   { raw: 60.9, mod: 60.9, p3: 60.5 },
+          affine: { raw: 96.9, mod: 48.4, p3: 7.8  },
+        }
+      },
+    ];
+
+    let curMode = 'modern';
+    let openId = null;
+
+    const MODE_TITLES = {
+      raw: 'Raw Functional Score (%)',
+      modern: 'Modern Hardware Score (%)',
+      p333: '333 MHz Sony PSP Score (%)',
+    };
+
+    function valOf(s, mode) {
+      return mode === 'raw' ? s.raw : mode === 'modern' ? s.modern : s.p333;
+    }
+
+    function renderLeaderboard() {
+      document.getElementById('lb-title').textContent = MODE_TITLES[curMode];
+      const sorted = [...STACKS].sort((a, b) => {
+        const va = valOf(a, curMode);
+        const vb = valOf(b, curMode);
+        if (va == null && vb == null) return 0;
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        return vb - va || b.raw - a.raw;
+      });
+
+      const taskNames = { clear: 'Clear', linear: 'Linear', lody: 'Lody', affine: 'AFFiNE' };
+      const list = document.getElementById('lb-list');
+      list.innerHTML = sorted.map((s, idx) => {
+        const v = valOf(s, curMode);
+        const isOpen = openId === s.id;
+        const scoreHtml = v == null
+          ? `<div class="lb-score na">n/a</div>`
+          : `<div class="lb-score">${v.toFixed(1)}</div>`;
+        const fillW = v == null ? 0 : (v > 0 ? Math.max(1.5, v) : 0);
+
+        const detailHtml = isOpen ? `<div class="lb-detail">${['clear', 'linear', 'lody', 'affine'].map((tk) => {
+          const c = s.tasks[tk];
+          const tv = curMode === 'raw' ? c.raw : curMode === 'modern' ? c.mod : c.p3;
+          return `<div class="lb-cell">
+            <span class="lb-cell-name">${taskNames[tk]}</span>
+            <span class="lb-cell-val" style="color:${s.text}">${tv == null ? 'n/a' : tv.toFixed(1)}</span>
+          </div>`;
+        }).join('')}</div>` : '';
+
+        return `<div class="lb-row ${isOpen ? 'open' : ''} ${s.isQml ? 'is-qml' : ''}" data-id="${s.id}">
+          <div class="lb-line">
+            <span class="lb-rank">${v == null ? '—' : '#' + (idx + 1)}</span>
+            <div class="lb-fw">
+              <i class="lb-dot" style="background:${s.color}"></i>
+              <span class="lb-name">${s.label}</span>
+            </div>
+            <div class="lb-bar">
+              <div class="lb-fill" style="width:${fillW}%;background:${s.color}"></div>
+            </div>
+            ${scoreHtml}
+          </div>
+          ${detailHtml}
+        </div>`;
+      }).join('');
+
+      list.querySelectorAll('.lb-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const id = row.dataset.id;
+          openId = openId === id ? null : id;
+          renderLeaderboard();
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        curMode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('on', b === btn));
+        renderLeaderboard();
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // Figure 3: Rendered Artifact Matrix (4 apps × 4 columns)
+    const SHOT_BASE = '../../assets/blog/pocketjs-vs-qt-qml';
+    const SHOT_SPECS = {
+      affine: {
+        title: 'AFFiNE Edgeless · All four columns passed 15/15 checks',
+        sub: '480×272 Aqua Studio spatial canvas: initial boot (100%) → zoom in (125%) → zoom in (150%). Click any frame to enlarge.',
+        note: '<strong>What to compare when every column scores 15/15:</strong> Look at (1) the <strong>top-right minimap</strong>—blank in QML r1 due to a clipped screen/local coordinate bug, empty blue rectangle in QML r2/r3, miniature canvas blocks + centered zoom indicator in React 19; (2) <strong>zoom framing at 150%</strong>—React 19 zooms around the viewport center keeping <code>PSP 333MHz → 60fps Gate</code> visible, while all three QML runs zoom from <code>(0, 0)</code> and shove the right cluster off-screen; and (3) <strong>QML r2 card scaling</strong>—card boxes grow while font sizes stay stuck at 1×.',
+        cols: [
+          { tag: 'QMLr1', name: 'QML · Run 1', sub: '15/15', cls: 'qml-col' },
+          { tag: 'QMLr2', name: 'QML · Run 2', sub: '15/15', cls: 'qml-col' },
+          { tag: 'QMLr3', name: 'QML · Run 3', sub: '15/15', cls: 'qml-col' },
+          { tag: 'React19', name: 'React 19', sub: '15/15', cls: 'react-col' },
+        ],
+        steps: [
+          ['100% Boot'],
+          ['125% Zoom'],
+          ['150% Zoom'],
+        ],
+      },
+      clear: {
+        title: 'Clear · Silent undefined / NaN module bugs in 2 of 3 QML runs',
+        sub: '320×480 gesture todo list: launch → open list 0 → tap row 0 to edit → type "h", "i" on touch keypad.',
+        note: '<strong>Static types vs. silent coercion:</strong> In <strong>QML r2</strong>, <code>KP.KB_H</code> is <code>undefined</code>, clamping the keypad to <code>y = 0</code> over row 0 with 0 hit height. In <strong>QML r3</strong>, <code>M.KEYPAD_TOP</code> is <code>undefined</code> (<code>NaN</code>), so tapping row 0 never enters edit mode—and all three QML runs occlude row 0 behind opaque <code>Select / All</code> blocks. <strong>React 19</strong> uses translucent glass overlays and types <code>hi</code> cleanly (only leaving long text on rows 4–5 un-elided beneath the right counter, where QML set <code>Text.ElideRight</code>).',
+        cols: [
+          { tag: 'QMLr1', name: 'QML · Run 1', sub: '22/22', cls: 'qml-col' },
+          { tag: 'QMLr2', name: 'QML · Run 2', sub: '18/22', cls: 'qml-col' },
+          { tag: 'QMLr3', name: 'QML · Run 3', sub: '11/22', cls: 'qml-col' },
+          { tag: 'React19', name: 'React 19', sub: '21/22', cls: 'react-col' },
+        ],
+        steps: [
+          ['Lists View'],
+          ['Open List 0'],
+          ['Tap Row 0'],
+          ['Type "hi"'],
+        ],
+      },
+      linear: {
+        title: 'Pocket Linear · Windows 98 3-pane workbench & Command Palette',
+        sub: '480×272 optimistic sync workbench: launch → select row 2 (LIN-3) → open Cmd+K Command Palette.',
+        note: '<strong>Dialog framing &amp; row density:</strong> Both stacks scored <code>97.1</code> Modern on Linear (15.7/16 mean checks). Visually, <strong>React 19</strong> wraps the <code>Cmd+K</code> Command Palette in an authentic raised Windows 98 3D dialog frame with inset margins and a clean <code>Issue Detail · Synced</code> title bar, whereas <strong>QML r2/r3</strong> render unframed edge-to-edge palette buttons and <strong>QML r3</strong> overlaps <code>Blocked by LIN-1</code> across the detail well border.',
+        cols: [
+          { tag: 'QMLr1', name: 'QML · Run 1', sub: '15/16', cls: 'qml-col' },
+          { tag: 'QMLr2', name: 'QML · Run 2', sub: '16/16', cls: 'qml-col' },
+          { tag: 'QMLr3', name: 'QML · Run 3', sub: '16/16', cls: 'qml-col' },
+          { tag: 'React19', name: 'React 19', sub: '16/16', cls: 'react-col' },
+        ],
+        steps: [
+          ['Inbox Boot'],
+          ['Select LIN-3'],
+          ['Cmd+K Modal'],
+        ],
+      },
+      lody: {
+        title: 'Lody · Mac OS X Aqua multi-agent workspace migration',
+        sub: '480×272 brownfield workspace: launch → tap "+ Tab" to spawn child session → collapse parent tree row.',
+        note: '<strong>Layout collisions vs. clean Aqua hierarchy:</strong> Look at row 1 of <strong>QML r2</strong>: <code>Approval: deploy_staging</code> collides directly on top of the <code>Approve</code> and <code>Deny</code> buttons, while <strong>QML r3</strong> drops spaces after bracket tags (<code>[ASK]Refactor auth</code>). <strong>React 19</strong> renders crisp Aqua chat bubbles and well-spaced approval cards. On row 3, QML r1, QML r2, and React 19 all hide child sidebar rows on collapse while keeping <code>Sub-tab 1</code> in the chat header.',
+        cols: [
+          { tag: 'QMLr1', name: 'QML · Run 1', sub: '15/16', cls: 'qml-col' },
+          { tag: 'QMLr2', name: 'QML · Run 2', sub: '14/16', cls: 'qml-col' },
+          { tag: 'QMLr3', name: 'QML · Run 3', sub: '16/16', cls: 'qml-col' },
+          { tag: 'React19', name: 'React 19', sub: '11/16', cls: 'react-col' },
+        ],
+        steps: [
+          ['Session 0'],
+          ['Tap "+ Tab"'],
+          ['Collapse Tree'],
+        ],
+      },
+    };
+
+    let curShotTask = 'affine';
+
+    function renderShots() {
+      const spec = SHOT_SPECS[curShotTask];
+      document.getElementById('shot-title').textContent = spec.title;
+      document.getElementById('shot-sub').textContent = spec.sub;
+      document.getElementById('shot-note').innerHTML = spec.note;
+
+      document.getElementById('shot-head').innerHTML =
+        `<div></div>` +
+        spec.cols.map((c) => `<div class="shot-col-head ${c.cls}">
+          <div class="shot-col-title">${c.name}</div>
+          <div class="shot-col-sub">${c.sub} checks</div>
+        </div>`).join('');
+
+      const rowsEl = document.getElementById('shot-rows');
+      rowsEl.innerHTML = spec.steps.map(([stepName], idx) => {
+        const cells = spec.cols.map((c) => {
+          const src = `${SHOT_BASE}/${curShotTask}-${c.tag}-${idx}.png`;
+          const cap = `${curShotTask} · ${c.name} · ${stepName}`;
+          return `<div class="shot-cell" data-src="${src}" data-cap="${cap}" tabindex="0" role="button" aria-label="Zoom ${cap}">
+            <img src="${src}" alt="${cap}" loading="${curShotTask === 'affine' && idx === 0 ? 'eager' : 'lazy'}" />
+          </div>`;
+        }).join('');
+        return `<div class="shot-row">
+          <div class="shot-step">${stepName}</div>
+          ${cells}
+        </div>`;
+      }).join('');
+
+      rowsEl.querySelectorAll('.shot-cell').forEach((cell) => {
+        const open = () => openLightbox(cell.dataset.src, cell.dataset.cap);
+        cell.addEventListener('click', open);
+        cell.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-shot-task]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        curShotTask = btn.dataset.shotTask;
+        document.querySelectorAll('[data-shot-task]').forEach((b) => b.classList.toggle('on', b === btn));
+        renderShots();
+      });
+    });
+
+    // Lightbox controls
+    const lbModal = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-cap');
+    function openLightbox(src, cap) {
+      lbImg.src = src;
+      lbImg.alt = cap;
+      lbCap.textContent = cap;
+      lbModal.classList.add('open');
+    }
+    function closeLightbox() {
+      lbModal.classList.remove('open');
+      lbImg.src = '';
+    }
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    lbModal.addEventListener('click', (e) => { if (e.target === lbModal) closeLightbox(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+    // -------------------------------------------------------------------------
+    // Figure 4: Two-axis scatter plot (Raw Functional vs 333 MHz Physics)
+    function renderScatter() {
+      const svg = document.getElementById('svg-frontier');
+      const tip = document.getElementById('scatter-tip');
+      const wrap = document.getElementById('scatter-wrap');
+
+      const pts = [
+        { label: 'SolidJS (Frontier)', raw: 100.0, mod: 100.0, p333: 100.0, col: '#ffd23f', r: 7.5, dx: -12, dy: 5, anchor: 'end', detail: 'Gemini 4 Neon High · 69/69 checks · 4/4 PSP 60 fps' },
+        { label: 'Vanilla TS', raw: 91.3, mod: 84.2, p333: 84.2, col: '#3fd0e8', r: 6.5, dx: 11, dy: -7, anchor: 'start', detail: 'PocketJS · DeepSeek n=3 · 12/12 PSP 60 fps (7.34 ms/f)' },
+        { label: 'Rezor', raw: 89.2, mod: 83.8, p333: 83.8, col: '#3fd0e8', r: 6.5, dx: -11, dy: 5, anchor: 'end', detail: 'PocketJS Compiled React Hooks · 12/12 PSP 60 fps (8.61 ms/f)' },
+        { label: 'React 19', raw: 96.5, mod: 88.6, p333: 64.1, col: '#3fd0e8', r: 7.0, dx: -12, dy: 5, anchor: 'end', detail: 'PocketJS · DeepSeek #1 Raw (96.5%, 67.0/69 checks) · 3/12 PSP 60 fps' },
+        { label: 'SolidJS', raw: 85.0, mod: 69.2, p333: 65.5, col: '#3fd0e8', r: 6.0, dx: -11, dy: -7, anchor: 'end', detail: 'PocketJS · DeepSeek n=3 · 9/12 PSP 60 fps' },
+        { label: 'Effect UI', raw: 80.7, mod: 78.2, p333: 58.8, col: '#3fd0e8', r: 5.5, dx: 11, dy: 5, anchor: 'start', detail: 'PocketJS · DeepSeek n=3 · 57.7/69 checks · 3/12 PSP 60 fps' },
+        { label: 'Svelte 5', raw: 70.4, mod: 66.2, p333: 54.6, col: '#3fd0e8', r: 5.5, dx: 11, dy: 5, anchor: 'start', detail: 'PocketJS · DeepSeek n=3 · 8/12 PSP 60 fps' },
+        { label: 'Vue Vapor', raw: 75.3, mod: 52.1, p333: 41.8, col: '#3fd0e8', r: 5.5, dx: 11, dy: 5, anchor: 'start', detail: 'PocketJS · DeepSeek n=3 · 8/12 PSP 60 fps' },
+        { label: 'Angular 22', raw: 83.3, mod: 72.7, p333: 0.0, col: '#3fd0e8', r: 5.5, dx: 11, dy: -8, anchor: 'start', detail: 'PocketJS · 83.3% Raw / 72.7% Modern · 0/12 PSP boot timeout' },
+        { label: 'QML / Qt Quick 6.12', raw: 91.7, mod: 87.5, p333: null, col: '#41cd52', r: 7.5, dx: -12, dy: 5, anchor: 'end', detail: 'Qt 6.12 host · 91.7% Raw / 87.5% Modern · No 333 MHz PSP target' },
+      ];
+
+      const xL = 74, xR = 842, yT = 28, yB = 316, yNa = 352;
+      const xOf = (raw) => xL + ((raw - 65) / 37) * (xR - xL);
+      const yOf = (p3) => p3 == null ? yNa : yB - (p3 / 105) * (yB - yT);
+
+      let h = '';
+      // Grid lines
+      [0, 25, 50, 75, 100].forEach((yv) => {
+        const y = yOf(yv);
+        h += `<line x1="${xL}" y1="${y.toFixed(1)}" x2="${xR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+              <text x="${xL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#857e9b" font-size="11" font-family="JetBrains Mono,monospace">${yv}%</text>`;
+      });
+      [70, 80, 90, 100].forEach((xv) => {
+        const x = xOf(xv);
+        h += `<line x1="${x.toFixed(1)}" y1="${yT}" x2="${x.toFixed(1)}" y2="${yB}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+              <text x="${x.toFixed(1)}" y="${yB + 18}" text-anchor="middle" fill="#857e9b" font-size="11" font-family="JetBrains Mono,monospace">${xv}%</text>`;
+      });
+
+      // Axes & n/a band
+      h += `<line x1="${xL}" y1="${yT}" x2="${xL}" y2="${yB}" stroke="rgba(255,255,255,0.22)"/>
+            <line x1="${xL}" y1="${yB}" x2="${xR}" y2="${yB}" stroke="rgba(255,255,255,0.22)"/>
+            <rect x="${xL}" y="${yNa - 14}" width="${xR - xL}" height="28" rx="7" fill="rgba(65,205,82,0.06)" stroke="rgba(65,205,82,0.25)" stroke-dasharray="4 3"/>
+            <text x="${xL + 10}" y="${yNa + 4}" fill="#6be37a" font-size="11" font-family="Inter,sans-serif">No 333 MHz PSP target (desktop host only)</text>
+            <text x="${(xL + xR) / 2}" y="384" text-anchor="middle" fill="#b9b2c9" font-size="12" font-family="Inter,sans-serif" font-weight="600">Raw Functional Score (%)</text>
+            <text x="18" y="${(yT + yB) / 2}" text-anchor="middle" fill="#b9b2c9" font-size="12" font-family="Inter,sans-serif" font-weight="600" transform="rotate(-90 18 ${(yT + yB) / 2})">333 MHz Physics Score (%)</text>`;
+
+      // PocketJS DeepSeek Pareto curve (Vanilla -> Rezor -> React 19)
+      const pVan = { x: xOf(91.3), y: yOf(84.2) };
+      const pRez = { x: xOf(89.2), y: yOf(83.8) };
+      const pRct = { x: xOf(96.5), y: yOf(64.1) };
+      h += `<path d="M ${pRez.x.toFixed(1)} ${pRez.y.toFixed(1)} L ${pVan.x.toFixed(1)} ${pVan.y.toFixed(1)} L ${pRct.x.toFixed(1)} ${pRct.y.toFixed(1)}" fill="none" stroke="rgba(63,208,232,0.38)" stroke-width="2" stroke-dasharray="5 4"/>`;
+
+      pts.forEach((p, idx) => {
+        const cx = xOf(p.raw);
+        const cy = yOf(p.p333);
+        h += `<g class="sc-pt" data-idx="${idx}" style="cursor:pointer">
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.r + 5}" fill="transparent"/>
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.r}" fill="${p.col}" stroke="#0b0a10" stroke-width="2"/>
+          <text x="${(cx + p.dx).toFixed(1)}" y="${(cy + p.dy).toFixed(1)}" text-anchor="${p.anchor}" fill="#ede7f8" font-size="11.5" font-family="Inter,sans-serif" font-weight="600">${p.label}</text>
+        </g>`;
+      });
+
+      svg.innerHTML = h;
+
+      svg.querySelectorAll('.sc-pt').forEach((g) => {
+        const p = pts[Number(g.dataset.idx)];
+        g.addEventListener('mouseenter', () => {
+          tip.innerHTML = `<strong>${p.label}</strong>
+            <div class="mono">Raw ${p.raw.toFixed(1)}% · Modern ${p.mod.toFixed(1)}% · 333 MHz ${p.p333 == null ? 'n/a' : p.p333.toFixed(1) + '%'}</div>
+            <div style="margin-top:3px;color:#b9b2c9">${p.detail}</div>`;
+          tip.style.display = 'block';
+        });
+        g.addEventListener('mousemove', (e) => {
+          const r = wrap.getBoundingClientRect();
+          const left = Math.min(r.width - 230, Math.max(8, e.clientX - r.left + 14));
+          const top = Math.max(8, e.clientY - r.top - 18);
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        });
+        g.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+      });
+    }
+
+    renderLeaderboard();
+    renderShots();
+    renderScatter();
+  </script>
+</body>
+</html>

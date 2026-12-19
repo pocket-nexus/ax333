@@ -50,6 +50,8 @@ import {
   moonbitWorkspacePackageJson,
 } from "../../lib/moonbit-scaffold.ts";
 
+import { writeQmlWorkspace } from "../../lib/qml-scaffold.ts";
+
 export function scaffoldLinearWorkspace(
   fw: FrameworkId,
   workspaceDir: string,
@@ -57,6 +59,19 @@ export function scaffoldLinearWorkspace(
 ): void {
   rmSync(workspaceDir, { recursive: true, force: true });
   mkdirSync(join(workspaceDir, "src/domain"), { recursive: true });
+
+  if (fw === "qml") {
+    writeQmlWorkspace(workspaceDir, {
+      title: "Pocket Linear Starter",
+      name: "pocket-linear-eval-qml",
+      width: 480,
+      height: 272,
+      includeButtons: true,
+      domainTs: { "linear-metrics.ts": LINEAR_METRICS_TS, "linear-sync.ts": LINEAR_SYNC_TS },
+      theme: { ts: LINEAR_THEME_TS, name: "WIN98", title: "Windows 98 Classic visual tokens for Pocket Linear." },
+    });
+    return;
+  }
 
   if (fw === "lvgl") {
     writeFileSync(
