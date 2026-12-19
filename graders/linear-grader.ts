@@ -20,6 +20,7 @@ import { resolveDifficulty, type DifficultyConfig } from "../lib/difficulty.ts";
 import { runPspGate, type PspGateResult } from "../lib/psp-gate.ts";
 import { __packTouch, bootBundle, treeHasText, type EvalSimWorld } from "../lib/sim-runner.ts";
 import { bootLvglApp } from "../native/lvgl/sim-world.ts";
+import { bootQmlApp } from "../native/qml/sim-world.ts";
 import { runNativeTrackPspGate } from "../native/lvgl/wasm-build.ts";
 
 type BootWorld = (viewport: { width: number; height: number; rasterDensity: number }) => Promise<EvalSimWorld>;
@@ -791,7 +792,9 @@ export async function gradeLinearWorkspace(
     };
   }
 
-  const bootWorld: BootWorld = isNativeLvglFramework(fw)
+  const bootWorld: BootWorld = fw === "qml"
+    ? (viewport) => bootQmlApp({ mainPath: built.jsPath, viewport })
+    : isNativeLvglFramework(fw)
     ? (viewport) => bootLvglApp({ dylibPath: built.jsPath, viewport })
     : (viewport) => bootBundle({ jsPath: built.jsPath, pakPath: built.pakPath, hz: 60, viewport });
   const p1 = await runPhase1Suite(bootWorld);
@@ -836,7 +839,8 @@ export async function gradeLinearWorkspace(
       outdir: `${outdir}-psp`,
       level: difficulty.pspGate,
     });
-  } else if (difficulty.pspGate !== "off") {
+  } else if (difficulty.pspGate !== "off" && fw !== "qml") {
+    // QML has no PSP port: no PSP gate result (composite = Modern score).
     pspGate = await runPspGate({
       label: `linear-${fw}`,
       jsPath: built.jsPath,

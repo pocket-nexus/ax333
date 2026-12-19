@@ -19,6 +19,7 @@ import { buildAngularApp } from "./angular/build.ts";
 import { buildRezorApp } from "./rezor/build.ts";
 import { buildLvglSimApp } from "../native/lvgl/build.ts";
 import { buildHdSimApp, buildMoonbitSimApp } from "../native/lvgl/wasm-build.ts";
+import { buildQmlApp } from "../native/qml/build.ts";
 
 const REPO_ROOT = POCKETJS_ROOT;
 
@@ -38,10 +39,21 @@ export type FrameworkId =
   /** hd-lang -> WASM -> wasm2c + LVGL v9.6 (opt-in via --frameworks=hd). */
   | "hd"
   /** MoonBit -> WASM -> wasm2c + LVGL v9.6 (opt-in via --frameworks=moonbit). */
-  | "moonbit";
+  | "moonbit"
+  /** QML / Qt Quick 6 on a deterministic Qt host (opt-in via --frameworks=qml; no PSP build). */
+  | "qml";
 
 export function isNativeLvglFramework(fw: FrameworkId): fw is "lvgl" | "hd" | "moonbit" {
   return fw === "lvgl" || fw === "hd" || fw === "moonbit";
+}
+
+export function isQmlFramework(fw: FrameworkId): fw is "qml" {
+  return fw === "qml";
+}
+
+/** Tracks that do not run PocketJS bundles (their own hosts, UI-op accounting and guides). */
+export function isNativeFramework(fw: FrameworkId): fw is "lvgl" | "hd" | "moonbit" | "qml" {
+  return isNativeLvglFramework(fw) || isQmlFramework(fw);
 }
 
 export const ALL_FRAMEWORKS: readonly FrameworkId[] = [
@@ -68,6 +80,8 @@ export interface BuildAppResult {
 
 export interface BuildAppOptions {
   density?: number;
+  /** Logical viewport (used by the QML track's load test). */
+  viewport?: { width: number; height: number };
 }
 
 export interface FrameworkAdapter {
@@ -504,6 +518,26 @@ export const ADAPTERS: Record<FrameworkId, FrameworkAdapter> = {
       return {
         ok: res.ok,
         jsPath: res.dylibPath,
+        pakPath: "",
+        jsBytes: res.bytes,
+        pakBytes: 0,
+        stdout: res.stdout,
+        stderr: res.stderr,
+        durationMs: res.durationMs,
+      };
+    },
+  },
+  qml: {
+    id: "qml",
+    label: "QML (Qt Quick 6.12)",
+    entryFile: "src/main.qml",
+    kind: "native",
+    async build(workspaceDir, outdir, opts) {
+      // jsPath carries the copied entry QML file (outdir/src/main.qml) for this track.
+      const res = await buildQmlApp(workspaceDir, outdir, opts?.viewport);
+      return {
+        ok: res.ok,
+        jsPath: res.mainPath,
         pakPath: "",
         jsBytes: res.bytes,
         pakBytes: 0,

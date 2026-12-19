@@ -1,0 +1,4 @@
+module Pocket
+singleton Pocket 1.0 Pocket.qml
+Scroller 1.0 Scroller.qml
+BTN 1.0 btn.js

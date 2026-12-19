@@ -12,12 +12,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import { compile as svelteCompile } from "svelte/compiler";
 import { compileRezorSource } from "../adapters/rezor/build.ts";
-import { ADAPTERS, isNativeLvglFramework, type FrameworkId } from "../adapters/registry.ts";
+import { ADAPTERS, isNativeFramework, isNativeLvglFramework, type FrameworkId } from "../adapters/registry.ts";
 import { AX333_ROOT } from "./pocket-root.ts";
 import { bootBundle, type EvalSimWorld } from "./sim-runner.ts";
 import { checkLvglApp } from "../native/lvgl/build.ts";
 import { checkHdApp, checkMoonbitApp } from "../native/lvgl/wasm-build.ts";
 import { bootLvglApp } from "../native/lvgl/sim-world.ts";
+import { checkQmlApp } from "../native/qml/build.ts";
+import { bootQmlApp } from "../native/qml/sim-world.ts";
 
 const EVAL_ROOT = AX333_ROOT;
 
@@ -42,9 +44,16 @@ function collectFiles(dir: string, ext: string, out: string[] = []): string[] {
   return out;
 }
 
-async function runCheck(fw: FrameworkId, cwd: string): Promise<number> {
-  if (isNativeLvglFramework(fw)) {
-    const res = fw === "hd" ? await checkHdApp(cwd) : fw === "moonbit" ? await checkMoonbitApp(cwd) : await checkLvglApp(cwd);
+async function runCheck(fw: FrameworkId, cwd: string, viewport: { width: number; height: number }): Promise<number> {
+  if (isNativeFramework(fw)) {
+    const res =
+      fw === "qml"
+        ? await checkQmlApp(cwd, viewport)
+        : fw === "hd"
+          ? await checkHdApp(cwd)
+          : fw === "moonbit"
+            ? await checkMoonbitApp(cwd)
+            : await checkLvglApp(cwd);
     if (res.output.trim()) process.stderr.write(res.output + "\n");
     if (res.ok) {
       console.log(`check OK (${fw})`);
@@ -122,14 +131,23 @@ function countNodes(node: any): number {
   return total;
 }
 
-async function runBuild(fw: FrameworkId, cwd: string, density: number): Promise<number> {
+async function runBuild(
+  fw: FrameworkId,
+  cwd: string,
+  density: number,
+  viewport: { width: number; height: number },
+): Promise<number> {
   const outdir = join(cwd, ".eval-dist");
-  const res = await ADAPTERS[fw].build(cwd, outdir, { density });
+  const res = await ADAPTERS[fw].build(cwd, outdir, { density, viewport });
   if (res.stdout.trim()) process.stdout.write(res.stdout + "\n");
   if (res.stderr.trim()) process.stderr.write(res.stderr + "\n");
   if (!res.ok) {
     console.error(`build FAILED (${fw})`);
     return 1;
+  }
+  if (fw === "qml") {
+    console.log(`build OK (${fw}): ${res.jsBytes}B QML/JS sources (${res.durationMs}ms)`);
+    return 0;
   }
   if (isNativeLvglFramework(fw)) {
     console.log(`build OK (${fw}): ${res.jsBytes}B native app (${res.durationMs}ms)`);
@@ -145,14 +163,17 @@ async function runSim(
   viewport: { width: number; height: number; rasterDensity: number },
 ): Promise<number> {
   const outdir = join(cwd, ".eval-dist");
-  const res = await ADAPTERS[fw].build(cwd, outdir, { density: viewport.rasterDensity });
+  const res = await ADAPTERS[fw].build(cwd, outdir, { density: viewport.rasterDensity, viewport });
   if (!res.ok) {
     if (res.stderr.trim()) process.stderr.write(res.stderr + "\n");
     console.error(`sim: build failed (${fw})`);
     return 1;
   }
   try {
-    const world: EvalSimWorld = isNativeLvglFramework(fw)
+    const qmlWorld = fw === "qml" ? await bootQmlApp({ mainPath: res.jsPath, viewport }) : null;
+    const world: EvalSimWorld = qmlWorld
+      ? qmlWorld
+      : isNativeLvglFramework(fw)
       ? await bootLvglApp({ dylibPath: res.jsPath, viewport })
       : await bootBundle({
           jsPath: res.jsPath,
@@ -185,9 +206,11 @@ async function runSim(
     for (let i = 0; i < px.length; i += 4) {
       if (px[i] > 5 || px[i + 1] > 5 || px[i + 2] > 5) nonBlack++;
     }
+    const qmlLog = qmlWorld ? qmlWorld.takeLog().trim() : "";
     world.dispose();
+    if (qmlLog) console.log(`QML log:\n${qmlLog.split("\n").slice(0, 60).join("\n")}`);
     console.log(
-      `sim OK (${fw}): viewport=${viewport.width}x${viewport.height}@${viewport.rasterDensity}x liveNodes=${liveNodes} ${isNativeLvglFramework(fw) ? "idleUiOpsPerFrame" : "idleOpsPerFrame"}=${idleOps.toFixed(1)} nonBlackPixels=${nonBlack}/${px.length / 4} texts=${JSON.stringify(texts.slice(0, 30))}`,
+      `sim OK (${fw}): viewport=${viewport.width}x${viewport.height}@${viewport.rasterDensity}x liveNodes=${liveNodes} ${isNativeFramework(fw) ? "idleUiOpsPerFrame" : "idleOpsPerFrame"}=${idleOps.toFixed(1)} nonBlackPixels=${nonBlack}/${px.length / 4} texts=${JSON.stringify(texts.slice(0, 30))}`,
     );
     return 0;
   } catch (err: any) {
@@ -222,9 +245,9 @@ async function main() {
   const cwd = process.cwd();
   const code =
     cmd === "check"
-      ? await runCheck(fw, cwd)
+      ? await runCheck(fw, cwd, { width, height })
       : cmd === "build"
-        ? await runBuild(fw, cwd, density)
+        ? await runBuild(fw, cwd, density, { width, height })
         : cmd === "sim"
           ? await runSim(fw, cwd, { width, height, rasterDensity: density })
           : 2;

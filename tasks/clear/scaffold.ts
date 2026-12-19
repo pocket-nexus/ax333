@@ -34,6 +34,7 @@ import {
   hdStarterFiles,
   hdWorkspacePackageJson,
 } from "../../lib/hd-scaffold.ts";
+import { writeQmlWorkspace } from "../../lib/qml-scaffold.ts";
 import {
   moonbitFrameworkGuide,
   moonbitStarterFiles,
@@ -139,6 +140,18 @@ export function scaffoldWorkspace(
   mkdirSync(join(workspaceDir, "src/domain"), { recursive: true });
   mkdirSync(join(workspaceDir, "scripts"), { recursive: true });
 
+  if (fw === "qml") {
+    rmSync(join(workspaceDir, "scripts"), { recursive: true, force: true });
+    writeQmlWorkspace(workspaceDir, {
+      title: "Pocket Clear Starter",
+      name: "pocket-clear-eval-qml",
+      width: 320,
+      height: 480,
+      includeButtons: opts.dualModality ?? true,
+      domainTs: { "model.ts": MODEL_TS, "palette.ts": PALETTE_TS, "metrics.ts": METRICS_TS, "keypad.ts": KEYPAD_TS },
+    });
+    return;
+  }
   if (fw === "lvgl") {
     scaffoldLvglWorkspace(workspaceDir, { dualModality: opts.dualModality });
     return;

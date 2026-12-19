@@ -2,7 +2,8 @@
 
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { isNativeLvglFramework, type FrameworkId } from "../../adapters/registry.ts";
+import { isNativeFramework, type FrameworkId } from "../../adapters/registry.ts";
+import { writeQmlWorkspace } from "../../lib/qml-scaffold.ts";
 import type { ScaffoldingLevel } from "../../lib/difficulty.ts";
 import {
   builtinHostConfig,
@@ -59,7 +60,7 @@ export function scaffoldLodyWorkspace(
   rmSync(workspaceDir, { recursive: true, force: true });
   mkdirSync(join(workspaceDir, "src/domain"), { recursive: true });
 
-  if (!isNativeLvglFramework(fw)) {
+  if (!isNativeFramework(fw)) {
     writeFileSync(
       join(workspaceDir, "FRAMEWORK_GUIDE.md"),
       frameworkGuide(fw, {
@@ -77,6 +78,19 @@ export function scaffoldLodyWorkspace(
     const full = join(workspaceDir, rel);
     mkdirSync(dirname(full), { recursive: true });
     writeFileSync(full, content, "utf8");
+  }
+
+  if (fw === "qml") {
+    writeQmlWorkspace(workspaceDir, {
+      title: "Pocket Lody Starter",
+      name: "pocket-lody-eval-qml",
+      width: 480,
+      height: 272,
+      includeButtons: true,
+      domainTs: { "lody-metrics.ts": LODY_METRICS_TS, "lody-transport.ts": LODY_TRANSPORT_TS },
+      theme: { ts: LODY_THEME_TS, name: "AQUA", title: "Mac OS X Aqua visual tokens for Pocket Lody." },
+    });
+    return;
   }
 
   if (fw === "hd") {
